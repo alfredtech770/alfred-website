@@ -176,7 +176,7 @@ var LONGTAIL = {
     intro: [
       "This list comes from requests, not reviews. It ranks the Paris addresses people asked Alfred's concierge for on WhatsApp between August and December 2026, most requested first.",
       "Diep, the Chinese and Thai restaurant on Rue Pierre Charron, is far ahead of everything else. Sadelle's at Kith, a few doors away, comes second.",
-      "Not every popular address takes reservations. Cult Café and Sainto are walk-in, so the timing matters more than the booking. For the others, send your date, time and party size and a concierge checks what is open."
+      "Not every popular address works by reservation. Cult Café is listed as walk-in, so the timing matters more than the booking. For the others, send your date, time and party size and a concierge checks what is open."
     ],
     order: ["diep","sadelle-s-by-kith","cult-cafe","la-renomm-e","sainto","em-sherif","cafe-ysl","la-petite-chaise","le-petit-lutetia"],
     filter: function(r){
@@ -185,7 +185,7 @@ var LONGTAIL = {
     faqs: [
       { q: "What is the most requested restaurant in Paris?", a: "Among the requests Alfred's concierge received on WhatsApp between August and December 2026, Diep on Rue Pierre Charron was the most requested Paris restaurant, well ahead of Sadelle's at Kith." },
       { q: "How do I get a table at Diep in Paris?", a: "Send your date, a time range and your party size. Alfred checks availability with the restaurant and replies on WhatsApp. A wider time range gives you a better chance. No table is guaranteed until it is confirmed." },
-      { q: "Which popular Paris spots do not take reservations?", a: "Cult Café on Rue La Fayette and Sainto on Rue du Marché Saint-Honoré are walk-in. Going outside the lunch rush, and on a weekday rather than a Saturday, is the easiest way in." },
+      { q: "Can I book a table at Cult Café in Paris?", a: "Cult Café on Rue La Fayette is listed as walk-in, and the queue is longest on weekends. A weekday visit is the easiest way in." },
       { q: "Can Alfred guarantee a table?", a: "No. Alfred requests the table and confirms it only once the restaurant has. If your first choice is full, the concierge can suggest other times or similar restaurants." }
     ],
     related: [

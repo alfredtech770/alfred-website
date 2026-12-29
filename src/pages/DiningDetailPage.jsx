@@ -292,8 +292,8 @@ export default function DiningDetailPage(){
             <div style={{borderRadius:20,background:C.el,border:"1px solid "+C.bd,overflow:"visible"}}>
               <div style={{height:1,background:"linear-gradient(90deg,transparent,rgba(244,244,245,0.06) 30%,rgba(244,244,245,0.1) 50%,rgba(244,244,245,0.06) 70%,transparent)",borderRadius:"20px 20px 0 0"}}/>
               <div style={{padding:"24px 22px"}}>
-                <div style={{...sf(18,700),color:C.s1,marginBottom:walkIn?10:20}}>{walkIn?"Walk-in only":"Arrange a Table"}</div>
-                {walkIn&&<p style={{...sf(13),color:C.s5,lineHeight:1.6,marginBottom:18}}>{V.name} does not take reservations. Ask Alfred for the best time to go, or for a nearby table you can book.</p>}
+                <div style={{...sf(18,700),color:C.s1,marginBottom:walkIn?10:20}}>{walkIn?"Walk-in":"Arrange a Table"}</div>
+                {walkIn&&<p style={{...sf(13),color:C.s5,lineHeight:1.6,marginBottom:18}}>{V.name} is listed as walk-in. Ask Alfred for the best time to go, or for a nearby table you can book.</p>}
                 {!walkIn&&<>
 
                 {/* Date */}
