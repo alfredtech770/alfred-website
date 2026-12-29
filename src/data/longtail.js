@@ -90,6 +90,8 @@ var LONGTAIL = {
     ],
     filter: function(r){
       if(!r || r.is_active===false) return false;
+      if(/coffee|caf[eé]|bakery|pastry|patisserie|matcha|ice cream|caterer/i.test(r.cuisine||"")) return false;
+      if((r.price_level||0)<3) return false;
       return (r.city||"").toLowerCase().indexOf("miami") !== -1;
     },
     faqs: [
@@ -165,6 +167,34 @@ var LONGTAIL = {
     ]
   },
 
+  "hard-to-book-restaurants-paris": {
+    city: "Paris",
+    h1: "Hard-to-Book Restaurants in Paris: What People Ask For Most",
+    title: "Hard-to-Book Restaurants in Paris — Most Requested | Alfred",
+    description: "The Paris tables people ask Alfred's concierge for most, ranked by real requests: Diep, Sadelle's at Kith, Cult Café and more. See which ones take reservations.",
+    keywords: "hard to book restaurants paris, hardest reservations paris, diep paris reservation, sadelles paris reservation, trendy restaurants paris, restaurant concierge paris",
+    intro: [
+      "This list comes from requests, not reviews. It ranks the Paris addresses people asked Alfred's concierge for on WhatsApp between August and December 2026, most requested first.",
+      "Diep, the Chinese and Thai restaurant on Rue Pierre Charron, is far ahead of everything else. Sadelle's at Kith, a few doors away, comes second.",
+      "Not every popular address takes reservations. Cult Café and Sainto are walk-in, so the timing matters more than the booking. For the others, send your date, time and party size and a concierge checks what is open."
+    ],
+    order: ["diep","sadelle-s-by-kith","cult-cafe","la-renomm-e","sainto","em-sherif","cafe-ysl","la-petite-chaise","le-petit-lutetia"],
+    filter: function(r){
+      return ["diep","sadelle-s-by-kith","cult-cafe","la-renomm-e","sainto","em-sherif","cafe-ysl","la-petite-chaise","le-petit-lutetia"].indexOf(r && r.slug) !== -1;
+    },
+    faqs: [
+      { q: "What is the most requested restaurant in Paris?", a: "Among the requests Alfred's concierge received on WhatsApp between August and December 2026, Diep on Rue Pierre Charron was the most requested Paris restaurant, well ahead of Sadelle's at Kith." },
+      { q: "How do I get a table at Diep in Paris?", a: "Send your date, a time range and your party size. Alfred checks availability with the restaurant and replies on WhatsApp. A wider time range gives you a better chance. No table is guaranteed until it is confirmed." },
+      { q: "Which popular Paris spots do not take reservations?", a: "Cult Café on Rue La Fayette and Sainto on Rue du Marché Saint-Honoré are walk-in. Going outside the lunch rush, and on a weekday rather than a Saturday, is the easiest way in." },
+      { q: "Can Alfred guarantee a table?", a: "No. Alfred requests the table and confirms it only once the restaurant has. If your first choice is full, the concierge can suggest other times or similar restaurants." }
+    ],
+    related: [
+      { label: "Diep Paris: reservations and hours", href: "/catalog/dining/diep" },
+      { label: "Best Restaurants in Paris", href: "/best/best-restaurants-paris" },
+      { label: "Restaurants in Paris", href: "/city/paris/restaurants" }
+    ]
+  },
+
   "best-restaurants-paris": {
     city: "Paris",
     h1: "The Best Restaurants in Paris",
@@ -178,6 +208,8 @@ var LONGTAIL = {
     ],
     filter: function(r){
       if(!r || r.is_active===false) return false;
+      if(/coffee|caf[eé]|bakery|pastry|patisserie|matcha|ice cream|caterer/i.test(r.cuisine||"")) return false;
+      if((r.price_level||0)<3) return false;
       return (r.city||"").toLowerCase().indexOf("paris") !== -1;
     },
     faqs: [
@@ -186,6 +218,7 @@ var LONGTAIL = {
       { q: "Can I request a Michelin-starred restaurant in Paris?", a: "Yes. Use the current Michelin Guide for official distinctions, then send Alfred the restaurant, date, time range and party size. Confirmation depends on the venue's availability and policies." }
     ],
     related: [
+      { label: "Hard-to-Book Restaurants in Paris", href: "/best/hard-to-book-restaurants-paris" },
       { label: "Best Restaurants in Miami", href: "/best/best-restaurants-miami" },
       { label: "Best Italian Restaurants in Miami", href: "/best/italian-restaurants-miami" }
     ]

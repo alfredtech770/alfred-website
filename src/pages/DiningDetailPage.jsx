@@ -23,6 +23,7 @@ export default function DiningDetailPage(){
   var [loaded,setLoaded]=useState(false);
   var [scrollY,setScrollY]=useState(0);
   var [guests,setGuests]=useState("2");
+  var [touched,setTouched]=useState(false);
   var [date,setDate]=useState(function(){return dateFromToday(2)});
   var [time,setTime]=useState("20:00");
   var [dbRestaurant,setDbRestaurant]=useState(null);
@@ -58,7 +59,7 @@ export default function DiningDetailPage(){
           loc:r.city||r.location||r.loc||"",
           vibe:r.vibe||"",rating:r.rating||0,reviews:r.review_count||r.reviews||0,
           michelin:r.michelin_stars||r.michelin||0,
-          img:r.hero_image_url||r.image_url||r.img||"",tagline:r.tagline||"",
+          img:r.hero_image_url||r.image_url||r.img||"",description:r.description||"",walkIn:r.booking_platform==="walk_in"&&!r.reservation_required,
           slug:r.slug||(r.id?String(r.id):""),
           imgs:r.photos_order||r.gallery_photos||[r.hero_image_url||r.image_url||r.img].filter(Boolean),
           crops:r.image_crops||{},
@@ -97,9 +98,12 @@ export default function DiningDetailPage(){
     </div>);
   }
 
+  var walkIn=!!_src.walkIn;
   var V={
     name:_src.name,
-    tagline:_src.tagline||("Fine dining · "+_src.cuisine),
+    // tagline, chef, wine and best_for in the database are unverified: never show them.
+    tagline:[_src.cuisine,_src.loc].filter(Boolean).join(" · "),
+    description:_src.description||_src.alfredNote||"",
     cuisine:_src.cuisine,
     address:_src.address||_src.loc,
     city:_src.loc||"",
@@ -114,16 +118,16 @@ export default function DiningDetailPage(){
     michelin:_src.michelin||0,
     alfredNote:_src.alfredNote||("Contact Alfred to arrange your table at "+_src.name+". We handle the reservation, seating preference, and any special occasions."),
     alfredTip:_src.alfredTip||"Share your preferred time, party size, dietary needs and seating preference when you request the table.",
-    chef:_src.chefName?{name:_src.chefName,title:_src.chefTitle||"Executive Chef",note:_src.chefNote||""}:null,
+    chef:null,
     dishes:[],
-    wineNote:_src.wineNote||"",
+    wineNote:"",
     atmosphere:[
       _src.atmNoise?{label:"Noise",value:_src.atmNoise}:null,
       _src.atmIntimacy?{label:"Intimacy",value:_src.atmIntimacy}:null,
       _src.atmFormality?{label:"Formality",value:_src.atmFormality}:null,
       _src.atmScene?{label:"Scene",value:_src.atmScene}:null,
     ].filter(Boolean),
-    bestFor:(_src.bestFor&&_src.bestFor.length>0)?_src.bestFor:[],
+    bestFor:[],
     reviews:[],
     facts:[
       _src.avg?{icon:"💰",label:"Avg. spend",value:_src.avg+" / person"}:null,
@@ -133,19 +137,26 @@ export default function DiningDetailPage(){
     ].filter(Boolean),
   };
 
+  // Only send date, time and guests when the visitor picked them: the defaults are not a choice.
+  var waText=walkIn
+    ?"Hi Alfred, I'd like to go to "+V.name+(V.city?" ("+V.city+")":"")+". When is the best time?"
+    :"Hi Alfred, I'd like to arrange a table at "+V.name+(touched?" on "+date+" at "+time+" for "+guests+" guests":"")+". Could you help with availability?";
+  var waHref="https://wa.me/33743713649?text="+encodeURIComponent(waText);
+
   var navOp=Math.min(scrollY/250,1);var heroY=scrollY*0.25;var heroScale=1+scrollY*0.0003;
   var secDiv=<div style={{height:1,background:"linear-gradient(90deg,transparent,"+C.bd+" 20%,"+C.bd+" 80%,transparent)"}}/>;
 
   return(
     <div style={{width:"100%",minHeight:"100vh",background:C.bg,...sf(15),color:C.s1,overflowX:"hidden"}}>
       <SEOHead
-        title={V.name+" "+(V.city||"")+" — Reservations & Hours | Alfred"}
-        description={"Request a table at "+V.name+(V.city?" in "+V.city:"")+" through Alfred Concierge. View cuisine, location and venue details, then confirm date, time and party size."}
+        title={V.name+" "+(V.city||"")+(walkIn?" — Hours & Walk-in Tips | Alfred":" — Reservations & Hours | Alfred")}
+        description={walkIn?V.name+(V.city?" in "+V.city:"")+": opening hours, address and the best time to walk in. Tips from Alfred Concierge.":"Request a table at "+V.name+(V.city?" in "+V.city:"")+" through Alfred Concierge. View cuisine, location and venue details, then confirm date, time and party size."}
         image={V.imgs&&V.imgs[0]?V.imgs[0]:undefined}
         path={"/catalog/dining/"+slug}
         jsonLd={restaurantJsonLd({
           name: V.name,
-          description: V.tagline || ("Fine dining at "+V.name),
+          walk_in: walkIn,
+          description: V.description || (V.name+(V.city?" in "+V.city:"")),
           cuisine: V.cuisine,
           street_address: V.address && V.address.split(",")[0],
           city: V.city || undefined,
@@ -281,19 +292,21 @@ export default function DiningDetailPage(){
             <div style={{borderRadius:20,background:C.el,border:"1px solid "+C.bd,overflow:"visible"}}>
               <div style={{height:1,background:"linear-gradient(90deg,transparent,rgba(244,244,245,0.06) 30%,rgba(244,244,245,0.1) 50%,rgba(244,244,245,0.06) 70%,transparent)",borderRadius:"20px 20px 0 0"}}/>
               <div style={{padding:"24px 22px"}}>
-                <div style={{...sf(18,700),color:C.s1,marginBottom:20}}>Arrange a Table</div>
+                <div style={{...sf(18,700),color:C.s1,marginBottom:walkIn?10:20}}>{walkIn?"Walk-in only":"Arrange a Table"}</div>
+                {walkIn&&<p style={{...sf(13),color:C.s5,lineHeight:1.6,marginBottom:18}}>{V.name} does not take reservations. Ask Alfred for the best time to go, or for a nearby table you can book.</p>}
+                {!walkIn&&<>
 
                 {/* Date */}
                 <div style={{marginBottom:14}}>
                   <div style={{...sf(9,600),letterSpacing:1.5,color:C.s7,textTransform:"uppercase",marginBottom:6}}>Date</div>
-                  <DarkDatePicker value={date} onChange={function(v){setDate(v)}} label="Date" align="center"/>
+                  <DarkDatePicker value={date} onChange={function(v){setDate(v);setTouched(true)}} label="Date" align="center"/>
                 </div>
 
                 {/* Time */}
                 <div style={{marginBottom:14}}>
                   <div style={{...sf(9,600),letterSpacing:1.5,color:C.s7,textTransform:"uppercase",marginBottom:6}}>Time</div>
                   <div style={{display:"flex",gap:4}}>
-                    {["19:00","19:30","20:00","20:30","21:00"].map(function(t){var active=time===t;return <div key={t} onClick={function(){setTime(t)}} style={{flex:1,textAlign:"center",padding:"10px 0",borderRadius:10,background:active?"rgba(244,244,245,0.06)":"transparent",border:"1px solid "+(active?"rgba(244,244,245,0.12)":C.bd),cursor:"pointer",...sf(12,active?600:400),color:active?C.s1:C.s6,transition:"all 0.2s"}}>{t}</div>})}
+                    {["19:00","19:30","20:00","20:30","21:00"].map(function(t){var active=time===t;return <div key={t} onClick={function(){setTime(t);setTouched(true)}} style={{flex:1,textAlign:"center",padding:"10px 0",borderRadius:10,background:active?"rgba(244,244,245,0.06)":"transparent",border:"1px solid "+(active?"rgba(244,244,245,0.12)":C.bd),cursor:"pointer",...sf(12,active?600:400),color:active?C.s1:C.s6,transition:"all 0.2s"}}>{t}</div>})}
                   </div>
                 </div>
 
@@ -301,32 +314,23 @@ export default function DiningDetailPage(){
                 <div style={{marginBottom:18}}>
                   <div style={{...sf(9,600),letterSpacing:1.5,color:C.s7,textTransform:"uppercase",marginBottom:6}}>Guests</div>
                   <div style={{display:"flex",gap:4}}>
-                    {["2","4","6","8+"].map(function(g){var active=guests===g;return <div key={g} onClick={function(){setGuests(g)}} style={{flex:1,textAlign:"center",padding:"10px 0",borderRadius:10,background:active?"rgba(244,244,245,0.06)":"transparent",border:"1px solid "+(active?"rgba(244,244,245,0.12)":C.bd),cursor:"pointer",...sf(13,active?600:400),color:active?C.s1:C.s6,transition:"all 0.2s"}}>{g}</div>})}
+                    {["2","4","6","8+"].map(function(g){var active=guests===g;return <div key={g} onClick={function(){setGuests(g);setTouched(true)}} style={{flex:1,textAlign:"center",padding:"10px 0",borderRadius:10,background:active?"rgba(244,244,245,0.06)":"transparent",border:"1px solid "+(active?"rgba(244,244,245,0.12)":C.bd),cursor:"pointer",...sf(13,active?600:400),color:active?C.s1:C.s6,transition:"all 0.2s"}}>{g}</div>})}
                   </div>
                 </div>
 
+                </>}
+
                 {/* Book */}
-                <div onClick={function(){window.open("https://wa.me/33743713649?text="+encodeURIComponent("Hi Alfred, I'd like to arrange a table at "+V.name+". Could you help with availability?"),"_blank")}} style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:"15px 0",borderRadius:14,background:C.s1,cursor:"pointer",...sf(14,600),color:C.bg,transition:"transform 0.3s,box-shadow 0.3s"}} onMouseEnter={function(e){e.currentTarget.style.transform="translateY(-2px)";e.currentTarget.style.boxShadow="0 12px 36px rgba(244,244,245,0.12)"}} onMouseLeave={function(e){e.currentTarget.style.transform="translateY(0)";e.currentTarget.style.boxShadow="none"}}>
-                  Arrange a Table
+                <div onClick={function(){window.open(waHref,"_blank")}} style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:"15px 0",borderRadius:14,background:C.s1,cursor:"pointer",...sf(14,600),color:C.bg,transition:"transform 0.3s,box-shadow 0.3s"}} onMouseEnter={function(e){e.currentTarget.style.transform="translateY(-2px)";e.currentTarget.style.boxShadow="0 12px 36px rgba(244,244,245,0.12)"}} onMouseLeave={function(e){e.currentTarget.style.transform="translateY(0)";e.currentTarget.style.boxShadow="none"}}>
+                  {walkIn?"Ask Alfred":"Arrange a Table"}
                 </div>
 
-                <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:12,marginTop:14}}>
-                  {["No fees","Confirmed instantly","Free cancellation"].map(function(t,i){return <span key={i} style={{...sf(10),color:C.s6}}>{t}</span>})}
-                </div>
-              </div>
-            </div>
-
-            {/* Availability */}
-            <div style={{display:"flex",alignItems:"center",gap:10,padding:"14px 18px",borderRadius:14,background:C.gn+"08",border:"0.5px solid "+C.gn+"1A",marginTop:12}}>
-              <div style={{width:6,height:6,borderRadius:"50%",background:C.gn,boxShadow:"0 0 8px "+C.gn+"66",flexShrink:0}}/>
-              <div>
-                <div style={{...sf(12,600),color:C.s1}}>2 tables available tonight</div>
-                <div style={{...sf(11),color:C.gn+"CC",marginTop:1}}>8:00 PM and 9:30 PM · Garden room</div>
+                <p style={{...sf(11),color:C.s6,textAlign:"center",lineHeight:1.5,marginTop:14}}>{walkIn?"A concierge replies on WhatsApp.":"A concierge checks with the restaurant and replies on WhatsApp."}</p>
               </div>
             </div>
 
             {/* WhatsApp */}
-            <div onClick={function(){window.open("https://wa.me/33743713649?text="+encodeURIComponent("Hi Alfred, I'd like to arrange a table at "+V.name+". Could you help with availability?"),"_blank")}} style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:"13px 0",borderRadius:14,border:"1px solid "+C.bd,marginTop:10,cursor:"pointer",...sf(12,500),color:C.s4,transition:"all 0.3s"}} onMouseEnter={function(e){e.currentTarget.style.borderColor=C.s7;e.currentTarget.style.color=C.s1}} onMouseLeave={function(e){e.currentTarget.style.borderColor=C.bd;e.currentTarget.style.color=C.s4}}>
+            <div onClick={function(){window.open(waHref,"_blank")}} style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:"13px 0",borderRadius:14,border:"1px solid "+C.bd,marginTop:10,cursor:"pointer",...sf(12,500),color:C.s4,transition:"all 0.3s"}} onMouseEnter={function(e){e.currentTarget.style.borderColor=C.s7;e.currentTarget.style.color=C.s1}} onMouseLeave={function(e){e.currentTarget.style.borderColor=C.bd;e.currentTarget.style.color=C.s4}}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/></svg>
               Ask about this restaurant
             </div>
@@ -418,10 +422,10 @@ export default function DiningDetailPage(){
       <section ref={ctaRef} style={{padding:"120px 0 100px",position:"relative"}}>
         <div style={{position:"absolute",top:0,left:"10%",right:"10%",height:1,background:"linear-gradient(90deg,transparent,"+C.bd+",transparent)"}}/>
         <div style={{textAlign:"center",maxWidth:500,margin:"0 auto",padding:"0 40px"}}>
-          <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:20,opacity:ctaVis?1:0,transition:"all 0.8s ease"}}>Reserve</p>
+          <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:20,opacity:ctaVis?1:0,transition:"all 0.8s ease"}}>{walkIn?"Walk in":"Reserve"}</p>
           <h2 style={{...sf(44,600),letterSpacing:-1.5,lineHeight:1.1,opacity:ctaVis?1:0,transform:ctaVis?"translateY(0)":"translateY(24px)",transition:"all 0.9s ease 0.15s"}}>Ready for<br/>{V.name}?</h2>
-          <p style={{...sf(15,400),color:C.s5,lineHeight:1.7,marginTop:16,marginBottom:36,opacity:ctaVis?1:0,transition:"opacity 0.8s ease 0.3s"}}>Your concierge handles everything — you just show up.</p>
-          <a href={"https://wa.me/33743713649?text="+encodeURIComponent("Hi Alfred, I'd like to request a table at "+V.name+" on "+date+" at "+time+" for "+guests+" guests. Please confirm availability.")} target="_blank" rel="noopener noreferrer" style={{display:"inline-flex",alignItems:"center",gap:8,padding:"16px 36px",borderRadius:14,background:C.s1,cursor:"pointer",textDecoration:"none",...sf(14,600),color:C.bg,opacity:ctaVis?1:0,transform:ctaVis?"translateY(0)":"translateY(16px)",transition:"all 0.9s ease 0.4s"}} onMouseEnter={function(e){e.currentTarget.style.transform="translateY(-3px)";e.currentTarget.style.boxShadow="0 12px 40px rgba(244,244,245,0.1)"}} onMouseLeave={function(e){e.currentTarget.style.transform="translateY(0)";e.currentTarget.style.boxShadow="none"}}>Request a Table<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12H19M12 5L19 12L12 19"/></svg></a>
+          <p style={{...sf(15,400),color:C.s5,lineHeight:1.7,marginTop:16,marginBottom:36,opacity:ctaVis?1:0,transition:"opacity 0.8s ease 0.3s"}}>{walkIn?"No table to book here. Ask for the best time to go.":"Send your request and a concierge replies on WhatsApp."}</p>
+          <a href={waHref} target="_blank" rel="noopener noreferrer" style={{display:"inline-flex",alignItems:"center",gap:8,padding:"16px 36px",borderRadius:14,background:C.s1,cursor:"pointer",textDecoration:"none",...sf(14,600),color:C.bg,opacity:ctaVis?1:0,transform:ctaVis?"translateY(0)":"translateY(16px)",transition:"all 0.9s ease 0.4s"}} onMouseEnter={function(e){e.currentTarget.style.transform="translateY(-3px)";e.currentTarget.style.boxShadow="0 12px 40px rgba(244,244,245,0.1)"}} onMouseLeave={function(e){e.currentTarget.style.transform="translateY(0)";e.currentTarget.style.boxShadow="none"}}>Request a Table<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12H19M12 5L19 12L12 19"/></svg></a>
         </div>
       </section>
 

@@ -77,10 +77,11 @@ export default function TermsPage() {
         </div>
       </nav>
 
-      <div style={{maxWidth:1100,margin:"0 auto",padding:"60px 40px 100px",display:"grid",gridTemplateColumns:"240px 1fr",gap:60,alignItems:"start"}}>
+      <style>{"@media(max-width:768px){.legal-grid{grid-template-columns:minmax(0,1fr)!important;gap:32px!important;padding:32px 20px 72px!important}.legal-toc{position:static!important}.legal-nav{padding:0 20px!important}}"}</style>
+      <div className="legal-grid" style={{maxWidth:1100,margin:"0 auto",padding:"60px 40px 100px",display:"grid",gridTemplateColumns:"240px 1fr",gap:60,alignItems:"start"}}>
 
         {/* Sidebar TOC */}
-        <aside style={{position:"sticky",top:88}}>
+        <aside className="legal-toc" style={{position:"sticky",top:88}}>
           <div style={{...sf(10,700),color:C.s7,letterSpacing:2,textTransform:"uppercase",marginBottom:16}}>Contents</div>
           <nav style={{display:"flex",flexDirection:"column",gap:2}}>
             {SECTIONS.map(function(s){

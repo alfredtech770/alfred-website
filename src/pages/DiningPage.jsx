@@ -156,7 +156,7 @@ export default function DiningPage(){
           rating:r.rating||0,reviews:r.review_count||r.reviews||0,
           michelin:r.michelin_stars||r.michelin||0,
           img:r.hero_image_url||r.image_url||r.img||"",
-          tagline:r.tagline||"",
+          tagline:r.alfred_note||"",
           slug:r.slug||(r.id?String(r.id):""),imgs:r.photos_order||r.gallery_photos||[r.hero_image_url||r.image_url||r.img].filter(Boolean),
           crops:r.image_crops||{},
           available:r.available!==false,

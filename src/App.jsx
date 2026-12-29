@@ -294,7 +294,7 @@ function AlfredLoader(p){
 
   useEffect(function(){
     var start=null,raf;
-    var duration=3000;
+    var duration=700;
     var ease=function(t){
       if(t<0.5)return(t/0.5)*0.75;
       if(t<0.8)return 0.75+((t-0.5)/0.3)*0.17;
@@ -306,10 +306,10 @@ function AlfredLoader(p){
       setPercent(Math.floor(ease(t)*100));
       if(t<1){raf=requestAnimationFrame(tick)}
       else{setPercent(100);
-        setTimeout(function(){setLit(true)},300);
-        setTimeout(function(){setReady(true)},1000);
-        setTimeout(function(){setLoaderDone(true)},2400);
-        setTimeout(function(){p.onComplete()},3600);
+        setTimeout(function(){setLit(true)},50);
+        setTimeout(function(){setReady(true)},150);
+        setTimeout(function(){setLoaderDone(true)},350);
+        setTimeout(function(){p.onComplete()},600);
       }
     };
     raf=requestAnimationFrame(tick);
@@ -380,19 +380,25 @@ function AlfredLoader(p){
 
 /* ═══ HOMEPAGE WRAPPER ═══ */
 function HomePage(){
-  var [showLoader, setShowLoader] = useState(true);
-  var [siteVisible, setSiteVisible] = useState(false);
+  // The intro plays once per visit; it never plays again on in-session returns
+  // to the homepage, and never for people who asked for reduced motion.
+  var [showLoader, setShowLoader] = useState(function(){
+    try{
+      if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+      return sessionStorage.getItem("alfredIntroSeen")!=="1";
+    }catch(e){ return true; }
+  });
 
   function handleLoaderComplete(){
+    try{ sessionStorage.setItem("alfredIntroSeen","1"); }catch(e){}
     setShowLoader(false);
-    setTimeout(function(){ setSiteVisible(true); }, 100);
   }
 
   return (
     <div>
       <SEOHead {...SEO.home}/>
       {showLoader && <AlfredLoader onComplete={handleLoaderComplete}/>}
-      <div style={{opacity:siteVisible?1:0,transition:"opacity 1.2s ease"}}>
+      <div>
         <AlfredSite/>
       </div>
     </div>
@@ -1104,6 +1110,7 @@ var CATS=[
 ];
 
 function AlfredPartners(){
+  var [mobileMenu,setMobileMenu]=useState(false);
   var [loaded,setLoaded]=useState(false);
   var [scrollY,setScrollY]=useState(0);
   var [formData,setFormData]=useState(function(){
@@ -1676,18 +1683,11 @@ var CATEGORIES = [
     id: "jets",
     title: "Private Jets",
     subtitle: "Charter, fractional & empty legs",
-    count: "Coming soon",
-    tag: "Coming Soon",
+    count: "Request a charter quote",
+    tag: "Jets",
     img: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/Website/_%20(75).jpeg",
-    items: [
-      {name:"NetJets",loc:"Global",price:"From $5,000/hr"},
-      {name:"XO Aviation",loc:"Global",price:"From $4,500/hr"},
-      {name:"Blade Helicopters",loc:"NYC · Miami",price:"From $195/seat"},
-      {name:"VistaJet",loc:"Global",price:"Membership"},
-      {name:"Flexjet",loc:"Global",price:"Fractional"},
-      {name:"Wheels Up",loc:"US · Europe",price:"Membership"},
-    ],
-    active: false,
+    items: [],
+    active: true,
   },
   {
     id: "services",

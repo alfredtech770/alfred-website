@@ -118,8 +118,8 @@ export function restaurantJsonLd(r, slug){
     "telephone": r.phone || undefined,
     "geo": (r.latitude && r.longitude) ? clean({"@type":"GeoCoordinates","latitude":r.latitude,"longitude":r.longitude}) : undefined,
     "aggregateRating": r.rating && reviewCount>0 ? clean({"@type":"AggregateRating","ratingValue": String(r.rating), "reviewCount": String(reviewCount)}) : undefined,
-    "acceptsReservations": true,
-    "potentialAction": {"@type":"ReserveAction","target":url,"name":"Request a reservation through Alfred Concierge"}
+    "acceptsReservations": !r.walk_in,
+    "potentialAction": r.walk_in ? undefined : {"@type":"ReserveAction","target":url,"name":"Request a reservation through Alfred Concierge"}
   });
 
   var breadcrumb = {

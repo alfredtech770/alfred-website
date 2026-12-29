@@ -23,7 +23,6 @@ function mapNightclub(row){
     music:row.music||"",
     door:row.reservation||row.entry_type||"Table Required",
     rating:row.rating||null,
-    reviews:row.review_count||null,
     tableMin:row.price_level||"$$$$",
     img:row.hero_image_url||"",
     tagline:row.crowd_type||row.best_night||"",
@@ -36,7 +35,7 @@ function mapNightclub(row){
 
 var CITIES=["All Cities","Miami","Paris","Ibiza","Saint-Tropez","Mykonos","Dubai","London","Monaco","New York"];
 var COMING_SOON_CITIES=["Monaco","New York"];
-var SORT_OPTIONS=["Featured","Rating","Table Min: Low","Table Min: High","Most Reviewed"];
+var SORT_OPTIONS=["Featured","Rating","Table Min: Low","Table Min: High"];
 
 function FilterDrop(p){
   var [open,setOpen]=useState(false);
@@ -119,10 +118,9 @@ function VenueCard(p){
             <h3 style={{...sf(20,600),color:C.s1,marginBottom:4,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{v.name}</h3>
             <p style={{...sf(12),color:C.s5,marginBottom:8,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{v.tagline}</p>
           </div>
-          {v.rating&&v.reviews?<div style={{display:"flex",alignItems:"center",gap:4,flexShrink:0,marginLeft:12}}>
+          {v.rating?<div style={{display:"flex",alignItems:"center",gap:4,flexShrink:0,marginLeft:12}}>
             <svg width="11" height="11" viewBox="0 0 24 24" fill={C.gold} stroke={C.gold} strokeWidth="1"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
             <span style={{...sf(13,600),color:C.s1}}>{v.rating}</span>
-            <span style={{...sf(10),color:C.s6}}>({v.reviews})</span>
           </div>:null}
         </div>
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
@@ -182,7 +180,7 @@ export default function NightlifePage(){
       try{
         var {data,error:err}=await supabase
           .from("nightclubs")
-          .select("id,name,slug,city,category,hero_image_url,rating,review_count,vibe,music,reservation,entry_type,price_level,crowd_type,best_night,opening_hours,capacity,is_active,is_featured")
+          .select("id,name,slug,city,category,hero_image_url,rating,vibe,music,reservation,entry_type,price_level,crowd_type,best_night,opening_hours,capacity,is_active,is_featured")
           .eq("is_active",true)
           .order("is_featured",{ascending:false})
           .order("name",{ascending:true});
@@ -215,7 +213,6 @@ export default function NightlifePage(){
   });
 
   if(sort==="Rating")filtered=filtered.slice().sort(function(a,b){return b.rating-a.rating});
-  else if(sort==="Most Reviewed")filtered=filtered.slice().sort(function(a,b){return b.reviews-a.reviews});
   else if(sort==="Table Min: Low")filtered=filtered.slice().sort(function(a,b){return parseInt(a.tableMin.replace(/[^0-9]/g,""))-parseInt(b.tableMin.replace(/[^0-9]/g,""))});
   else if(sort==="Table Min: High")filtered=filtered.slice().sort(function(a,b){return parseInt(b.tableMin.replace(/[^0-9]/g,""))-parseInt(a.tableMin.replace(/[^0-9]/g,""))});
 

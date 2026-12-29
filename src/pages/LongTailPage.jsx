@@ -179,6 +179,7 @@ export default function LongTailPage(){
       var filtered = all.filter(cfg.filter);
       // Stable sort: highest rating, then most reviews, then name
       filtered.sort(function(a,b){
+        if(cfg.order) return cfg.order.indexOf(a.slug)-cfg.order.indexOf(b.slug);
         var ar = a.rating || 0, br = b.rating || 0;
         if(br !== ar) return br - ar;
         var arv = a.review_count || a.reviews || 0, brv = b.review_count || b.reviews || 0;

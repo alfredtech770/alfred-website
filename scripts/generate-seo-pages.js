@@ -44,6 +44,12 @@ function details(route) {
   const cityName = cityNames[parts[1]] || name;
   const parent = "/" + parts.slice(0, -1).join("/");
 
+  const fixed = {
+    "/privacy": ["Privacy Policy | Alfred Concierge", "Privacy Policy", "How Alfred Concierge collects, uses and protects personal data, and how to ask for access or deletion."],
+    "/terms": ["Terms & Conditions | Alfred Concierge", "Terms & Conditions", "The terms that apply when you use the Alfred Concierge website, app and WhatsApp concierge."],
+    "/support": ["Support | Alfred Concierge", "Alfred Concierge Support", "Get help with your Alfred account, subscription, sign in or a concierge request."]
+  }[route];
+  if (fixed) return {title:fixed[0], h1:fixed[1], description:fixed[2], parent:"/", parentLabel:"Back to Alfred"};
   if (route.startsWith("/catalog/dining/")) return {title:`${name} — Restaurant Request | Alfred`, h1:name, description:`View ${name} restaurant details and request a table through Alfred Concierge. Confirm the date, time, party size and current availability with the concierge.`, parent:"/catalog/dining", parentLabel:"Browse restaurants"};
   if (route.startsWith("/catalog/hotels/")) return {title:`${name} — Hotel Request | Alfred Concierge`, h1:name, description:`View ${name} hotel details and request current rates, availability and eligible stay benefits through Alfred Concierge.`, parent:"/catalog/hotels", parentLabel:"Browse hotels"};
   if (route.startsWith("/catalog/exotic-cars/")) return {title:`${name} — Car Rental Request | Alfred`, h1:name, description:`View ${name} specifications and indicative pricing, then request current availability and final rental terms through Alfred Concierge.`, parent:"/catalog/exotic-cars", parentLabel:"Browse exotic cars"};

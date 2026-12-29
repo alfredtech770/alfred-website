@@ -202,16 +202,22 @@ function ctaBlock(heading, text, waText, extra) {
 
 /* ── restaurants ─────────────────────────────────────────────────────── */
 
+/* chef_name, chef_note, wine_note, tagline and best_for were bulk filled with
+ * details nobody checked (invented chefs, wrong cuisines), so they are never
+ * published here. Bring one back only once it has been verified per venue. */
+function isWalkIn(r) { return r.booking_platform === "walk_in" && !r.reservation_required; }
+
 function restaurantPage(r, data) {
   const city = r.city || "";
   const n = String(r.name || "").replace(/\s+/g, " ").trim();
   const where = r.address ? r.address : city;
   const hours = r.opening_hours || [r.hours_lunch && `Lunch ${r.hours_lunch}`, r.hours_dinner && `Dinner ${r.hours_dinner}`, r.hours_closed && `Closed ${r.hours_closed}`].filter(Boolean).join(" · ");
   const dress = r.dress_code ? label(r.dress_code) : null;
-  const bestFor = list(r.best_for).join(", ");
+  const walkIn = isWalkIn(r);
 
   const faqs = [];
-  faqs.push({ q: `How do I book a table at ${n}?`, a: `Send Alfred your date, time and party size on WhatsApp or in the Alfred app. A concierge checks availability with ${n} and confirms the reservation with you directly.` });
+  if (walkIn) faqs.push({ q: `Does ${n} take reservations?`, a: `${n} is listed as walk-in, so there is no table to book ahead. Message Alfred on WhatsApp for the best time to go, or for a nearby table you can reserve.` });
+  else faqs.push({ q: `How do I book a table at ${n}?`, a: `Send Alfred your date, time and party size on WhatsApp or in the Alfred app. A concierge checks availability with ${n} and confirms the reservation with you directly.` });
   if (r.reservation_required) faqs.push({ q: `Do I need a reservation at ${n}?`, a: `Yes. ${n} is reservation-led, especially for dinner and weekends, so it is best to request your table in advance.` });
   if (hours) faqs.push({ q: `What are ${n}'s opening hours?`, a: hours.replace(/\n/g, "; ") + "." });
   if (r.avg_spend) faqs.push({ q: `How much does a meal at ${n} cost?`, a: `Expect around ${r.avg_spend} per person${r.price_level ? ` (price level ${"$".repeat(r.price_level)})` : ""}.` });
@@ -223,25 +229,26 @@ function restaurantPage(r, data) {
   sameCity.sort((a, b) => (b.cuisine === r.cuisine) - (a.cuisine === r.cuisine) || (b.rating || 0) - (a.rating || 0));
   const links = sameCity.slice(0, 8).map((x) => [x.name, `/catalog/dining/${x.slug}`, [x.cuisine, x.avg_spend].filter(Boolean).join(", ")]);
 
-  const title = pickTitle([
-    `${n} ${city} — Reservations & Hours | Alfred`,
+  const title = pickTitle(walkIn ? [
+    `${n} ${city} — Hours & Walk-in Tips | Alfred`,
+    `${n} — Hours & Walk-in Tips | Alfred`
+  ] : [
     `${n} ${city} — Reservations & Hours | Alfred`,
     `${n} ${city} Reservations | Alfred`,
     `${n} Reservations | Alfred`
   ]);
-  const description = trimSentence(`Book a table at ${n}${r.cuisine ? `, ${r.cuisine}` : ""} in ${city}. ${r.avg_spend ? `Around ${r.avg_spend} per person. ` : ""}Hours, dress code and insider tips — reserve through Alfred Concierge on WhatsApp.`);
+  const description = trimSentence(walkIn ? `${n} in ${city}: opening hours, address, what to order and the best time to walk in${r.cuisine ? ` (${r.cuisine})` : ""}. Insider tips from Alfred Concierge.` : `Book a table at ${n}${r.cuisine ? `, ${r.cuisine}` : ""} in ${city}. ${r.avg_spend ? `Around ${r.avg_spend} per person. ` : ""}Hours, dress code and insider tips — reserve through Alfred Concierge on WhatsApp.`);
 
   const body = `
 <nav><a href="/" style="${S.a}">Alfred</a> › <a href="/catalog/dining" style="${S.a}">Restaurants</a> › <a href="/city/${slugify(city)}/restaurants" style="${S.a}">${esc(city)}</a></nav>
 <h1>${esc(n)} — ${esc(city)}</h1>
-${r.tagline ? `<p><em>${esc(r.tagline)}</em></p>` : ""}
 ${hero(r, `${n} restaurant in ${city}`)}
 ${r.description ? `<p>${esc(r.description)}</p>` : ""}
 ${r.alfred_note ? `<h2>Alfred's take</h2><p>${esc(r.alfred_note)}</p>` : ""}
 <h2>Good to know</h2>
-${factsTable([["Cuisine", r.cuisine], ["Address", r.address], ["Hours", hours], ["Average spend", r.avg_spend], ["Dress code", dress], ["Best for", bestFor], ["Chef", r.chef_name && r.chef_name !== "Executive Chef" ? `${r.chef_name}${r.chef_title ? ", " + r.chef_title : ""}` : null], ["Wine & drinks", r.wine_note]])}
+${factsTable([["Cuisine", r.cuisine], ["Address", r.address], ["Hours", hours], ["Average spend", r.avg_spend], ["Dress code", dress]])}
 ${r.alfred_tip ? `<h2>Insider tip</h2><p>${esc(r.alfred_tip)}</p>` : ""}
-${ctaBlock(`Reserve a table at ${n}`, `Tell Alfred your date, time and number of guests. We confirm availability with ${n} and come back to you on WhatsApp.`, `Hi Alfred, I'd like a table at ${n} (${city}). Date: , time: , guests: `)}
+${walkIn ? ctaBlock(`Going to ${n}?`, `Ask Alfred for the best time to walk in, or for a nearby table you can book.`, `Hi Alfred, I'd like to go to ${n} (${city}). When is the best time?`) : ctaBlock(`Reserve a table at ${n}`, `Tell Alfred your date, time and number of guests. We confirm availability with ${n} and come back to you on WhatsApp.`, `Hi Alfred, I'd like a table at ${n} (${city}). Date: , time: , guests: `)}
 ${faqBlock(faqs)}
 ${related(`More restaurants in ${city}`, links)}`;
 
@@ -254,8 +261,8 @@ ${related(`More restaurants in ${city}`, links)}`;
       address: r.address ? { "@type": "PostalAddress", streetAddress: r.address, addressLocality: city, addressCountry: country(city) } : undefined,
       telephone: r.phone_number, geo: r.latitude && r.longitude ? { "@type": "GeoCoordinates", latitude: r.latitude, longitude: r.longitude } : undefined,
       sameAs: [r.instagram_url, r.website_url && /^https?:/.test(r.website_url) ? r.website_url : null].filter(Boolean),
-      acceptsReservations: true,
-      potentialAction: { "@type": "ReserveAction", target: waLink(`Hi Alfred, I'd like a table at ${n} (${city}).`), name: `Reserve ${n} through Alfred Concierge` }
+      acceptsReservations: !walkIn,
+      potentialAction: walkIn ? undefined : { "@type": "ReserveAction", target: waLink(`Hi Alfred, I'd like a table at ${n} (${city}).`), name: `Reserve ${n} through Alfred Concierge` }
     }),
     crumbs([["Home", "/"], ["Restaurants", "/catalog/dining"], [n, `/catalog/dining/${r.slug}`]]),
     faqLd(faqs)
@@ -594,9 +601,10 @@ function guidePage(slug, data) {
     const facts = priceFacts(rows, city || "Miami", cfg.h1.replace(/ Rental in .*$/, "").replace(/^Exotic & Luxury Car$/, "Exotic car"));
     if (facts && faqs.length) faqs[0] = { q: faqs[0].q, a: facts };
   } else {
-    const rows = pool.filter((r) => r.slug).sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, cfg.maxItems || 20);
+    const rank = (r) => (cfg.order || []).indexOf(r.slug);
+    const rows = pool.filter((r) => r.slug).sort((a, b) => (cfg.order ? rank(a) - rank(b) : (b.rating || 0) - (a.rating || 0))).slice(0, cfg.maxItems || 20);
     if (!rows.length) return null;
-    links = rows.map((r) => [String(r.name).trim(), table.href(r), table.note(r)]);
+    links = rows.map((r) => [String(r.name).trim(), table.href(r), [table.note(r), cfg.order && (r.alfred_note || r.description)].filter(Boolean).join(". ")]);
     listHtml = `<h2>${esc(cfg.h1)}</h2><ol>${links.map(([n, href, note]) => `<li><a href="${esc(href)}" style="${S.a}">${esc(n)}</a>${note ? " — " + esc(note) : ""}</li>`).join("")}</ol>`;
   }
 

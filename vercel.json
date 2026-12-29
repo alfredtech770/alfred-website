@@ -136,6 +136,11 @@
   ],
   "redirects": [
     {
+      "source": "/membership",
+      "destination": "/pricing",
+      "permanent": true
+    },
+    {
       "source": "/catalog/exotic-cars/488-spyder",
       "destination": "/catalog/exotic-cars/ferrari-488-spyder",
       "permanent": true

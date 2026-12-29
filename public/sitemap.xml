@@ -49,9 +49,6 @@
     <loc>https://alfredconcierge.app/city/london</loc>
     </url>
   <url>
-    <loc>https://alfredconcierge.app/membership</loc>
-    </url>
-  <url>
     <loc>https://alfredconcierge.app/business</loc>
     </url>
   <url>
@@ -78,7 +75,6 @@
   <url><loc>https://alfredconcierge.app/best/lamborghini-rental-miami</loc></url>
   <url><loc>https://alfredconcierge.app/best/ferrari-rental-miami</loc></url>
   <url><loc>https://alfredconcierge.app/best/rolls-royce-rental-miami</loc></url>
-  <url><loc>https://alfredconcierge.app/catalog/dining/Sass’ Café-monaco</loc></url>
   <url><loc>https://alfredconcierge.app/catalog/dining/Urusai-ibiza</loc></url>
   <url><loc>https://alfredconcierge.app/catalog/dining/a-la-carte</loc></url>
   <url><loc>https://alfredconcierge.app/catalog/dining/a-la-carte-hallandale-beach</loc></url>
@@ -4898,29 +4894,41 @@
     </url>
   <url>
     <loc>https://alfredconcierge.app/best/g-wagon-rental-miami</loc>
-  </url>
+    </url>
   <url>
     <loc>https://alfredconcierge.app/best/porsche-rental-miami</loc>
-  </url>
+    </url>
   <url>
     <loc>https://alfredconcierge.app/best/mercedes-rental-miami</loc>
-  </url>
+    </url>
   <url>
     <loc>https://alfredconcierge.app/best/bentley-rental-miami</loc>
-  </url>
+    </url>
   <url>
     <loc>https://alfredconcierge.app/best/bmw-rental-miami</loc>
-  </url>
+    </url>
   <url>
     <loc>https://alfredconcierge.app/best/range-rover-rental-miami</loc>
-  </url>
+    </url>
   <url>
     <loc>https://alfredconcierge.app/best/corvette-rental-miami</loc>
-  </url>
+    </url>
   <url>
     <loc>https://alfredconcierge.app/best/escalade-rental-miami</loc>
-  </url>
+    </url>
   <url>
     <loc>https://alfredconcierge.app/best/convertible-rental-miami</loc>
-  </url>
+    </url>
+  <url>
+    <loc>https://alfredconcierge.app/best/hard-to-book-restaurants-paris</loc>
+    </url>
+  <url>
+    <loc>https://alfredconcierge.app/support</loc>
+    </url>
+  <url>
+    <loc>https://alfredconcierge.app/privacy</loc>
+    </url>
+  <url>
+    <loc>https://alfredconcierge.app/terms</loc>
+    </url>
 </urlset>
