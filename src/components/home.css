@@ -42,9 +42,9 @@
 
 /* Sentence that lights up */
 .lx-state{padding-top:clamp(96px,13vw,210px);padding-bottom:clamp(84px,11vw,180px)}
-.lx .lx-state h2{font-size:clamp(30px,8.6vw,158px);line-height:.98;letter-spacing:-.025em;max-width:none}
+.lx .lx-state h2{font-size:clamp(28px,9.7vw,178px);line-height:.98;letter-spacing:-.025em;max-width:none}
 .lx-state h2 span{display:block;overflow:hidden;white-space:nowrap}.lx-state h2 i{display:block;font-style:normal;transform:translateY(104%);transition:transform 1.1s var(--ease)}
-.lx-state h2 span:nth-child(2) i{transition-delay:.09s}.lx-state h2 span:nth-child(3) i{transition-delay:.18s}.lx-state.seen h2 i{transform:none}
+.lx-state h2 span:nth-child(2) i{transition-delay:.09s}.lx-state.seen h2 i{transform:none}
 .lx-who{display:grid;grid-template-columns:1fr minmax(0,38%) auto;gap:clamp(24px,4vw,72px);align-items:start;margin-top:clamp(34px,4.4vw,76px);padding-top:clamp(18px,1.7vw,28px);border-top:1px solid rgba(239,238,234,.2);opacity:0;transition:opacity 1s ease .35s}.lx-state.seen .lx-who{opacity:1}
 .lx-who p:nth-child(2){font-size:clamp(19px,1.6vw,27px);line-height:1.42;text-wrap:pretty}.lx-who .lx-go{min-height:44px;margin-top:-10px}
 

@@ -123,7 +123,7 @@ function Hero({on}){
   </section>;
 }
 
-/* Who Alfred is: three lines that rise one after the other when they come into view. */
+/* Who Alfred is: two lines that rise one after the other when they come into view. */
 function Statement(){
   var ref = useRef(null), [seen, setSeen] = useState(false);
   useEffect(function(){
@@ -133,7 +133,7 @@ function Statement(){
     return function(){ io.disconnect(); };
   }, []);
   return <section ref={ref} className={"lx-wrap lx-state" + (seen ? " seen" : "")} aria-labelledby="lx-who">
-    <h2 id="lx-who"><span><i>Your private </i></span><span><i>concierge in </i></span><span><i>seven cities</i></span></h2>
+    <h2 id="lx-who"><span><i>Your private </i></span><span><i>concierge</i></span></h2>
     <div className="lx-who"><p className="lx-k">The concierge</p>
       <p>Alfred arranges your tables, yachts, cars, hotels and nights out. You see the price and the terms before anything is booked.</p>
       <a className="lx-go" href="/catalog">See the catalog <Arrow/></a></div>
