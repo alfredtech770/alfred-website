@@ -171,6 +171,25 @@ function Row(props){
 }
 
 /* Blocks written in longtail.js: a heading, a line, then links or steps. */
+/* One thin icon per thing included, picked from its wording. */
+var PACK_ICONS = [
+  [/yacht/i, "M22 18H2a4 4 0 0 0 4 4h12a4 4 0 0 0 4-4ZM21 14 10 2 3 14h18ZM10 2v16"],
+  [/driver/i, "M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2M9 17h6M9 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM19 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"],
+  [/bouquet/i, "M12 22v-9M12 13c-4 0-6-2.5-6-6V3l3 2.5L12 2l3 3.5L18 3v4c0 3.5-2 6-6 6ZM12 20c-3 0-5-1.5-6-4M12 20c3 0 5-1.5 6-4"],
+  [/champagne/i, "M8 22h8M7 10h10M12 15v7M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z"],
+  [/gift|surprise/i, "M3 8h18v4H3zM12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 11.500 5.500 12 8c.5-2.500 2-5 4.500-5a2.500 2.500 0 0 1 0 5"],
+  [/breakfast/i, "M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4ZM6 2v2M10 2v2M14 2v2"],
+  [/check out/i, "M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"],
+  [/nightclub/i, "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"],
+  [/decoration/i, "m12 3 1.900 5.800a2 2 0 0 0 1.300 1.300L21 12l-5.800 1.900a2 2 0 0 0-1.300 1.300L12 21l-1.900-5.800a2 2 0 0 0-1.300-1.300L3 12l5.800-1.900a2 2 0 0 0 1.300-1.300Z"],
+  [/hotel/i, "M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"],
+  [/table|dinner/i, "M3 2v7c0 1.100.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.100.9 2 2 2h3Zm0 0v7"]
+];
+function PackIcon({label}){
+  var hit = PACK_ICONS.find(function(x){ return x[0].test(label); });
+  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={hit ? hit[1] : "m5 12 5 5L20 7"}/></svg>;
+}
+
 /* Packages with a photo: a row to swipe, with arrows on a computer. */
 function PackageRoll({blocks}){
   var track = useRef(null);
@@ -191,8 +210,9 @@ function PackageRoll({blocks}){
       <article key={b.h}>
         <figure><img src={"/img/" + b.img + ".webp"} alt="" width="1280" height="800" loading={k > 1 ? "lazy" : undefined} draggable="false"/><figcaption>Pictured: {b.pictured}</figcaption></figure>
         <div className="al-pack">
-          <h2>{b.h}</h2><p className="price">{b.price}</p>
-          <ul>{b.items.map(function(i){ return <li key={i.label}>{i.href ? <Link to={i.href}>{i.label}</Link> : i.label}</li>; })}</ul>
+          <p className="k">{b.h}</p><h2>{b.name}</h2><p className="price">{b.price}</p>
+          <p className="d">{b.p}</p>
+          <ul className={b.items.length < 5 ? "one" : undefined}>{b.items.map(function(i){ return <li key={i.label}><PackIcon label={i.label}/><span>{i.href ? <Link to={i.href}>{i.label}</Link> : i.label}</span></li>; })}</ul>
           <div className="al-root"><AskButton ask={b.ask}>Ask for this package</AskButton></div>
         </div>
       </article>
