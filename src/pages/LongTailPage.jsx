@@ -242,8 +242,11 @@ function YachtRoll({rows, city, lead}){
     <Roll label="Yachts" one="yachts">{rows.map(function(y){
       var p = yachtPrices(y), guests = yachtGuests(y);
       return <article key={y.id}><Link to={"/catalog/yachts/" + y.slug}>
-        <figure>{y.hero_image_url && <Photo src={smallImage(y.hero_image_url, 960, 600)} full={y.hero_image_url} alt={y.name + " yacht in " + city}/>}</figure>
-        <div className="al-pack"><h3>{y.name}</h3><p className="price">{p.h4 ? <>{p.h4} <small>for 4 hours</small></> : "Price on request"}</p>{guests && <p className="d">Up to {guests} guests</p>}</div>
+        {y.hero_image_url && <Photo src={smallImage(y.hero_image_url, 1200, 900)} full={y.hero_image_url} alt={y.name + " yacht in " + city}/>}
+        <div className="on">
+          <h3>{y.name}</h3>
+          <div><p className="price">{p.h4 ? <>{p.h4} <small>for 4 hours</small></> : "Price on request"}</p>{guests && <p className="g">Up to {guests} guests</p>}</div>
+        </div>
       </Link></article>;
     })}</Roll>
     <div className="al-packs-head al-root"><Link className="al-btn glass" to={"/city/" + city.toLowerCase() + "/yachts"}>See all yachts in {city}</Link></div>

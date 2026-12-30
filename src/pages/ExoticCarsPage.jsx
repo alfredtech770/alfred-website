@@ -60,7 +60,7 @@ export default function ExoticCarsPage(){
   return <CatalogFrame category="exotic-cars" one="car" many="cars" rows={cars} failed={failed}
     seo={<SEOHead {...SEO.exoticCars} image="/og-exotic-cars.jpg"/>}
     nav={<CatalogBrandNav active="Cars" ask={"Hi Alfred, I'd like to rent a car" + (city ? " in " + city : "") + "."}/>}
-    hero={{word:"Cars", ratio:3.49, photo:"cars", pos:"50% 62%", lead:"Choose a car and your dates. Alfred confirms that it is free, the delivery and the final price."}}
+    hero={{word:"Cars", ratio:3.49, photo:"car-chiron", pos:"50% 12%", posTall:"50% 55%", lead:"Choose a car and your dates. Alfred confirms that it is free, the delivery and the final price."}}
     cityOf={function(c){ return c.city; }} groups={groupsFor(city)} sorts={SORTS} when={WHEN}
     searchIn={function(c){ return [c.type, c.category]; }}
     priceFor={function(list, where){ var low = list.filter(function(c){ return c.price; }).sort(function(a, b){ return a.price - b.price; })[0]; return low ? "from " + cityMoney(low.price, where) + " per day" + (low.peak ? " in peak season" : "") : ""; }}
