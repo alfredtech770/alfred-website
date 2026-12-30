@@ -239,8 +239,11 @@ function PackageRoll({blocks}){
 var SMALL_PHOTO = ["55-searay-flybridge-miami"];
 /* Boats that sit low in their photo: moved up so the text stays clear of them. */
 var LOW_BOAT = /^(27-|38-monterey|38-axopar|40-vandutch|47-carver|50-sealine|53-azimut|55-princess|55-searay-sundancer)/;
+/* The best looking boats open the row, the others follow by size, biggest first. */
+var BEST_FIRST = ["40-vandutch-sb", "55-azimut-flybridge", "38-pardo", "50-sunseeker-manhattan-flybridge", "50-meridian-flybridge", "48-searay-flybridge-blue", "58-aicon-flybridge", "55-princess-viking-flybridge", "55-searay-sundancer", "53-azimut-flybridge"];
+function yachtRank(y){ var i = BEST_FIRST.indexOf(String(y.slug).replace(/-miami$/, "")); return i === -1 ? 99 : i; }
 function YachtRoll({rows, city, lead}){
-  rows = rows.filter(function(y){ return SMALL_PHOTO.indexOf(y.slug) === -1; });
+  rows = rows.filter(function(y){ return SMALL_PHOTO.indexOf(y.slug) === -1; }).sort(function(a, b){ return yachtRank(a) - yachtRank(b) || (b.size_ft || 0) - (a.size_ft || 0); });
   if(!rows.length) return null;
   return <section className="al-yroll" aria-labelledby="yroll">
     <div className="al-packs-head"><h2 id="yroll">Add a private yacht</h2><p>{lead}</p></div>
