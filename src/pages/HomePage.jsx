@@ -81,6 +81,15 @@ function useActiveRow(ref){
   return active;
 }
 
+/* Valentine's Day in Paris: a small card on the opening photos that goes away by itself after February 14, 2027. */
+function Valentine(){
+  if(Date.now() > Date.UTC(2027, 1, 14, 23)) return null;
+  return <a className="lx-val" href="/best/valentines-day-paris">
+    <img src="/img/valentine-s.webp" width="104" height="104" alt=""/>
+    <span><b>Valentine's Day in Paris</b><small>We organize everything, from €350</small></span><Arrow/>
+  </a>;
+}
+
 function Hero({on}){
   var [i, setI] = useState(0);
   var [paused, setPaused] = useState(calm);
@@ -117,21 +126,10 @@ function Hero({on}){
         </div>
         <div className="lx-prog"><span key={i} className={on && !paused ? "run" : ""}/></div>
       </div>
-      <div className="lx-act"><AskButton/><a className="al-btn glass" href={APP} target="_blank" rel="noopener noreferrer">Get the iPhone app</a></div>
+      <div className="lx-act"><AskButton/><a className="al-btn glass" href={APP} target="_blank" rel="noopener noreferrer">Get the iPhone app</a><Valentine/></div>
       <h1 ref={word}><span className="lx-sr">Alfred Concierge for restaurants, hotels, cars, yachts and luxury services</span><Wordmark/></h1>
     </div>
   </section>;
-}
-
-/* Valentine's Day in Paris: a small banner that leaves the page by itself after February 14, 2027. */
-function Valentine(){
-  if(Date.now() > Date.UTC(2027, 1, 14, 23)) return null;
-  return <aside className="lx-wrap lx-val" aria-label="Valentine's Day in Paris"><a href="/best/valentines-day-paris">
-    <picture><source media="(max-width:700px)" srcSet="/img/valentine-m.webp"/><img src="/img/valentine.webp" alt="" loading="lazy"/></picture>
-    <div><p className="lx-k">February 14, Paris</p><h2>Valentine's Day</h2><p>We organize everything.</p></div>
-    <ul><li><b>From €350</b><span>Table, roses, champagne, gift</span></li><li><b>From €600</b><span>With a private driver</span></li><li><b>From €1,500</b><span>With a night in a 5 star hotel</span></li></ul>
-    <span className="lx-go">See the packages <Arrow/></span>
-  </a></aside>;
 }
 
 /* Who Alfred is: two lines that rise one after the other when they come into view. */
@@ -299,7 +297,6 @@ export default function HomePage(){
     <SiteHeader mode="photo"/>
     <main>
       <Hero on={open}/>
-      <Valentine/>
       <Statement/>
       <Services/>
       <Cities/>
