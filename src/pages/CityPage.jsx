@@ -7,6 +7,7 @@ import {
   Eyebrow, useMobile
 } from "../components/brand";
 import { SiteHeader, SiteFooter, PhotoHero, AskButton, MessageBar } from "../components/Site";
+import { CityGuides } from "../components/CityPlaces";
 import CITY_GUIDES from "../data/cities";
 import { appStoreUrl } from "../lib/appStore";
 
@@ -64,7 +65,7 @@ function siteSchema(city, slug){
 function CityNotFound(){
   return (
     <div style={{minHeight:"100vh",background:T.bg,color:T.text}}>
-      <SEOHead title="City Not Found — Alfred Concierge" path="/city/not-found" description="The city page you're looking for doesn't exist." noindex/>
+      <SEOHead title="City Not Found | Alfred Concierge" path="/city/not-found" description="The city page you're looking for doesn't exist." noindex/>
       <BrandNav mobile links={[{label:"Catalog",href:"/catalog"},{label:"Contact",href:"/contact"}]}/>
       <main style={{minHeight:"75vh",display:"flex",alignItems:"center",justifyContent:"center",padding:"80px 22px"}}>
         <div style={{textAlign:"center",maxWidth:560}}>
@@ -88,7 +89,7 @@ export default function CityPage(){
 
   if(!city) return <CityNotFound/>;
 
-  var seoTitle = "Concierge Requests in "+city.name+" — Restaurants, Hotels & More | Alfred";
+  var seoTitle = city.name+" Concierge: Restaurants, Hotels, Cars, Nightlife | Alfred";
   var seoDesc = "Browse restaurants, hotels, cars and experiences in "+city.name+", then ask Alfred to check current availability, pricing and terms.";
   var ask = "Hi Alfred, I'd like help with a restaurant, hotel, car or experience in "+city.name+".";
   var cityRequest = requestUrl(city.name, "a restaurant, hotel, car or experience");
@@ -119,6 +120,8 @@ export default function CityPage(){
             <a href={"/city/"+slug+"/jets"} style={{display:"inline-block",marginTop:26,color:T.text,fontSize:16,fontWeight:600,textUnderlineOffset:5}}>Flying in? Private jets for {city.name}</a>
           </div>
         </section>
+
+        <CityGuides city={city.name}/>
 
         <section style={{padding:mobile?"72px 22px":"120px 56px",maxWidth:1200,margin:"0 auto"}}>
           <SectionHeader

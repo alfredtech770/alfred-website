@@ -5,6 +5,7 @@ import Detail, { DetailState, DatePair, Choice, Section, Rows, nice } from "../c
 import { diningCard } from "../components/CatalogCards";
 import { restaurantJsonLd } from "../lib/jsonld";
 import { askUrl } from "../lib/siteMedia";
+import { tableFaqs, lastMinuteGuide } from "../lib/tables.mjs";
 import { chosen } from "../lib/trip";
 import { findRow, photosOf, hoursRows, priceSigns, sentence, tidy, schemaRow } from "../lib/catalogData";
 
@@ -26,7 +27,7 @@ export default function DiningDetailPage(){
   if(r === undefined) return <DetailState loading/>;
   if(!r) return <DetailState title="Restaurant not found" text="This restaurant is not in the list. Browse the others, or ask Alfred about it." back={back} seo={{title:"Restaurant Not Found | Alfred Concierge", description:"This restaurant is not currently listed. Browse Alfred's curated dining catalog.", path:"/catalog/dining/" + slug, noindex:true}}/>;
   var walkIn = r.booking_platform === "walk_in" && !r.reservation_required, where = r.city ? " in " + r.city : "";
-  var photos = photosOf(r), hours = openRows(r);
+  var photos = photosOf(r), hours = openRows(r), faqs = tableFaqs(r), guide = lastMinuteGuide(r.city);
   var text = tidy(r.description), note = tidy(r.alfred_note);
   if(r.city) back = {href:"/catalog/dining?city=" + encodeURIComponent(r.city), label:r.city + " restaurants"};
   /* Only what the visitor chose goes into the message. */
@@ -34,7 +35,7 @@ export default function DiningDetailPage(){
     : "Hi Alfred, I'd like a table at " + r.name + where + (date ? " on " + nice(date) : "") + (time ? " at " + time : "") + (guests ? " for " + guests + (guests === "1" ? " person" : " people") : "") + ". Could you check if it is possible?";
   return <Detail name={r.name} photos={photos} crops={r.image_crops} back={back} kicker={["Restaurant", r.city].filter(Boolean).join(", ")}
     seo={{
-      title:r.name + " " + (r.city || "") + (walkIn ? " — Hours & Walk-in Tips | Alfred" : " — Reservations & Hours | Alfred"),
+      title:tidy(r.name) + " " + (r.city || "") + (walkIn ? ": Hours and Walk-in Tips | Alfred" : faqs.length ? ": Reservations, Last Minute Tables | Alfred" : ": Reservations and Hours | Alfred"),
       description:walkIn ? r.name + where + ": opening hours, address and the best time to walk in. Tips from Alfred Concierge." : "Request a table at " + r.name + where + " through Alfred Concierge. View cuisine, location and venue details, then confirm date, time and party size.",
       image:photos[0], path:"/catalog/dining/" + slug, jsonLd:restaurantJsonLd(Object.assign(schemaRow(r), {walk_in:walkIn, description:r.description || r.name + where, rating:undefined}), slug)
     }}
@@ -51,5 +52,7 @@ export default function DiningDetailPage(){
     end={walkIn ? "Ask about " + r.name : "Get a table at " + r.name}>
     <Section title="Details"><Rows rows={[["Cuisine", sureCuisine(r)], ["Price", priceSigns(r.price_level)], ["Address", r.address !== r.city && r.address], ["Dress code", sentence(String(r.dress_code || "").replace(/_/g, " "))], ["Kosher", r.kosher ? "Yes" : ""]]}/></Section>
     {hours.length > 0 && <Section title="Opening hours"><Rows rows={hours}/><p className="dx-after">Hours can change with the season. Alfred checks them with your request.</p></Section>}
+    {faqs.length > 0 && <Section title="When it is full"><div className="dx-qa">{faqs.map(function(f, i){ return <details key={f.q} open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>; })}</div>
+      {guide && <a className="dx-guide" href={guide}>Last minute tables in {r.city}</a>}</Section>}
   </Detail>;
 }
