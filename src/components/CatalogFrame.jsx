@@ -8,6 +8,7 @@ import { cropFor } from "../lib/imageCrop";
 import { SiteFooter, MessageBar, Labels } from "./Site";
 import { tidy } from "../lib/catalogData";
 import Photo from "./Photo";
+import RangeCalendar from "./RangeCalendar";
 import CatalogSeoBody from "./CatalogSeoBody";
 import "./home.css";
 import "./catalog.css";
@@ -17,6 +18,9 @@ var NAMES = CITIES.map(function(c){ return c.name; });
 
 export function Arrow(){ return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>; }
 export function Chevron(){ return <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>; }
+
+function DayIcon(){ return <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 2.8v4M16 2.8v4M3.5 10h17"/></svg>; }
+function FindIcon(){ return <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>; }
 
 /* ── data ─────────────────────────────────────────────────────── */
 var kept = {};
@@ -95,6 +99,7 @@ function Chips({group, value, onPick}){
   </div>;
 }
 function Fields({when, params, set}){
+  if(when.calendar) return <RangeCalendar from={params.get("from") || ""} to={params.get("to") || ""} onChange={function(a, b){ set({from:a, to:b}); }}/>;
   return <div className="cx-fields">{when.fields.map(function(f){
     var value = params.get(f.key) || f.start || "";
     if(f.options) return <div key={f.key}><p className="lx-k">{f.label}</p><Chips group={{options:f.options, any:"Not set", keep:!!f.start}} value={value} onPick={function(v){ var p = {}; p[f.key] = v; set(p); }}/></div>;
@@ -195,12 +200,12 @@ export default function CatalogFrame(props){
       <div ref={bar} className={"cx-bar" + (stuck ? " stuck" : "")}>
         <div className="lx-wrap cx-line">
           <button type="button" className={"phone" + (dirty ? " set" : "")} aria-expanded={open === "all"} onClick={toggle("all")}>Filter{picked.length ? " (" + picked.length + ")" : ""} <Chevron/></button>
-          {when && <button type="button" className={"wide" + (whenText ? " set" : "")} aria-expanded={open === "when"} onClick={toggle("when")}>{when.short(params) || when.label} <Chevron/></button>}
+          {when && <button type="button" className={"wide" + (whenText ? " set" : "")} aria-expanded={open === "when"} onClick={toggle("when")}><DayIcon/>{when.short(params) || when.label} <Chevron/></button>}
           {ready.map(function(g){
             var on = g.options.filter(function(o){ return o.v === g.value; })[0];
             return <button key={g.key} type="button" className={"wide" + (g.value ? " set" : "")} aria-expanded={open === g.key} onClick={toggle(g.key)}>{on ? on.l : g.label} <Chevron/></button>;
           })}
-          <button type="button" className={q ? "set" : undefined} aria-expanded={open === "q"} onClick={toggle("q")}>Search</button>
+          <button type="button" className={"find" + (q ? " set" : "")} aria-expanded={open === "q"} onClick={toggle("q")}><FindIcon/>{q || "Search"}</button>
           <button type="button" className={sort ? "set" : undefined} aria-expanded={open === "sort"} onClick={toggle("sort")}>{sort ? by.l : "Sort"} <Chevron/></button>
           {dirty ? <button type="button" className="clear" onClick={clear}>Clear</button> : null}
           <span className="n" aria-live="polite">{rows ? <>{filtered.length.toLocaleString("en-US")}<i> {filtered.length === 1 ? one : many}</i></> : "Loading"}</span>

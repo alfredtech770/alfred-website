@@ -41,7 +41,7 @@ var SORTS = [
   {v:"Fastest", l:"Fastest to 60", cmp:function(a, b){ return (parseFloat(a.acceleration) || 99) - (parseFloat(b.acceleration) || 99); }}
 ];
 var range = function(p){ var a = p.get("from"), b = p.get("to"); return a ? shortDay(a) + (b && b !== a ? " to " + shortDay(b) : "") : ""; };
-var WHEN = {label:"Dates", short:range, text:function(p){ return range(p) ? "for " + range(p) : ""; }, fields:[
+var WHEN = {label:"Dates", calendar:true, short:range, text:function(p){ return range(p) ? "for " + range(p) : ""; }, fields:[
   {key:"from", label:"Pick up", change:function(v, p){ return p.get("to") && p.get("to") < v ? {to:v} : {}; }},
   {key:"to", label:"Return", after:"from", afterStart:dayFrom(0)}
 ]};
