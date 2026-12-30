@@ -9,12 +9,12 @@
 .vx-k{font-family:var(--wide);font-stretch:125%;font-weight:520;font-size:13px;letter-spacing:.09em;text-transform:uppercase;line-height:1.4;color:var(--faint)}
 .vx-k a:hover{color:#fff}
 .vx-body{font-size:18px;line-height:1.5;color:var(--soft);max-width:36em;text-wrap:pretty}
-.vx button{font:inherit;color:inherit}
+.vx :where(main,.dx-view) button{font:inherit;color:inherit}
 .vx-big{font-family:var(--wide);font-stretch:125%;font-weight:460;text-transform:uppercase;letter-spacing:-.02em;line-height:.86;font-size:min(calc((100vw - 2*var(--gut)) * 1.17 / var(--n)),290px);white-space:nowrap}
 
 /* Cards under a detail page */
 .vx-card{display:block;min-width:0}
-.vx-card .ph{aspect-ratio:4/4.8;border-radius:6px;overflow:hidden;background:#17171a}
+.vx-card .ph{position:relative;aspect-ratio:4/4.8;border-radius:6px;overflow:hidden;background:#17171a}
 .vx-card .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:scale .9s var(--ease)}.vx-card:hover .ph img{scale:1.04}
 .vx-card .tx{padding-top:16px}
 .vx .vx-card h3{font-size:clamp(19px,1.55vw,26px);line-height:1.18;overflow-wrap:anywhere}
@@ -97,7 +97,6 @@
 .hx-grid .t{position:absolute;z-index:2;left:clamp(16px,1.7vw,28px);right:clamp(16px,1.7vw,28px);top:clamp(16px,1.7vw,26px);display:flex;justify-content:space-between;font:560 13px/1.2 var(--wide);font-stretch:125%;letter-spacing:.05em}
 .hx-grid .b{position:absolute;z-index:2;left:clamp(16px,1.7vw,28px);right:clamp(16px,1.7vw,28px);bottom:clamp(16px,1.7vw,26px)}
 .vx .hx-grid h2{font-size:clamp(28px,3.3vw,60px)}.hx-grid .b p{font-size:16px;line-height:1.4;margin-top:10px;max-width:24em;color:rgba(255,255,255,.9)}
-.hx-grid a.dark{background:#1c1c1f}.hx-grid a.dark:after{display:none}
 .hx-cities a{display:grid;grid-template-columns:52px 1fr auto auto;align-items:center;gap:clamp(12px,2vw,34px);padding:clamp(14px,1.5vw,24px) 0;border-top:1px solid rgba(11,11,11,.26)}.hx-cities li:last-child a{border-bottom:1px solid rgba(11,11,11,.26)}
 .hx-cities i{font:560 13px/1 var(--wide);font-stretch:125%;font-style:normal}.vx .hx-cities h3{font-size:clamp(28px,4.4vw,76px);line-height:1.02;text-transform:uppercase;font-stretch:125%;transition:transform .6s var(--ease)}.hx-cities a:hover h3{transform:translateX(14px)}
 .hx-cities span{font-size:17px;color:rgba(11,11,11,.72)}.hx-cities img{width:clamp(90px,11vw,190px);aspect-ratio:16/10;object-fit:cover;border-radius:6px;display:block}
@@ -112,7 +111,7 @@
   .hx-grid a:nth-child(n){grid-column:span 6;height:clamp(230px,62vw,520px)}.hx-grid a:nth-child(1){grid-column:1/-1}
 }
 @media(max-width:620px){
-  .dx-top{height:84svh}.dx-line{flex-direction:column;align-items:flex-start;gap:12px}.dx-line button{order:2}
+  .dx-top{height:84svh}.dx-line{display:block}.dx-top>.vx-wrap{position:static}.dx-top :is(.vx-k,.dx-name){position:relative;z-index:2}.dx-line button{position:absolute;z-index:2;right:var(--gut);top:78px;min-height:44px;padding:0 16px;font-size:15px}
   .vx .dx-name{font-size:min(calc((100vw - 2*var(--gut)) * 1.09 / var(--w)),clamp(28px,calc(230vw / var(--n)),64px))}
   .dx-ticks{columns:1}.dx-rooms{grid-template-columns:1fr}.dx-rows>div{grid-template-columns:36% 1fr;font-size:16px}
   .dx-roll button{height:300px}.dx-ctl{display:none}

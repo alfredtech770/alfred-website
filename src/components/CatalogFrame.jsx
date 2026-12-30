@@ -5,7 +5,8 @@ import { useSearchParams } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { askUrl, smallImage, CITIES } from "../lib/siteMedia";
 import { cropFor } from "../lib/imageCrop";
-import { SiteFooter, MessageBar } from "./Site";
+import { SiteFooter, MessageBar, Labels } from "./Site";
+import { tidy } from "../lib/catalogData";
 import CatalogSeoBody from "./CatalogSeoBody";
 import "./home.css";
 import "./catalog.css";
@@ -54,14 +55,14 @@ export function dayFrom(offset){ var d = new Date(); d.setHours(12, 0, 0, 0); d.
 export function shortDay(v){ return v ? new Date(v + "T12:00:00").toLocaleDateString("en-US", {month:"short", day:"numeric"}) : ""; }
 
 /* ── one photo ────────────────────────────────────────────────── */
-export function Tile({img, crops, alt, name, meta, price, tag, big}){
+export function Tile({img, crops, alt, name, meta, price, label, tag, big}){
   var wide = big ? 1280 : 900;
   return <>
     <span className="ph">
       <span>{img && <img src={smallImage(img, wide)} alt={alt} loading="lazy" decoding="async" style={cropFor(crops, img)} onError={function(e){ if(e.currentTarget.src !== img) e.currentTarget.src = img; }}/>}</span>
-      {tag && <em>{tag}</em>}
+      <Labels label={label} tag={tag}/>
     </span>
-    <div className="cx-tx"><h3>{name}</h3>{price && <div className="p">{price}</div>}{meta && <div className="m">{meta}</div>}</div>
+    <div className={"cx-tx" + (typeof price === "string" ? " short" : "")}><h3>{tidy(name)}</h3>{price && <div className="p">{price}</div>}{meta && <div className="m">{meta}</div>}</div>
   </>;
 }
 

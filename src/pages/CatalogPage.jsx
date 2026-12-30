@@ -22,7 +22,7 @@ export default function CatalogPage(){
             return <a key={s[1]} href={s[1]}><img src={"/img/" + (w ? w[0] : s[2]) + ".webp"} alt="" loading={i < 2 ? "eager" : "lazy"} style={w ? {objectPosition:w[1]} : undefined}/>
               <div className="t"><span aria-hidden="true">{"0" + (i + 1)}</span><Arrow/></div><div className="b"><h2>{s[0]}</h2><p>{s[3]}</p></div></a>;
           })}
-          <a className="dark" href="/catalog/jets"><div className="t"><span aria-hidden="true">07</span><Arrow/></div><div className="b"><h2>Private jets</h2><p>Send the route and the date. A licensed operator confirms the aircraft and the price.</p></div></a>
+          <a href="/catalog/jets"><img src="/img/cat-jets-m.webp" alt="" loading="lazy" style={{objectPosition:"42% 50%"}}/><div className="t"><span aria-hidden="true">07</span><Arrow/></div><div className="b"><h2>Private jets</h2><p>Send the route and the date. A licensed operator confirms the aircraft and the price.</p></div></a>
         </div>
       </section>
       <section className="vx-paper"><div className="vx-wrap">

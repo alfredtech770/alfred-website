@@ -38,7 +38,7 @@ export default function NightlifePage(){
     searchIn={function(n){ return [n.kind, n.music]; }}
     tile={function(n, big, trip){
       return <Link to={"/catalog/nightlife/" + n.slug + (trip || "")} className="cx-tile">
-        <Tile img={n.hero_image_url} crops={n.image_crops} big={big} alt={n.name + (n.city ? ", " + n.city : "")} name={n.name} price={n.price} meta={[n.kind, !city && n.city, n.sounds.slice(0, 2).join(" and ")].filter(Boolean).join(", ")}/>
+        <Tile img={n.hero_image_url} crops={n.image_crops} big={big} alt={n.name + (n.city ? ", " + n.city : "")} name={n.name} price={n.price} label={n.kind} meta={[!city && n.city, n.sounds.slice(0, 2).join(" and ")].filter(Boolean).join(", ")}/>
       </Link>;
     }}
     ask={function(c){ return "Hi Alfred, I need a table or guest list spot" + (c.city ? " in " + c.city : "") + (c.when ? " " + c.when : "") + ". Could you help arrange it?"; }}

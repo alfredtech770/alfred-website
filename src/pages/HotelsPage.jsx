@@ -84,9 +84,9 @@ export default function HotelsPage(){
     tile={function(h, big){
       var rate = rates[partnerRateId(h)];
       return <Link to={"/catalog/hotels/" + h.slug + query} className="cx-tile">
-        <Tile img={h.hero_image_url} crops={h.image_crops} big={big} alt={h.name + (h.city ? " in " + h.city : "")} name={h.name} tag={h.status === "coming_soon" ? "Opening soon" : ""}
+        <Tile img={h.hero_image_url} crops={h.image_crops} big={big} alt={h.name + (h.city ? " in " + h.city : "")} name={h.name} label={h.star_rating ? h.star_rating + " stars" : ""} tag={h.status === "coming_soon" ? "Opening soon" : ""}
           price={rate ? <>From {money(rate.perNight, rate.currency)}<small> per night</small></> : null}
-          meta={[h.neighborhood, !city && h.city !== h.neighborhood && h.city, h.star_rating && h.star_rating + " stars"].filter(Boolean).join(", ")}/>
+          meta={[h.neighborhood, !city && h.city !== h.neighborhood && h.city].filter(Boolean).join(", ")}/>
       </Link>;
     }}
     ask={function(c){ return "Hi Alfred, I'm looking for a hotel" + (c.city ? " in " + c.city : "") + (c.when ? " " + c.when : "") + ". Could you help me find the right one?"; }}

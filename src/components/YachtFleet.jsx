@@ -25,7 +25,7 @@ export function useCityYachts(city){
 
 var th={textAlign:"left",padding:"14px 16px",font:"600 14px "+FONT,color:C.s5,whiteSpace:"nowrap",borderBottom:"1px solid "+C.bd};
 var td={padding:"15px 16px",font:"400 16px "+FONT,color:C.s3,borderBottom:"1px solid "+C.bd,whiteSpace:"nowrap"};
-var h2={font:"600 clamp(26px,3.4vw,42px)/1.1 "+FONT,letterSpacing:"-0.02em",color:C.s1,margin:"0 0 10px"};
+var h2={fontFamily:"var(--wide)",fontStretch:"120%",fontWeight:480,fontSize:"clamp(24px,3.1vw,42px)",lineHeight:1.1,letterSpacing:"-0.015em",textTransform:"uppercase",textWrap:"balance",color:C.s1,margin:"0 0 10px"};
 var note={font:"400 17px/1.55 "+FONT,color:C.s5,margin:"0 0 22px",maxWidth:680};
 var box={overflowX:"auto",border:"1px solid "+C.bd,borderRadius:18,background:C.el,WebkitOverflowScrolling:"touch"};
 
@@ -35,7 +35,7 @@ export function YachtCard({yacht, extras, showCity}){
   return <Link to={"/catalog/yachts/"+y.slug} className="al-yacht">
     <div className="ph">{y.hero_image_url&&<img src={smallImage(y.hero_image_url,640,480)} alt={y.name+" yacht"} loading="lazy" onError={function(e){if(e.currentTarget.src!==y.hero_image_url)e.currentTarget.src=y.hero_image_url}}/>}</div>
     <b>{y.name}</b>
-    <div className="m">{[showCity&&y.city,yachtLength(y),yachtGuests(y)&&"up to "+yachtGuests(y)+" guests"].filter(Boolean).join(", ")}</div>
+    <div className="m">{[showCity&&y.city,yachtGuests(y)&&"up to "+yachtGuests(y)+" guests"].filter(Boolean).join(", ")}</div>
     {extras&&<div className="m">{extras}</div>}
     <div className="p">{prices.length?prices.map(function(x,i){return <span key={i}>{i>0&&<i>, </i>}{x[0]}{x[1]&&<i> {x[1]}</i>}</span>}):"Price on request"}</div>
   </Link>;
@@ -46,8 +46,8 @@ export function YachtTile({yacht, big, trip, showCity}){
   var y=yacht, p=yachtPrices(y);
   var price=[[p.h4,"for 4 hours"],[p.h8,"for 8 hours"],[p.day,""],[p.week,""]].filter(function(x){return x[0]})[0];
   return <Link to={"/catalog/yachts/"+y.slug+(trip||"")} className="cx-tile">
-    <Tile img={y.hero_image_url} crops={y.image_crops} big={big} alt={y.name+" yacht"+(y.city?" in "+y.city:"")} name={y.name}
-      meta={[showCity&&y.city,yachtLength(y),yachtGuests(y)&&"up to "+yachtGuests(y)+" guests"].filter(Boolean).join(", ")}
+    <Tile img={y.hero_image_url} crops={y.image_crops} big={big} alt={y.name+" yacht"+(y.city?" in "+y.city:"")} name={y.name} label={yachtLength(y)}
+      meta={[showCity&&y.city,yachtGuests(y)&&"up to "+yachtGuests(y)+" guests"].filter(Boolean).join(", ")}
       price={price?<>{price[0]}{price[1]&&<small> {price[1]}</small>}</>:<small>Price on request</small>}/>
   </Link>;
 }

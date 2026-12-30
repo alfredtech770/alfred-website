@@ -47,13 +47,11 @@ export function schemaRow(r){ return Object.assign({}, r, {country:countryOf(r.c
 
 var CLUB = {bar:"Bar", nightclub:"Nightclub", rooftop:"Rooftop", lounge:"Lounge", "beach club":"Beach club"};
 export function clubType(v){ var k = plain(v).replace("night club", "nightclub"); return CLUB[k] || sentence(k); }
+export var SPA_KINDS = [[/pilates|lagree/i,"Pilates"],[/yoga/i,"Yoga"],[/padel|tennis/i,"Padel"],[/fitness|gym|training|cycling|boxing/i,"Fitness"],[/spa\b|hammam|massage/i,"Spa"],[/wellness|recovery|longevity/i,"Wellness"]];
+/* From its type, else from its own name. Gyms are filed under "spa" in the database, so the category alone proves nothing. */
 export function spaType(row){
-  var t = plain(row.type);
-  if(/padel/.test(t)) return "Padel";
-  if(/pilates|yoga/.test(t)) return "Pilates and yoga";
-  if(/fitness|gym|training|boxing|studio/.test(t)) return "Fitness";
-  if(/spa|facial|wellness|hammam|massage/.test(t) || plain(row.category) === "spa") return "Spa";
-  return t ? sentence(t) : "Wellness";
+  var said = row.type || row.name || "", hit = SPA_KINDS.filter(function(k){ return k[0].test(said); })[0];
+  return hit ? hit[1] : "Wellness";
 }
 var BODY = {suv:"SUV", "convertible suv":"SUV", cabriolet:"Convertible", atv:"Quad", quad:"Quad", minivan:"Van"};
 export function carBody(v){ var k = plain(v); return BODY[k] || sentence(k); }

@@ -66,7 +66,7 @@ export default function ExoticCarsPage(){
     tile={function(c, big, trip){
       /* Some models are listed in several cities under one address: the city picks the right one. */
       return <Link to={"/catalog/exotic-cars/" + c.slug + (trip ? trip + "&" : "?") + "city=" + encodeURIComponent(c.city || "")} className="cx-tile">
-        <Tile img={c.hero_image_url} crops={c.image_crops} big={big} alt={c.name + (c.city ? " in " + c.city : "")} name={c.name}
+        <Tile img={c.hero_image_url} crops={c.image_crops} big={big} alt={c.name + (c.city ? " in " + c.city : "")} name={c.name} label={c.kinds[0]}
           price={c.price ? <>{cityMoney(c.price, c.city)}<small> per day</small></> : <small>Price on request</small>}
           meta={[!city && c.city, c.hp ? c.hp + " hp" : "", c.seats ? c.seats + " seats" : ""].filter(Boolean).join(", ")}/>
       </Link>;

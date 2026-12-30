@@ -18,6 +18,18 @@ var LOOKUP={};
 Object.keys(CUISINE_MAP).forEach(function(group){CUISINE_MAP[group].forEach(function(c){LOOKUP[c]=group})});
 /* Names the list above does not know, such as "French Restaurant". */
 var WORDS=[[/steak/i,"Steakhouse"],[/japan|sushi|nikkei|izakaya/i,"Japanese"],[/ital|pizz/i,"Italian"],[/french|fran[cç]|bistro|brasserie/i,"French"],[/seafood|fruits de mer|poisson/i,"Seafood"],[/greek|mediterr/i,"Mediterranean"],[/leban|middle east|moroc/i,"Middle Eastern"],[/mexic|latin|peru|brazil/i,"Latin & Mexican"],[/spanish|tapas/i,"Spanish"],[/asian|chinese|thai|korean|vietnam|indian/i,"Asian"],[/american|burger/i,"American"],[/caf[eé]|coffee|bakery|pastr|p[aâ]tiss|brunch|dessert/i,"Cafe & Bakery"]];
+/* Entries in the database that contradict the same house in another city or look wrong.
+   Shown as a plain restaurant until the row is corrected; a corrected row shows normally. */
+var UNSURE=[["sant ambroeus","Spanish, Cafe"],["casa tua","Brazilian"],["abaita","Basque"],["dalmata","Croatian"],["cassaro","Portuguese, Bistro"]];
+export function sureCuisine(r){
+  var n=(r.name||"").trim().toLowerCase();
+  return UNSURE.some(function(x){return n.indexOf(x[0])===0&&r.cuisine===x[1]})?"":r.cuisine||"";
+}
+/* The label on a photo: the kitchen when it is known, else simply what the place is. */
+export function cuisineLabel(r){
+  var c=sureCuisine(r),g=cuisineGroup(c);
+  return g!=="Other"?g:/cocktail|lounge|^bar$/i.test(c||"")?"Bar":"Restaurant";
+}
 export function cuisineGroup(c){
   if(LOOKUP[c])return LOOKUP[c];
   var hit=WORDS.filter(function(w){return w[0].test(c||"")})[0];

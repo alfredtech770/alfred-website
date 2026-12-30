@@ -1,15 +1,16 @@
 import { Link, useSearchParams } from "react-router-dom";
 import SEOHead, { SEO } from "../components/SEOHead";
 import { CatalogBrandNav } from "../components/brand";
+import { tidy, spaType, SPA_KINDS } from "../lib/catalogData";
 import CatalogFrame, { Tile, useRows, shortDay } from "../components/CatalogFrame";
 
 var COLUMNS = "id,slug,name,city,address,type,category,price_level,rating,hero_image_url,image_crops,is_featured";
 /* The list names the same thing in many ways: "Pilates", "Pilates Studio", "Lagree Studio". */
-var KINDS = [[/pilates|lagree/i,"Pilates"],[/yoga/i,"Yoga"],[/padel|tennis/i,"Padel"],[/fitness|gym|training|cycling|boxing/i,"Fitness"],[/spa\b|hammam|massage/i,"Spa"],[/wellness|recovery|longevity/i,"Wellness"]];
+var KINDS = SPA_KINDS;
+/* In one city the street says more than the city name. */
+function street(w){ var a = tidy(w.address).split(",")[0]; return a && a !== w.city ? a : ""; }
 function toRow(w){
-  var said = [w.type, w.category === "spa" ? "spa" : "", !w.type && w.name].join(" ");
-  var hit = KINDS.filter(function(k){ return k[0].test(said); })[0];
-  return {...w, slug:w.slug || String(w.id), kind:hit ? hit[1] : "", price:"$".repeat(w.price_level || 0)};
+  return {...w, slug:w.slug || String(w.id), kind:spaType(w), price:"$".repeat(w.price_level || 0)};
 }
 var GROUPS = [
   {key:"type", label:"Type", get:function(w){ return w.kind; }, test:function(w, v){ var k = KINDS.filter(function(x){ return x[0].test(v); })[0]; return w.kind === (k ? k[1] : v); }},
@@ -38,7 +39,7 @@ export default function WellnessPage(){
     searchIn={function(w){ return [w.type, w.address]; }}
     tile={function(w, big, trip){
       return <Link to={"/catalog/wellness/" + w.slug + (trip || "")} className="cx-tile">
-        <Tile img={w.hero_image_url} crops={w.image_crops} big={big} alt={w.name + (w.city ? ", " + w.city : "")} name={w.name} price={w.price} meta={[w.kind, !city && w.city].filter(Boolean).join(", ")}/>
+        <Tile img={w.hero_image_url} crops={w.image_crops} big={big} alt={w.name + (w.city ? ", " + w.city : "")} name={w.name} price={w.price} label={w.kind} meta={city ? street(w) : w.city}/>
       </Link>;
     }}
     ask={function(c){ return "Hi Alfred, I'm looking for a treatment or a class" + (c.city ? " in " + c.city : "") + (c.when ? " " + c.when : "") + ". Could you help arrange it?"; }}

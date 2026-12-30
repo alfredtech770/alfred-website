@@ -55,7 +55,6 @@
 .cx-tile:nth-child(5n+1) .ph,.cx-tile:nth-child(5n+2) .ph{height:clamp(300px,37vw,680px)}
 .cx-tile .ph>span{position:absolute;inset:0;transition:transform 1.1s var(--ease)}.cx-tile:hover .ph>span{transform:scale(1.045)}
 .cx-tile .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.cx-tile .ph em{position:absolute;left:16px;top:16px;z-index:1;font:560 13px/1 var(--wide);font-stretch:118%;font-style:normal;color:#0B0B0B;background:var(--paper);border-radius:99px;padding:9px 13px}
 .cx-tx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;padding-top:16px;align-items:baseline}
 .lx .cx-tx h3{font-size:clamp(19px,1.5vw,26px);line-height:1.18;text-wrap:balance;overflow-wrap:anywhere}
 .cx-tile:nth-child(5n+1) h3,.cx-tile:nth-child(5n+2) h3{font-size:clamp(21px,1.95vw,34px)}
@@ -105,7 +104,7 @@
   .cx-tx{padding-top:13px;gap:3px 16px}
   .cx-two{grid-template-columns:1fr}
 }
-@media(max-width:520px){.cx-tx{grid-template-columns:minmax(0,1fr)}.cx-tx .p{text-align:left;order:3}}
+@media(max-width:520px){.cx-tx:not(.short){grid-template-columns:minmax(0,1fr)}.cx-tx:not(.short) .p{text-align:left;order:3}}
 @media(prefers-reduced-motion:reduce){.cx-hero picture img,.lx .cx-word,.cx-panel,.cx-shade,.cx-tile.wait .ph{animation:none}}
 
 /* Private jets */

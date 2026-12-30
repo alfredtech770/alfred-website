@@ -8,6 +8,7 @@ import { SiteHeader, SiteFooter, PhotoHero, AskButton, MessageBar } from "../com
 import { guidePhoto, smallImage } from "../lib/siteMedia";
 import LONGTAIL from "../data/longtail";
 
+var wide=function(s){return{fontFamily:"var(--wide)",fontStretch:"120%",fontWeight:480,letterSpacing:"-.015em",lineHeight:1.12,textTransform:"uppercase",textWrap:"balance",fontSize:s}};
 var sf=function(s,w){return{fontFamily:"-apple-system,'SF Pro Display','Helvetica Neue',sans-serif",fontSize:s,fontWeight:w||400,WebkitFontSmoothing:"antialiased"}};
 var C={bg:"#0A0A0B",el:"#18181B",srf:"#1F1F23",bd:"#2C2C31",s1:"#F4F4F5",s2:"#E4E4E7",s3:"#D4D4D8",s4:"#B4B4BB",s5:"#A1A1A8",s6:"#8E8E96",s7:"#3F3F46",gn:"#34C759",gold:"#FFD60A"};
 
@@ -174,7 +175,7 @@ function Picks({blocks, cards}){
   if(!blocks || !blocks.length) return null;
   var list = blocks.map(function(b){return (
     <section key={b.h} style={cards ? {background:C.el, border:"1px solid "+C.bd, borderRadius:20, padding:26} : {paddingTop:24, paddingBottom:20}} className={cards ? undefined : "al-text"}>
-      <h2 style={{...sf(cards?20:24,600), color:C.s1, margin:"0 0 10px"}}>{b.h}</h2>
+      <h2 style={{...wide(cards?20:24), color:C.s1, margin:"0 0 10px"}}>{b.h}</h2>
       {b.p && <p style={{...sf(15), color:C.s4, lineHeight:1.6, margin:"0 0 14px"}}>{b.p}</p>}
       <ul style={{listStyle:"none", padding:0, margin:0}}>
         {b.items.map(function(i){return (
@@ -186,7 +187,7 @@ function Picks({blocks, cards}){
       </ul>
     </section>
   )});
-  return cards ? <div style={{maxWidth:1200, margin:"0 auto", padding:"16px clamp(22px,4.4vw,56px) 56px", display:"grid", gap:16, gridTemplateColumns:"repeat(auto-fit,minmax(270px,1fr))"}}>{list}</div> : <>{list}</>;
+  return cards ? <div style={{maxWidth:1200, margin:"0 auto", padding:"16px clamp(18px,4.4vw,56px) 56px", display:"grid", gap:16, gridTemplateColumns:"repeat(auto-fit,minmax(270px,1fr))"}}>{list}</div> : <>{list}</>;
 }
 
 export default function LongTailPage(){
@@ -265,13 +266,13 @@ export default function LongTailPage(){
       </section>
 
       <Picks blocks={cfg.packages} cards/>
-      {isYachts && <div style={{maxWidth:1200, margin:"0 auto", padding:"24px clamp(22px,4.4vw,56px) 56px", minHeight: loading ? 600 : 0}}>
+      {isYachts && <div style={{maxWidth:1200, margin:"0 auto", padding:"24px clamp(18px,4.4vw,56px) 56px", minHeight: loading ? 600 : 0}}>
         <YachtPriceBands rows={rows} city={cfg.city}/>
         <YachtFleetTable rows={rows} city={cfg.city} extras={cfg.extras}/>
       </div>}
       {(cfg.sections||[]).map(function(x){return (
         <section key={x.h} className="al-text" style={{paddingTop:16, paddingBottom:20}}>
-          <h2 style={{...sf(24,600), color: C.s1, marginBottom: 10}}>{x.h}</h2>
+          <h2 style={{...wide(24), color: C.s1, marginBottom: 10}}>{x.h}</h2>
           <p style={{...sf(16), color: C.s3, lineHeight: 1.65}}>{x.p}</p>
           {x.table && <div style={{overflowX:"auto", border:"1px solid "+C.bd, borderRadius:18, background:C.el, marginTop:18}}>
             <table style={{width:"100%", borderCollapse:"collapse"}}>
@@ -286,7 +287,7 @@ export default function LongTailPage(){
       {/* List */}
       {!isYachts && <section className="al-text" style={{paddingTop:24, paddingBottom:60}}>
         <div style={{display:"flex", alignItems:"baseline", justifyContent:"space-between", marginBottom: 16}}>
-          <h2 style={{...sf(24,600), color: C.s1, letterSpacing: -0.4, margin: 0}}>
+          <h2 style={{...wide(24), color: C.s1, margin: 0}}>
             The list {rows.length ? "· "+rows.length+" "+vert.listNoun : ""}
           </h2>
         </div>
@@ -306,7 +307,7 @@ export default function LongTailPage(){
       {/* Trust block */}
       <section className="al-text" style={{paddingTop:40, paddingBottom:60}}>
         <div style={{background: C.el, border:"1px solid "+C.bd, borderRadius: 20, padding: 32}}>
-          <h2 style={{...sf(22,600), color: C.s1, marginTop:0, marginBottom: 16}}>
+          <h2 style={{...wide(22), color: C.s1, marginTop:0, marginBottom: 16}}>
             Why book through Alfred
           </h2>
           <ul style={{...sf(15), color: C.s3, lineHeight: 1.7, paddingLeft: 20, margin: 0}}>
@@ -324,7 +325,7 @@ export default function LongTailPage(){
 
       {/* FAQ */}
       <section className="al-text" style={{paddingTop:40, paddingBottom:60}}>
-        <h2 style={{...sf(28,700), color: C.s1, marginTop: 0, marginBottom: 24}}>
+        <h2 style={{...wide(28), color: C.s1, marginTop: 0, marginBottom: 24}}>
           Frequently asked
         </h2>
         {faqs.map(function(f, i){
@@ -340,7 +341,7 @@ export default function LongTailPage(){
       {/* Related */}
       {cfg.related && cfg.related.length ? (
         <section className="al-text" style={{paddingTop:40, paddingBottom:100}}>
-          <h2 style={{...sf(24,600), color: C.s1, letterSpacing: -0.4, marginBottom: 16}}>
+          <h2 style={{...wide(24), color: C.s1, marginBottom: 16}}>
             Related guides
           </h2>
           <div style={{display:"flex", flexWrap:"wrap", gap: 12}}>

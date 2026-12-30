@@ -1,3 +1,4 @@
+import { sureCuisine } from "../data/cuisines";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import Detail, { DetailState, DatePair, Choice, Section, Rows, nice } from "../components/Detail";
@@ -48,7 +49,7 @@ export default function DiningDetailPage(){
     }}
     similar={{table:"restaurants", id:r.id, city:r.city, title:"More in " + r.city, href:back.href, card:diningCard}}
     end={walkIn ? "Ask about " + r.name : "Get a table at " + r.name}>
-    <Section title="Details"><Rows rows={[["Cuisine", r.cuisine], ["Price", priceSigns(r.price_level)], ["Address", r.address !== r.city && r.address], ["Dress code", sentence(String(r.dress_code || "").replace(/_/g, " "))], ["Kosher", r.kosher ? "Yes" : ""]]}/></Section>
+    <Section title="Details"><Rows rows={[["Cuisine", sureCuisine(r)], ["Price", priceSigns(r.price_level)], ["Address", r.address !== r.city && r.address], ["Dress code", sentence(String(r.dress_code || "").replace(/_/g, " "))], ["Kosher", r.kosher ? "Yes" : ""]]}/></Section>
     {hours.length > 0 && <Section title="Opening hours"><Rows rows={hours}/><p className="dx-after">Hours can change with the season. Alfred checks them with your request.</p></Section>}
   </Detail>;
 }

@@ -1,13 +1,16 @@
 import { Link, useSearchParams } from "react-router-dom";
 import SEOHead, { SEO } from "../components/SEOHead";
 import { CatalogBrandNav } from "../components/brand";
+import { tidy } from "../lib/catalogData";
 import CatalogFrame, { Tile, useRows, shortDay } from "../components/CatalogFrame";
-import { cuisineGroup } from "../data/cuisines";
+import { cuisineGroup, cuisineLabel, sureCuisine } from "../data/cuisines";
 
 var COLUMNS = "id,slug,name,city,cuisine,price_level,vibe,rating,hero_image_url,image_crops,is_featured,address";
 function capital(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : ""; }
+/* In one city the street says more than the city name. */
+function street(r){ var a = tidy(r.address).split(",")[0]; return a && a !== r.city ? a : ""; }
 function toRow(r){
-  return {...r, slug:r.slug || String(r.id), vibe:capital(r.vibe), kitchen:cuisineGroup(r.cuisine), price:"$".repeat(r.price_level || 0)};
+  return {...r, slug:r.slug || String(r.id), vibe:capital(r.vibe), kitchen:cuisineGroup(sureCuisine(r)), price:"$".repeat(r.price_level || 0)};
 }
 var byPrice = function(sign, none){ return function(a, b){ return sign * ((a.price_level || none) - (b.price_level || none)); }; };
 
@@ -40,7 +43,7 @@ export default function DiningPage(){
     searchIn={function(r){ return [r.cuisine, r.address]; }}
     tile={function(r, big, trip){
       return <Link to={"/catalog/dining/" + r.slug + (trip || "")} className="cx-tile">
-        <Tile img={r.hero_image_url} crops={r.image_crops} big={big} alt={r.name + (r.city ? ", " + r.city : "")} name={r.name} price={r.price} meta={[r.cuisine, !city && r.city].filter(Boolean).join(", ")}/>
+        <Tile img={r.hero_image_url} crops={r.image_crops} big={big} alt={r.name + (r.city ? ", " + r.city : "")} name={r.name} price={r.price} label={cuisineLabel(r)} meta={city ? street(r) : r.city}/>
       </Link>;
     }}
     ask={function(c){ return "Hi Alfred, I'm looking for a restaurant" + (c.city ? " in " + c.city : "") + (c.when ? " " + c.when : "") + ". Could you help arrange a reservation?"; }}

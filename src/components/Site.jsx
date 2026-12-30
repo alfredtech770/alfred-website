@@ -111,10 +111,19 @@ export function AskButton({ask, children}){
 }
 
 /* Phones only: the message button stays within thumb reach once the header photo is gone. */
+/* Small labels on a photo: what it is, and a white one for something to know before opening. */
+export function Labels({label, tag}){
+  if(!label && !tag) return null;
+  return <b className="al-lab">{label && <span>{label}</span>}{tag && <span className="on">{tag}</span>}</b>;
+}
+/* Hidden while the page shows its own WhatsApp button (data-own-ask), so there is only ever one. */
 export function MessageBar({ask}){
   var [on, setOn] = useState(false);
   useEffect(function(){
-    function onScroll(){ setOn(window.scrollY > 520); }
+    function onScroll(){
+      var own = Array.prototype.some.call(document.querySelectorAll("[data-own-ask]"), function(e){ var r = e.getBoundingClientRect(); return r.top < window.innerHeight - 20 && r.bottom > 80; });
+      setOn(window.scrollY > 520 && !own);
+    }
     onScroll();
     window.addEventListener("scroll", onScroll, {passive:true});
     return function(){ window.removeEventListener("scroll", onScroll); };

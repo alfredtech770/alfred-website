@@ -4,6 +4,7 @@ import SEOHead from "./SEOHead";
 import { SiteHeader, SiteFooter, MessageBar, WhatsAppIcon } from "./Site";
 import { smallImage, askUrl } from "../lib/siteMedia";
 import { cropFor } from "../lib/imageCrop";
+import { tidy } from "../lib/catalogData";
 import { supabase } from "../lib/supabase";
 import "./site.css";
 import "./detail.css";
@@ -129,7 +130,8 @@ function opening(text){
   return [head.trim(), parts.join("").trim()];
 }
 
-export default function Detail(p){
+export default function Detail(props){
+  var p = Object.assign({}, props, {name:tidy(props.name)});
   var [view, setView] = useState(null);
   var similar = useSimilar(p.similar);
   var photos = p.photos || [], longest = p.name.split(/[\s-]+/).reduce(function(a, w){ return Math.max(a, w.length); }, 1);
@@ -147,7 +149,7 @@ export default function Detail(p){
       </section>
       <div className="vx-wrap dx-main">
         <div className="dx-lead"><p className="say">{say[0]}</p>{say[1] && <p className="vx-body">{say[1]}</p>}{p.more && <p className="vx-body">{p.more}</p>}</div>
-        <aside className="dx-req" aria-label="Your request"><div className="dx-card">
+        <aside className="dx-req" aria-label="Your request"><div className="dx-card" data-own-ask="">
           <h2>{p.request.title}</h2>
           {p.request.price && <p className="price"><b>{p.request.price}</b>{p.request.priceNote}</p>}
           {!p.request.price && p.request.priceNote && <p className="price">{p.request.priceNote}</p>}
