@@ -243,19 +243,19 @@ var LONGTAIL = {
     city: "Miami", cards: true, nights: true,
     h1: "Dinner Party Restaurants in Miami",
     title: "Dinner Party Restaurants in Miami: Best Nights | Alfred",
-    description: "Where dinner turns into a party in Miami, night by night: Baoli, Marion, Queen, Sexy Fish, Gekko, Kiki on the River and SeaSpice. Ask Alfred for a table.",
+    description: "Where dinner turns into a party in Miami, night by night: Baoli, Marion, Queen, Sexy Fish, Bagatelle, Habibi, Kiki on the River. Ask Alfred for a table.",
     keywords: "dinner party restaurants miami, dinner and a show miami, party restaurants miami, clubstaurants miami, baoli miami wednesday, marion miami, kiki on the river sunday, seaspice sunday",
     intro: [
       "Dinner first, then the music takes over. Pick your night and Alfred asks the team for your table."
     ],
     ask: "Hi Alfred, I'd like a dinner party table in Miami. Restaurant or night: , date: , guests: ",
     listTitle: "The place and its night",
-    order: ["queen-miami","marion","baoli","sexy-fish","gekko-miami","kiki-on-the-river","sea-spice"],
-    filter: function(r){ return ["queen-miami","marion","baoli","sexy-fish","gekko-miami","kiki-on-the-river","sea-spice"].indexOf(r && r.slug) !== -1; },
+    order: ["queen-miami","marion","baoli","sexy-fish","bagatelle","gekko-miami","kiki-on-the-river","sea-spice","joia-beach","habibi"],
+    filter: function(r){ return ["queen-miami","marion","baoli","sexy-fish","bagatelle","gekko-miami","kiki-on-the-river","sea-spice","joia-beach","habibi"].indexOf(r && r.slug) !== -1; },
     faqs: [
-      { q: "Which Miami restaurants turn into a party after dinner?", a: "Baoli, Marion, Queen, Sexy Fish, Gekko, Kiki on the River and SeaSpice. Each one has its big nights, so choose the night first." },
-      { q: "Where should I go for a dinner party in Miami on each night?", a: "Tuesday: Gekko. Wednesday: Baoli or Queen. Thursday: Marion. Friday: Marion or Sexy Fish. Saturday: Queen, Marion, Sexy Fish or Gekko. Sunday: Kiki on the River or SeaSpice." },
-      { q: "Where is the Sunday party in Miami?", a: "On the river: Kiki on the River and SeaSpice, both on North River Drive. Ask for a table outside, by the water." },
+      { q: "Which Miami restaurants turn into a party after dinner?", a: "Baoli, Marion, Queen, Sexy Fish, Bagatelle, Gekko, Habibi, Kiki on the River, SeaSpice and Joia Beach. Each one has its big nights, so choose the night first." },
+      { q: "Where should I go for a dinner party in Miami on each night?", a: "Tuesday: Bagatelle or Gekko. Wednesday: Baoli or Queen. Thursday: Marion. Friday: Marion, Sexy Fish or Habibi. Saturday: Queen, Marion, Sexy Fish, Bagatelle or Gekko, with sunset at Joia Beach first. Sunday: Kiki on the River, SeaSpice or sunset at Joia Beach." },
+      { q: "Where is the Sunday party in Miami?", a: "On the river: Kiki on the River and SeaSpice, both on North River Drive. For sunset, Joia Beach on Watson Island. Ask for a table outside, by the water." },
       { q: "Is there a minimum spend?", a: "It depends on the night and the table. Alfred gives you the minimum and any deposit in writing before you say yes." },
       { q: "How do I book a dinner party table?", a: "Send Alfred the night, your number of guests and the mood on WhatsApp. Alfred has contacts at these restaurants and asks the team. Only the restaurant can confirm a table." }
     ],
