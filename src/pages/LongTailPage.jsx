@@ -359,7 +359,7 @@ export default function LongTailPage(){
         {cfg.monthly && <ul className="cm-terms">{cfg.terms.map(function(t){ return <li key={t}>{t}</li>; })}</ul>}
         {!cfg.monthly && <AskButton ask={ask}/>}
       </PhotoHero>
-      {cfg.monthly && <><CarSearch rows={rows} trip={trip} onTrip={pickTrip}/>{loading ? <div style={{minHeight:1200}}/> : rows.length > 0 && <CarResults rows={rows} show={cfg.show} trip={trip} onTrip={pickTrip}/>}<CarAfter faqs={faqs} related={cfg.related} ask={ask}/></>}
+      {cfg.monthly && <><div><CarSearch rows={rows} trip={trip} onTrip={pickTrip}/>{loading ? <div style={{minHeight:1200}}/> : rows.length > 0 && <CarResults rows={rows} show={cfg.show} trip={trip} onTrip={pickTrip}/>}</div><CarAfter faqs={faqs} related={cfg.related} ask={ask}/></>}
       {!cfg.monthly && <>
       <section className="al-text" style={{paddingTop:56, paddingBottom:32}}>
         {intro.slice(1).map(function(p, i){
