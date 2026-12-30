@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState, useEffect, useRef } from "react";
 import { SiteHeader } from "./components/Site";
+import SmoothScroll from "./components/SmoothScroll";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
@@ -141,6 +142,7 @@ export default function App(){
       <CookieConsent/>
       <ConsentTelemetry/>
       <SiteAnalytics/>
+      <SmoothScroll/>
     </BrowserRouter>
   );
 }
