@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Photo from "./Photo";
 import { smallImage, askUrl } from "../lib/siteMedia";
+import { carFrame } from "../data/carFraming";
 import RangeCalendar, { sayDate, addDays, daysBetween, today } from "./RangeCalendar";
 import { carTitle, carPath, usd, rateFor, totalFor, bodyOf } from "../lib/carMonth.mjs";
 
@@ -101,12 +102,14 @@ function marksFor(rows, show, days){
   rows.forEach(function(c){ if(show.slice(0, 3).indexOf(carPath(c).split("/").pop()) > -1) out[c.id] = "Alfred\u2019s pick"; });
   return out;
 }
+/* The car is never cut: a photo in another shape than 16:9 loses only empty space, or is shown whole on a blurred copy of itself. */
 function CarCard({car, trip, days, mark}){
+  var [shape, setShape] = useState(0), at = carFrame(car.hero_image_url), odd = !at && shape && Math.abs(shape - 16 / 9) > .05, src = smallImage(car.hero_image_url, 900);
   return <Link className="cr-card" to={carLink(car, trip)}>
     <h3>{carTitle(car)}</h3>
-    <span className="tags">{[bodyOf(car), car.hp && car.hp + " hp", "No down payment"].filter(Boolean).map(function(t){ return <span key={t}>{t}</span>; })}</span>
-    <span className="ph"><Photo src={smallImage(car.hero_image_url, 900)} full={car.hero_image_url} alt={carTitle(car) + " to rent in Miami"}/>{mark && <span className="mark">{mark}</span>}</span>
-    <span className="pr"><span><b>{usd(totalFor(car, days))}</b> for {sayDays(days)}<small>{usd(rateFor(car, days))} a day</small></span><i>Select</i></span>
+    <span className="tags">{[bodyOf(car), car.seats && car.seats + " seats", car.hp && car.hp + " hp"].filter(Boolean).map(function(t){ return <span key={t}>{t}</span>; })}</span>
+    <span className={"ph" + (odd ? (shape > 16 / 9 ? " odd wide" : " odd") : "")}>{odd && <span className="blur" aria-hidden="true" style={{backgroundImage:"url(\"" + src + "\")"}}/>}<Photo onSize={setShape} style={at ? {objectPosition:at} : undefined} src={src} full={car.hero_image_url} alt={carTitle(car) + " to rent in Miami"}/>{mark && <span className="mark">{mark}</span>}</span>
+    <span className="pr"><span><b>{usd(totalFor(car, days))}</b> for {sayDays(days)}<small>{usd(rateFor(car, days))} a day, no down payment</small></span><i>Select</i></span>
   </Link>;
 }
 export function CarResults({rows, show, trip, onTrip}){

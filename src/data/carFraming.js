@@ -1,0 +1,4 @@
+/* Photos that are not 16:9 but have enough empty space around the car to fill a 16:9 frame without cutting it.
+   Hash of the photo address: where to place the frame, in percent. A photo that is not in the list is shown whole. */
+var FRAMES = {"dqna5n": 55, "1l5ijvk": 36, "2elgco": 78, "1bd0xak": 53, "15e6dqw": 69, "1pr21tf": 59, "ulxnm1": 76, "1kdaij4": 48, "1oo8xp5": 99, "1ubdzc5": 43, "1tbpk1l": 75, "18z4azf": 43, "7ohme0": 49, "a92erl": 100, "1oogk2i": 95, "15tmr4x": 100, "3m5b4l": 56, "zgalmq": 71, "fx7kuu": 47, "125x088": 71, "8z6dy6": 69, "j3n5ls": 44, "kkodfg": 67, "bw7x8y": 97, "m6dmyw": 31, "j4hmc0": 55, "awjs03": 54, "10mnd4u": 100, "89pek0": 77, "1o4vr5p": 100, "1hhdbsr": 57, "1dc42b": 91, "y1ctnp": 55, "1y8zk1w": 32};
+export function carFrame(url){ var h = 5381, s = String(url || ""); for(var i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; var p = FRAMES[h.toString(36)]; return p === undefined ? "" : p + "% " + p + "%"; }
