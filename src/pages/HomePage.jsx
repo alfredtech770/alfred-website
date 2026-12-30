@@ -25,8 +25,6 @@ var SLIDES = [
   {photo:"london", name:"London", line:"Restaurants and hotels", href:"/city/london"},
   {photo:"ibiza", name:"Ibiza", line:"Clubs, boats, villas", href:"/city/ibiza"}
 ];
-/* Strings are words; {img} drops a small photo into the sentence. */
-var STATEMENT = ["Alfred is a private concierge for seven cities. We arrange tables,", {img:"svc-dining"}, "yachts,", {img:"yachts-day-m"}, "cars,", {img:"cars-m"}, "hotels", {img:"miami-m"}, "and nights out. You approve every price before anything is booked."];
 var STEPS = [
   ["Send a message","City, date, number of people and budget. One message is enough.","restaurants-m"],
   ["Get options","Alfred checks what is open for your date and sends the price and terms.","svc-yachts"],
@@ -125,23 +123,20 @@ function Hero({on}){
   </section>;
 }
 
+/* Who Alfred is: three lines that rise one after the other when they come into view. */
 function Statement(){
-  var ref = useRef(null);
-  useScroll(function(){
-    if(!ref.current) return;
-    var bits = ref.current.children, r = ref.current.getBoundingClientRect(), h = window.innerHeight;
-    var p = calm() ? 1 : (h * 0.82 - r.top) / (r.height + h * 0.22);
-    for(var k = 0; k < bits.length; k++) bits[k].style.setProperty("--on", Math.max(0, Math.min(1, (p * (bits.length + 5) - k) / 5)).toFixed(3));
-  });
-  var parts = [];
-  STATEMENT.forEach(function(x, a){
-    if(x.img) parts.push(<span key={a} className="im" aria-hidden="true"><img src={"/img/" + x.img + ".webp"} alt="" loading="lazy"/></span>);
-    else x.split(" ").forEach(function(w, b){ parts.push(<span key={a + "." + b}>{w} </span>); });
-  });
-  return <section className="lx-wrap lx-state">
-    <p className="lx-k">The concierge</p>
-    <div><p className="big" ref={ref}>{parts}</p>
-      <div className="lx-chips">{SERVICES.map(function(s){ return <a key={s[0]} href={s[1]}>{s[0]}</a>; })}<a href="/catalog/jets">Private jets</a></div></div>
+  var ref = useRef(null), [seen, setSeen] = useState(false);
+  useEffect(function(){
+    if(!window.IntersectionObserver || calm()){ setSeen(true); return; }
+    var io = new IntersectionObserver(function(list){ if(list.some(function(e){ return e.isIntersecting; })){ setSeen(true); io.disconnect(); } }, {rootMargin:"0px 0px -18% 0px"});
+    io.observe(ref.current);
+    return function(){ io.disconnect(); };
+  }, []);
+  return <section ref={ref} className={"lx-wrap lx-state" + (seen ? " seen" : "")} aria-labelledby="lx-who">
+    <h2 id="lx-who"><span><i>Your private </i></span><span><i>concierge in </i></span><span><i>seven cities</i></span></h2>
+    <div className="lx-who"><p className="lx-k">The concierge</p>
+      <p>Alfred arranges your tables, yachts, cars, hotels and nights out. You see the price and the terms before anything is booked.</p>
+      <a className="lx-go" href="/catalog">See the catalog <Arrow/></a></div>
   </section>;
 }
 
@@ -158,23 +153,51 @@ function Services(){
   </section>;
 }
 
+/* Seven large photos side by side: swipe, trackpad, arrows or keyboard. The middle one is the current city. */
 function Cities(){
-  var [i, setI] = useState(0), c = CITIES[i];
-  return <section className="lx-paper" id="destinations" aria-labelledby="lx-cities"><div className="lx-wrap">
-    <p className="lx-k">Destinations</p>
-    <div className="lx-top"><h2 id="lx-cities">Seven cities, one message</h2>
-      <div><p>Pick a city to see its restaurants, hotels, boats and cars in the Alfred catalog.</p>
-        <div className="lx-chips">{CITIES.map(function(x, k){ return <button key={x.slug} type="button" aria-pressed={k === i} onClick={function(){ setI(k); }}>{x.name}</button>; })}</div></div></div>
-    <a className="lx-city" href={"/city/" + c.slug} aria-label={"See " + c.name}>{CITIES.map(function(x, k){
-      return <picture key={x.slug} className={k === i ? "now" : ""}><source media="(max-width:700px)" srcSet={"/img/" + x.slug + "-m.webp"}/><img src={"/img/" + x.slug + ".webp"} alt="" loading="lazy"/></picture>;
-    })}</a>
-    <div className="lx-under"><p className="lx-k">{c.name}. {c.note}</p><a className="lx-pill" href={"/city/" + c.slug}>View {c.name} <Arrow/></a></div>
-  </div></section>;
+  var track = useRef(null), id = useRef(0), aim = useRef(null), late = useRef(0), [i, setI] = useState(0), n = CITIES.length;
+  function stops(){
+    var t = track.current, max = t.scrollWidth - t.clientWidth;
+    return Array.from(t.children).map(function(c){ return Math.max(0, Math.min(max, c.offsetLeft + c.offsetWidth / 2 - t.clientWidth / 2)); });
+  }
+  function moved(){
+    if(id.current) return;
+    id.current = requestAnimationFrame(function(){
+      id.current = 0;
+      if(!track.current) return;
+      var x = track.current.scrollLeft, all = stops(), best = 0;
+      all.forEach(function(v, k){ if(Math.abs(v - x) < Math.abs(all[best] - x)) best = k; });
+      /* While an arrow press is still sliding, keep showing the city it goes to. */
+      if(aim.current !== null && aim.current !== best) return;
+      aim.current = null; setI(best);
+    });
+  }
+  function free(){ aim.current = null; }
+  /* Whatever happens to the slide, the label ends on the photo that is really in the middle. */
+  function settle(){ clearTimeout(late.current); late.current = setTimeout(function(){ free(); moved(); }, 1400); }
+  useEffect(function(){ return function(){ clearTimeout(late.current); }; }, []);
+  function go(k){ aim.current = k; setI(k); settle(); track.current.scrollTo({left:stops()[k], behavior:calm() ? "auto" : "smooth"}); }
+  return <section className="lx-paper lx-cities" id="destinations" aria-labelledby="lx-cities">
+    <div className="lx-wrap"><p className="lx-k">Destinations</p>
+      <div className="lx-top"><h2 id="lx-cities">Seven cities, one message</h2>
+        <div><p>Open a city to see its restaurants, hotels, boats and cars in the Alfred catalog.</p></div></div></div>
+    <div className="lx-roll" ref={track} onScroll={moved} onWheel={free} onPointerDown={free} onKeyDown={free} role="group" aria-label="Cities">{CITIES.map(function(x, k){
+      return <a key={x.slug} href={"/city/" + x.slug} className={k === i ? "now" : ""}>
+        <picture><source media="(max-width:700px)" srcSet={"/img/" + x.slug + "-m.webp"}/><img src={"/img/" + x.slug + ".webp"} alt="" loading="lazy" draggable="false"/></picture>
+        <span><b>{x.name}</b><small>{x.note}</small></span><Arrow/></a>;
+    })}</div>
+    <div className="lx-wrap lx-under"><p className="lx-k">{two(i + 1)} / {two(n)}</p><div className="lx-bar" aria-hidden="true"><span style={{width:100 / n + "%", transform:"translateX(" + i * 100 + "%)"}}/></div>
+      <div className="lx-ctl"><button type="button" aria-label="Previous city" disabled={i === 0} onClick={function(){ go(i - 1); }}><Arrow back/></button>
+        <button type="button" aria-label="Next city" disabled={i === n - 1} onClick={function(){ go(i + 1); }}><Arrow/></button></div></div>
+  </section>;
 }
 
-/* Ten Miami yachts with a listed price, from small to large. */
+/* Ten Miami yachts with a listed price, from low to high. These have the sharpest wide photos (checked 2026-12-30);
+   if too few of them are still listed, ten are taken across the whole price range. */
+var SHARP = ["38-monterey-white-miami","40-formula-miami","48-searay-flybridge-blue-miami","55-searay-sundancer-miami","55-azimut-flybridge-miami","40-vandutch-sb-miami","60-azimut-flybridge-miami-2","74-sunseeker-manhattan-flybridge-miami","72-s7-azimut-flybridge-miami","68-galeon-miami"];
 function pick(rows){
-  var ok = (rows || []).filter(function(y){ return price4(y) && y.hero_image_url; });
+  var ok = (rows || []).filter(function(y){ return price4(y) && y.hero_image_url; }), best = ok.filter(function(y){ return SHARP.indexOf(y.slug) !== -1; });
+  if(best.length >= 7) return best.sort(function(a, b){ return price4(a) - price4(b); });
   if(ok.length <= 10) return ok;
   return Array.from({length:10}, function(_, k){ return ok[Math.round(k * (ok.length - 1) / 9)]; });
 }
@@ -226,7 +249,7 @@ function Reel({yachts}){
     <div className="lx-track" ref={track}>{cards.map(function(y, k){
       var p = yachtPrices(y);
       return <a key={y.id} href={"/catalog/yachts/" + y.slug}>
-        <div className="ph"><img src={smallImage(y.hero_image_url, 600, 760)} alt={y.name + " yacht"} loading="lazy" onError={function(e){ if(e.currentTarget.src !== y.hero_image_url) e.currentTarget.src = y.hero_image_url; }}/></div>
+        <div className="ph"><img src={smallImage(y.hero_image_url, 1200, 800)} alt={y.name + " yacht"} loading="lazy" onError={function(e){ if(e.currentTarget.src !== y.hero_image_url) e.currentTarget.src = y.hero_image_url; }}/></div>
         <i>{two(k + 1)}</i><div><h3>{y.name}</h3><p>{[yachtLength(y), yachtGuests(y) && "up to " + yachtGuests(y) + " guests"].filter(Boolean).join(", ")}</p><p className="lx-k">{p.h4} for 4 hours</p></div>
       </a>;
     })}</div>
