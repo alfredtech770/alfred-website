@@ -101,14 +101,18 @@ function marksFor(rows, days){
   BODIES.slice(1).forEach(function(b){ var low = rows.filter(function(c){ return bodyOf(c) === b[0]; }).sort(function(x, y){ return totalFor(x, days) - totalFor(y, days); })[0]; if(low) out[low.id] = "Lowest price"; });
   return out;
 }
-/* The car is never cut: a photo in another shape than 16:9 loses only empty space, or is shown whole on a blurred copy of itself. */
+/* One picture: the photo melts into a dark, blurred copy of itself, with the words on top. The car is never cut:
+   a photo in another shape than 16:9 loses only empty space, or is shown whole. */
 function CarCard({car, trip, days, mark}){
   var [shape, setShape] = useState(0), at = carFrame(car.hero_image_url), odd = !at && shape && Math.abs(shape - 16 / 9) > .05, src = smallImage(car.hero_image_url, 900);
   return <Link className="cr-card" to={carLink(car, trip)}>
+    <span className="glow" aria-hidden="true" style={{backgroundImage:"url(\"" + smallImage(car.hero_image_url, 200) + "\")"}}/>
+    <span className={"ph" + (odd ? " odd" : "")}><Photo onSize={setShape} style={at ? {objectPosition:at} : undefined} src={src} full={car.hero_image_url} alt={carTitle(car) + " to rent in Miami"}/></span>
     <h3>{carTitle(car)}</h3>
     <span className="tags">{[bodyOf(car), car.seats && car.seats + " seats", car.hp && car.hp + " hp"].filter(Boolean).map(function(t){ return <span key={t}>{t}</span>; })}</span>
-    <span className={"ph" + (odd ? (shape > 16 / 9 ? " odd wide" : " odd") : "")}>{odd && <span className="blur" aria-hidden="true" style={{backgroundImage:"url(\"" + src + "\")"}}/>}<Photo onSize={setShape} style={at ? {objectPosition:at} : undefined} src={src} full={car.hero_image_url} alt={carTitle(car) + " to rent in Miami"}/>{mark && <span className="mark">{mark}</span>}</span>
-    <span className="pr"><span><b>{usd(totalFor(car, days))}</b> for {sayDays(days)}<small>{usd(rateFor(car, days))} a day, no down payment</small></span><i>Select</i></span>
+    <span className="end">{mark && <span className="mark">{mark}</span>}
+      <span className="ok">No down payment</span>
+      <span className="pr"><b>{usd(rateFor(car, days))}</b><strong>/day</strong> <span>{usd(totalFor(car, days))} for {sayDays(days)}</span></span></span>
   </Link>;
 }
 export function CarResults({rows, show, trip, onTrip}){
