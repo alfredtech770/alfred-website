@@ -1,3 +1,4 @@
+import Photo from "./Photo";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -33,7 +34,7 @@ export function YachtCard({yacht, extras, showCity}){
   var y=yacht, p=yachtPrices(y);
   var prices=[[p.h4,"for 4 hours"],[p.h8,"for 8 hours"],[p.day,""],[p.week,""]].filter(function(x){return x[0]}).slice(0,2);
   return <Link to={"/catalog/yachts/"+y.slug} className="al-yacht">
-    <div className="ph">{y.hero_image_url&&<img src={smallImage(y.hero_image_url,640,480)} alt={y.name+" yacht"} loading="lazy" onError={function(e){if(e.currentTarget.src!==y.hero_image_url)e.currentTarget.src=y.hero_image_url}}/>}</div>
+    <div className="ph">{y.hero_image_url&&<Photo src={smallImage(y.hero_image_url,640,480)} full={y.hero_image_url} alt={y.name+" yacht"}/>}</div>
     <b>{y.name}</b>
     <div className="m">{[showCity&&y.city,yachtGuests(y)&&"up to "+yachtGuests(y)+" guests"].filter(Boolean).join(", ")}</div>
     {extras&&<div className="m">{extras}</div>}

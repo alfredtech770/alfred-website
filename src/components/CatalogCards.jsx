@@ -3,13 +3,14 @@ import { smallImage } from "../lib/siteMedia";
 import { cropFor } from "../lib/imageCrop";
 import { cityMoney } from "../lib/money";
 import { Labels } from "./Site";
+import Photo from "./Photo";
 import { cuisineLabel } from "../data/cuisines";
 import { tidy, priceSigns, clubType, spaType, carSlug, carView } from "../lib/catalogData";
 import { yachtPrices, yachtLength, yachtGuests } from "../lib/yachtFleet.mjs";
 
 function Card({href, src, crops, name, label, meta, price}){
   return <a href={href} className="vx-card">
-    <div className="ph">{src && <img src={smallImage(src, 760)} alt="" loading="lazy" decoding="async" style={cropFor(crops, src)} onError={function(e){ if(e.currentTarget.src !== src) e.currentTarget.src = src; }}/>}<Labels label={label}/></div>
+    <div className="ph">{src && <Photo src={smallImage(src, 760)} full={src} alt="" style={cropFor(crops, src)}/>}<Labels label={label}/></div>
     <div className="tx"><h3>{tidy(name)}</h3>{meta.filter(Boolean).length > 0 && <p>{meta.filter(Boolean).join(", ")}</p>}{price && <p className="pr">{price}</p>}</div>
   </a>;
 }

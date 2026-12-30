@@ -7,6 +7,7 @@ import { askUrl, smallImage, CITIES } from "../lib/siteMedia";
 import { cropFor } from "../lib/imageCrop";
 import { SiteFooter, MessageBar, Labels } from "./Site";
 import { tidy } from "../lib/catalogData";
+import Photo from "./Photo";
 import CatalogSeoBody from "./CatalogSeoBody";
 import "./home.css";
 import "./catalog.css";
@@ -59,7 +60,7 @@ export function Tile({img, crops, alt, name, meta, price, label, tag, big}){
   var wide = big ? 1280 : 900;
   return <>
     <span className="ph">
-      <span>{img && <img src={smallImage(img, wide)} alt={alt} loading="lazy" decoding="async" style={cropFor(crops, img)} onError={function(e){ if(e.currentTarget.src !== img) e.currentTarget.src = img; }}/>}</span>
+      <span>{img && <Photo src={smallImage(img, wide)} full={img} alt={alt} style={cropFor(crops, img)}/>}</span>
       <Labels label={label} tag={tag}/>
     </span>
     <div className={"cx-tx" + (typeof price === "string" ? " short" : "")}><h3>{tidy(name)}</h3>{price && <div className="p">{price}</div>}{meta && <div className="m">{meta}</div>}</div>

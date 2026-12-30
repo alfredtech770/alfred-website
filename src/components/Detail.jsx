@@ -1,4 +1,5 @@
 /* The frame shared by every detail page: photo, name, request panel, facts, photos, similar. */
+import { useLoader } from "../lib/loader";
 import { useState, useEffect, useRef } from "react";
 import SEOHead from "./SEOHead";
 import { SiteHeader, SiteFooter, MessageBar, WhatsAppIcon } from "./Site";
@@ -116,9 +117,10 @@ function useSimilar(s){
 }
 
 export function DetailState({loading, seo, back, title, text}){
+  useLoader(!!loading);
   return <div className="al-root vx">{seo && <SEOHead {...seo}/>}<SiteHeader mode="fixed"/>
     <main className="vx-wrap dx-wait" style={{paddingTop:"clamp(150px,20vw,280px)"}} aria-busy={loading || undefined}>
-      {loading ? <p className="vx-k">Loading</p> : <><h1 className="dx-name" style={{"--n":title.length, "--w":10}}>{title}</h1><p className="vx-body" style={{margin:"24px 0 30px"}}>{text}</p><a className="al-btn white" href={back.href} style={{color:"#0A0A0B"}}>{back.label}</a></>}
+      {!loading && <><h1 className="dx-name" style={{"--n":title.length, "--w":10}}>{title}</h1><p className="vx-body" style={{margin:"24px 0 30px"}}>{text}</p><a className="al-btn white" href={back.href} style={{color:"#0A0A0B"}}>{back.label}</a></>}
     </main><SiteFooter/></div>;
 }
 

@@ -53,7 +53,7 @@ body{font-family:-apple-system,"SF Pro Display","Helvetica Neue",sans-serif}
 /* Yacht cards */
 .al-yachts{display:grid;gap:26px 18px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
 .al-yacht{color:var(--text);text-decoration:none;display:block}
-.al-yacht .ph{aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#1b1b1e;margin-bottom:13px}
+.al-yacht .ph{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#1b1b1e;margin-bottom:13px}
 .al-yacht .ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s cubic-bezier(.16,1,.3,1)}.al-yacht:hover .ph img{transform:scale(1.04)}
 .al-yacht b{display:block;font-size:18px;font-weight:600;letter-spacing:-.015em;margin-bottom:3px}
 .al-yacht .m{font-size:15px;color:var(--dim);line-height:1.45}
@@ -75,6 +75,11 @@ body{font-family:-apple-system,"SF Pro Display","Helvetica Neue",sans-serif}
 .al-foot p{font-size:15px;line-height:1.55;margin:14px 0 0;max-width:260px}
 .al-legal{display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin-top:40px;font-size:14px}.al-legal a{font-size:14px;padding:0}
 
+/* Photos on their way: a soft light crosses the frame, then the photo fades in */
+.ph img.al-fade.al-fade{opacity:0;transition:opacity .7s ease,scale .9s cubic-bezier(.16,1,.3,1)}.ph img.al-fade.al-fade.in{opacity:1}
+.ph:has(img.al-fade:not(.in,.bad)):before,.cx-tile.wait .ph:before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.07) 50%,transparent 70%);transform:translateX(-100%);animation:alPass 1.7s ease-in-out infinite}
+@keyframes alPass{to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.ph img.al-fade.al-fade{transition:none}.ph:before{animation:none!important}}
 /* Phone message bar */
 .al-lab{position:absolute;left:12px;top:12px;right:12px;z-index:2;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
 .al-lab>span{font:560 12px/1 var(--wide);font-stretch:116%;letter-spacing:.02em;color:#fff;background:rgba(10,10,11,.66);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:99px;padding:8px 12px;white-space:nowrap}

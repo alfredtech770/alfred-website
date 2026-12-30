@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState, useEffect, useRef } from "react";
+import { useLoader } from "./lib/loader";
 import { SiteHeader } from "./components/Site";
 import SmoothScroll from "./components/SmoothScroll";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
@@ -97,10 +98,15 @@ function ConsentTelemetry(){
   return allowed?<><Analytics/><SpeedInsights/></>:null;
 }
 
+/* The ALFRED loader: on while a page's code is on its way, off once the page is drawn. */
+function Waiting(){ useLoader(true); return <div style={{minHeight:"100vh",background:"#0A0A0B"}}/>; }
+function Arrived(){ useLoader(false); return null; }
+
 export default function App(){
   return (
     <BrowserRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}>
-      <Suspense fallback={<div style={{minHeight:"100vh",background:"#0A0A0B"}}/>}>
+      <Suspense fallback={<Waiting/>}>
+      <Arrived/>
       <Routes>
         <Route path="/" element={<HomePage/>}/>
         <Route path="/business" element={<AlfredPartners/>}/>
