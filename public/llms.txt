@@ -54,7 +54,7 @@ Alfred provides a browsable catalog and concierge request service. A visitor can
 - Yacht charter in Miami, full list: https://alfredconcierge.app/city/miami/yachts
 - Hard-to-book restaurants in Paris, ranked by real concierge requests: https://alfredconcierge.app/best/hard-to-book-restaurants-paris
 - Best restaurants in Paris: https://alfredconcierge.app/best/best-restaurants-paris
-- Monthly car rental in Miami, with 30 day prices for every car: https://alfredconcierge.app/best/monthly-car-rental-miami
+- Monthly car rental in Miami, no down payment and no SSN, with 30 day prices for every car: https://alfredconcierge.app/best/monthly-car-rental-miami
 - Exotic car rental in Miami: https://alfredconcierge.app/best/exotic-car-rental-miami
 - Lamborghini rental in Miami: https://alfredconcierge.app/best/lamborghini-rental-miami
 - Ferrari rental in Miami: https://alfredconcierge.app/best/ferrari-rental-miami

@@ -14,6 +14,7 @@ var LINKS = [
 ];
 /* Smaller links under the main five in the phone menu. */
 var MORE = [
+  {label:"Monthly car rentals", href:"/best/monthly-car-rental-miami"},
   {label:"Nightlife", href:"/catalog/nightlife"},
   {label:"Wellness", href:"/catalog/wellness"},
   {label:"Private jets", href:"/catalog/jets"},
@@ -140,7 +141,7 @@ export function SiteFooter(){
       <div><Logo/><p>Restaurants, yachts, cars, hotels and nightlife in seven cities.</p></div>
       {col("Cities", CITIES.map(function(c){ return [c.name, "/city/" + c.slug]; }))}
       {col("Catalog", [["Yachts","/catalog/yachts"],["Restaurants","/catalog/dining"],["Hotels","/catalog/hotels"],["Cars","/catalog/exotic-cars"],["Nightlife","/catalog/nightlife"],["Wellness","/catalog/wellness"],["Private jets","/catalog/jets"]])}
-      {col("Miami guides", [["Yacht rental prices","/best/yacht-rental-miami-prices"],["Valentine's Day","/best/valentines-day-miami"],["Birthday on a yacht","/best/birthday-yacht-party-miami"],["Sunset cruise","/best/sunset-cruise-miami"],["Haulover sandbar","/best/haulover-sandbar-yacht-miami"],["Best restaurants","/best/best-restaurants-miami"]])}
+      {col("Miami guides", [["Monthly car rentals","/best/monthly-car-rental-miami"],["Yacht rental prices","/best/yacht-rental-miami-prices"],["Valentine's Day","/best/valentines-day-miami"],["Birthday on a yacht","/best/birthday-yacht-party-miami"],["Sunset cruise","/best/sunset-cruise-miami"],["Haulover sandbar","/best/haulover-sandbar-yacht-miami"],["Best restaurants","/best/best-restaurants-miami"]])}
       {col("Alfred", [["About","/about"],["How it works","/how-it-works"],["Membership","/pricing"],["For business","/business"],["Contact","/contact"],["iPhone app",appStoreUrl()],["Instagram","https://www.instagram.com/askalfred.app"],["TikTok","https://www.tiktok.com/@alfred.app"]])}
     </div>
     <Wordmark/>

@@ -121,3 +121,5 @@
 }
 @media(prefers-reduced-motion:reduce){.vx *{animation:none!important}}
 @media(max-width:350px){.dx-pair{grid-template-columns:1fr}}
+.dx-month{margin-top:16px}.dx-month button{width:100%;min-height:54px;padding:0 18px;border-radius:8px;border:1px solid rgba(11,11,11,.28);background:none;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:16px;font-weight:500;cursor:pointer;transition:background .2s,color .2s}.dx-month button:hover{border-color:var(--ink)}.dx-month button b{font-weight:650;font-variant-numeric:tabular-nums}.dx-month [aria-pressed=true]{background:var(--ink);color:#fff}
+.dx-month p{font-size:15px;line-height:1.5;color:rgba(11,11,11,.74);margin-top:10px}.dx-month a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}

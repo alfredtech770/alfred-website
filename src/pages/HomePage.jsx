@@ -150,6 +150,14 @@ function Statement(){
   </section>;
 }
 
+/* Monthly car rentals in Miami: one wide photo and one button to the prices. */
+function Monthly(){
+  return <section className="lx-wrap lx-month" aria-labelledby="lx-month"><a href="/best/monthly-car-rental-miami">
+    <picture><source media="(max-width:700px)" srcSet="/img/car-month-m.webp"/><img src="/img/car-month.webp" alt="" loading="lazy"/></picture>
+    <div><p className="lx-k">Miami</p><h2 id="lx-month">Monthly car rentals</h2><p>No down payment. No SSN. Choose your dates and see the price of every car.</p><span className="al-btn white">See monthly prices</span></div>
+  </a></section>;
+}
+
 function Services(){
   var ref = useRef(null), active = useActiveRow(ref), near = useNear(ref);
   return <section className="lx-wrap lx-sec" aria-labelledby="lx-services">
@@ -299,7 +307,7 @@ export default function HomePage(){
     <main>
       <Hero on={open}/>
       <Statement/>
-      <Services/>
+      <Services/><Monthly/>
       <Cities/>
       <Reel yachts={yachts}/>
       <Steps/>

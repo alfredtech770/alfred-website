@@ -8,7 +8,7 @@ import { fleetFaqs, priceSummary, sortFleet, yachtLength, yachtPrices, yachtGues
 import { MonthPlanner, MonthTable, MonthGuide, daysOf, sayDays, carLink, tripAsk } from "../components/CarMonth";
 import { monthlyFleet, monthSummary, monthFaqs, rateFor, totalFor, carTitle, carPath, usd } from "../lib/carMonth.mjs";
 import { SiteHeader, SiteFooter, PhotoHero, AskButton, MessageBar } from "../components/Site";
-import { guidePhoto, smallImage } from "../lib/siteMedia";
+import { guidePhoto, smallImage, askUrl } from "../lib/siteMedia";
 import { chosen } from "../lib/trip";
 import LONGTAIL from "../data/longtail";
 
@@ -371,7 +371,9 @@ export default function LongTailPage(){
         crumbs={[{label:"Home",href:"/"},{label:vert.crumb.label,href:vert.crumb.href},{label:cfg.city}]}>
         {cfg.cities && <nav className="al-city2" aria-label="Choose your city"><span>Choose your city</span>{["Paris","Miami"].map(function(c){
           return <Link key={c} to={"/best/valentines-day-" + c.toLowerCase()} aria-current={c === cfg.city ? "page" : undefined}>{c}</Link>; })}</nav>}
-        <AskButton ask={ask}/>
+        {cfg.monthly && <ul className="cm-terms">{cfg.terms.map(function(t){ return <li key={t}>{t}</li>; })}</ul>}
+        {cfg.monthly && <a className="al-btn white" href="#prices" onClick={function(e){ var el = document.getElementById("prices"); if(!el) return; e.preventDefault(); window.scrollTo({top:el.getBoundingClientRect().top + window.scrollY - 70, behavior:"smooth"}); }}>See the prices</a>}
+        {cfg.monthly ? <a className="al-btn glass" href={askUrl(ask)} target="_blank" rel="noopener noreferrer">Message on WhatsApp</a> : <AskButton ask={ask}/>}
       </PhotoHero>
       <section className="al-text" style={{paddingTop:56, paddingBottom:32}}>
         {intro.slice(1).map(function(p, i){
@@ -385,7 +387,7 @@ export default function LongTailPage(){
         <YachtPriceBands rows={rows} city={cfg.city}/>
         <YachtFleetTable rows={rows} city={cfg.city} extras={cfg.extras}/>
       </div>}
-      {cfg.monthly && (loading ? <div style={{minHeight:900}}/> : rows.length > 0 && <><MonthPlanner rows={rows} trip={trip} onTrip={pickTrip}/><MonthRoll rows={rows} show={cfg.show} trip={trip}/><MonthTable rows={rows} trip={trip} onTrip={pickTrip}/><MonthGuide rows={rows}/></>)}
+      {cfg.monthly && (loading ? <div id="prices" style={{minHeight:900}}/> : rows.length > 0 && <><MonthPlanner rows={rows} trip={trip} onTrip={pickTrip}/><MonthRoll rows={rows} show={cfg.show} trip={trip}/><MonthTable rows={rows} trip={trip} onTrip={pickTrip}/><MonthGuide rows={rows}/></>)}
       {(cfg.sections||[]).map(function(x){return (
         <section key={x.h} className="al-text" style={{paddingTop:16, paddingBottom:20}}>
           <h2 style={{...wide(24), color: C.s1, marginBottom: 10}}>{x.h}</h2>

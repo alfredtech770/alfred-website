@@ -114,3 +114,4 @@
 .cx-send dl{margin:0}.cx-send dl>div{border-top:1px solid rgba(239,238,234,.18);padding:clamp(20px,2vw,34px) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px 30px}.cx-send dl>div:last-child{border-bottom:1px solid rgba(239,238,234,.18)}
 .cx-send dt{font-family:var(--wide);font-stretch:112%;font-size:clamp(20px,1.75vw,30px);line-height:1.2;letter-spacing:-.01em}.cx-send dd{margin:0;font-size:17px;line-height:1.5;color:rgba(239,238,234,.74)}
 @media(max-width:900px){.cx-send{grid-template-columns:1fr}.cx-send dl>div{grid-template-columns:1fr}}
+.cx-month{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:clamp(16px,1.6vw,26px)}.cx-month p{margin:0;font-size:17px;line-height:1.45;color:#EFEEEA}.cx-month b{font-weight:600;color:#fff}

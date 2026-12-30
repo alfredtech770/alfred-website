@@ -69,12 +69,13 @@ export function Tile({img, crops, alt, name, meta, price, label, tag, big}){
 
 /* ── opening ──────────────────────────────────────────────────── */
 /* ratio: width of the word at 1px, so it always runs edge to edge. two/ratio2: phones, on two lines. */
-export function CatalogHero({word, ratio, ratio2, photo, pos, posTall, lead, label}){
+export function CatalogHero({word, ratio, ratio2, photo, pos, posTall, lead, label, extra}){
   return <section className="cx-hero" style={pos ? {"--pos":pos, "--pos-tall":posTall || pos} : undefined}>
     <picture><source media="(max-width:700px),(max-aspect-ratio:1/1)" srcSet={"/img/" + photo + "-m.webp"}/><img src={"/img/" + photo + ".webp"} alt="" fetchpriority="high"/></picture>
     <div className="cx-hero-in"><div className="lx-wrap">
       <div className="cx-fit"><h1 className={"cx-word" + (ratio2 ? " two" : "")} style={{"--r":ratio, "--r2":ratio2}}>{word}</h1></div>
       <div className="cx-say"><p>{lead}</p>{label && <p className="lx-k">{label}</p>}</div>
+      {extra}
     </div></div>
   </section>;
 }

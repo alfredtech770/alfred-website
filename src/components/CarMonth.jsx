@@ -27,7 +27,7 @@ export function MonthPlanner({rows, trip, onTrip}){
   var low = rows.reduce(function(m, c){ return Math.min(m, totalFor(c, days)); }, Infinity);
   /* The price per day drops at 30 days, so a slightly shorter rental can cost more than a month. */
   var better = set && days > 7 && days < 30 ? rows.filter(function(c){ return totalFor(c, 30) < totalFor(c, days); }).length : 0;
-  return <section className="cm cm-plan" aria-labelledby="cm-p">
+  return <section className="cm cm-plan" id="prices" aria-labelledby="cm-p">
     <h2 id="cm-p">Choose your dates</h2>
     <p className="cm-note">Pick the first and the last day. Every price on this page changes with your dates.</p>
     <Pills label="How long" list={LENGTHS} value={days} onPick={setLength(trip, onTrip)}/>

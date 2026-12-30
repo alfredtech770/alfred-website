@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams, Link } from "react-router-dom";
 import Detail, { DetailState, DatePair, Section, Rows, nice, addDays, today } from "../components/Detail";
 import { carCard } from "../components/CatalogCards";
 import { carJsonLd } from "../lib/jsonld";
@@ -39,6 +39,9 @@ export default function CarDetailPage(){
   var prices = c.seasons.length ? c.seasons.map(function(s){ return [s.label + " season", s.days && s.days[0] ? money(s.days[0]) + " a day" : "", when(s)]; })
     : [["1 or 2 days", c.price], ["3 days or more", c.price3], ["7 days or more", c.price7], ["30 days or more", c.price30]].filter(function(x, i, a){ return x[1] && (!i || x[1] !== a[i - 1][1]); }).map(function(x){ return [x[0], money(x[1]) + " a day"]; });
   var place = c.city || "Miami";
+  /* One tap fills in 30 days. Monthly terms are for Miami only. */
+  var month = c.city === "Miami" && !c.seasons.length && c.price30 ? c.price30 * 30 : 0;
+  function pickMonth(){ var a = from || addDays(today(), 1); setFrom(a); setTo(addDays(a, 30)); }
   return <Detail name={c.name} photos={c.imgs} crops={c.crops} back={back} kicker={[c.body, c.city].filter(Boolean).join(", ")}
     seo={{
       title:"Rent a " + c.name + " in " + place + " | Alfred",
@@ -50,7 +53,8 @@ export default function CarDetailPage(){
     request={{
       title:"Request this car", href:askUrl(ask), label:"Check this car",
       price:total ? "About " + money(total) : c.price ? money(c.price) : "", priceNote:total ? "for " + days + (days === 1 ? " day" : " days") + ", guide price" : c.price ? "a day" + (c.peak ? " in peak season" : "") + ", guide price" : "Price on request.",
-      fields:<DatePair a={{label:"Pick up", value:from, onChange:function(v){ setFrom(v); if(to && to <= v) setTo(""); }}} b={{label:"Return", value:to, min:addDays(from || today(), 1), onChange:setTo}}/>,
+      fields:<><DatePair a={{label:"Pick up", value:from, onChange:function(v){ setFrom(v); if(to && to <= v) setTo(""); }}} b={{label:"Return", value:to, min:addDays(from || today(), 1), onChange:setTo}}/>
+        {month > 0 && <div className="dx-month"><button type="button" aria-pressed={days === 30} onClick={pickMonth}><span>Rent for a month</span><b>{money(month)}</b></button><p>No down payment. No SSN. <Link to="/best/monthly-car-rental-miami">All monthly prices</Link></p></div>}</>,
       foot:"Opens WhatsApp with your request written. Alfred confirms the exact car, the deposit and the price before you pay."
     }}
     similar={{table:"cars", id:c.id, city:c.city, title:"More cars in " + c.city, href:back.href, card:carCard}} end={"Drive the " + c.name}>

@@ -6,7 +6,7 @@ import CatalogFrame, { Tile, useRows, shortDay, dayFrom } from "../components/Ca
 import { cityMoney } from "../lib/money";
 import { atPeak } from "../lib/carSeason.mjs";
 
-var COLUMNS = "id,name,brand,category,type,hp,acceleration,seats,price_1_day,price_seasons,hero_image_url,image_crops,is_featured,city";
+var COLUMNS = "id,name,brand,category,type,hp,acceleration,seats,price_1_day,price_30_day,price_seasons,hero_image_url,image_crops,is_featured,city";
 /* The page behind each photo is named after "Brand Name", not after the database slug. */
 function slugify(n){ return n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""); }
 function maker(b){ return /^mercedes/i.test(b || "") ? "Mercedes" : b || ""; }
@@ -57,10 +57,13 @@ export default function ExoticCarsPage(){
   var city = searchParams.get("city") || "";
   var {rows, failed} = useRows("cars", COLUMNS, toRow);
   var cars = useMemo(function(){ return spread(rows); }, [rows]);
+  /* Monthly prices exist for Miami only. price_30_day is a price per day. */
+  var month = useMemo(function(){ var l = (rows || []).filter(function(c){ return c.city === "Miami" && Number(c.price_30_day) > 0 && c.price; }).map(function(c){ return c.price_30_day * 30; }); return l.length ? Math.min.apply(null, l) : 0; }, [rows]);
   return <CatalogFrame category="exotic-cars" one="car" many="cars" rows={cars} failed={failed}
     seo={<SEOHead {...SEO.exoticCars} image="/og-exotic-cars.jpg"/>}
     nav={<CatalogBrandNav active="Cars" ask={"Hi Alfred, I'd like to rent a car" + (city ? " in " + city : "") + "."}/>}
-    hero={{word:"Cars", ratio:3.49, photo:"car-chiron", pos:"50% 12%", posTall:"50% 55%", lead:"Choose a car and your dates. Alfred confirms that it is free, the delivery and the final price."}}
+    hero={{word:"Cars", ratio:3.49, photo:"car-chiron", pos:"50% 12%", posTall:"50% 55%", lead:"Choose a car and your dates. Alfred confirms that it is free, the delivery and the final price.",
+      extra:!city || city === "Miami" ? <div className="cx-month"><Link className="al-btn white" to="/best/monthly-car-rental-miami">Monthly rentals in Miami</Link><p>{month ? <b>From {cityMoney(month, "Miami")} for 30 days. </b> : null}No down payment. No SSN.</p></div> : null}}
     cityOf={function(c){ return c.city; }} groups={groupsFor(city)} sorts={SORTS} when={WHEN}
     searchIn={function(c){ return [c.type, c.category]; }}
     priceFor={function(list, where){ var low = list.filter(function(c){ return c.price; }).sort(function(a, b){ return a.price - b.price; })[0]; return low ? "from " + cityMoney(low.price, where) + " per day" + (low.peak ? " in peak season" : "") : ""; }}
