@@ -647,7 +647,7 @@ const GUIDE_TABLES = {
 
 /* Blocks written in longtail.js: a heading, a line, then links or steps. */
 function guidePicks(blocks) {
-  return (blocks || []).map((b) => `<h2>${esc(b.h)}</h2>${b.p ? `<p>${esc(b.p)}</p>` : ""}<ul>${b.items.map((i) => `<li>${i.href ? `<a href="${esc(i.href)}" style="${S.a}">${esc(i.label)}</a>` : esc(i.label)}${i.note ? `: ${esc(i.note)}` : ""}</li>`).join("")}</ul>`).join("");
+  return (blocks || []).map((b) => `<h2>${esc(b.h)}</h2>${b.price ? `<p>${esc(b.price)}</p>` : ""}${b.p ? `<p>${esc(b.p)}</p>` : ""}<ul>${b.items.map((i) => `<li>${i.href ? `<a href="${esc(i.href)}" style="${S.a}">${esc(i.label)}</a>` : esc(i.label)}${i.note ? `: ${esc(i.note)}` : ""}</li>`).join("")}</ul>`).join("");
 }
 
 function guidePage(slug, data) {
@@ -678,7 +678,7 @@ function guidePage(slug, data) {
     const rows = pool.filter((r) => r.slug).sort((a, b) => (cfg.order ? rank(a) - rank(b) : (b.rating || 0) - (a.rating || 0))).slice(0, cfg.maxItems || 20);
     if (!rows.length) return null;
     links = rows.map((r) => [String(r.name).trim(), table.href(r), [table.note(r), cfg.order && (r.alfred_note || r.description)].filter(Boolean).join(". ")]);
-    listHtml = `<h2>${esc(cfg.h1)}</h2><ol>${links.map(([n, href, note]) => `<li><a href="${esc(href)}" style="${S.a}">${esc(n)}</a>${note ? " — " + esc(note) : ""}</li>`).join("")}</ol>`;
+    listHtml = `${guidePicks(cfg.packages)}<h2>${esc(cfg.listTitle || cfg.h1)}</h2><ol>${links.map(([n, href, note]) => `<li><a href="${esc(href)}" style="${S.a}">${esc(n)}</a>${note ? " — " + esc(note) : ""}</li>`).join("")}</ol>`;
   }
 
   const body = `

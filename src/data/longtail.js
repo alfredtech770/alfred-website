@@ -262,6 +262,50 @@ var LONGTAIL = {
     ]
   },
 
+  "valentines-day-paris": {
+    city: "Paris",
+    h1: "Valentine's Day in Paris",
+    title: "Valentine's Day Paris 2027: Dinner, Roses, Hotel | Alfred",
+    description: "Three Valentine's Day 2027 packages in Paris from €350: a restaurant table, roses, champagne and a gift, up to a night in a 5 star hotel. Alfred organizes it all.",
+    keywords: "valentines day paris, saint valentin paris, valentines dinner paris, romantic restaurant paris, valentines hotel paris, valentines day paris 2027",
+    ask: "Hi Alfred, I'd like to plan Valentine's Day in Paris. Package: , number of people: , ideas: ",
+    intro: [
+      "We organize everything: the table, the flowers, the champagne, the gift, and the hotel if you want to stay the night.",
+      "Valentine's Day 2027 is on Sunday, February 14. Pick one of the three packages, or tell Alfred what you have in mind."
+    ],
+    packages: [
+      { h: "Package 1", price: "€350 to €450", ask: "Hi Alfred, I'd like Valentine's Day package 1 in Paris (€350 to €450). Our ideas: ", items: [
+        { label: "Restaurant table" }, { label: "Bouquet of roses" }, { label: "Champagne" }, { label: "Small personalized gift" }
+      ] },
+      { h: "Package 2", price: "€600 to €750", ask: "Hi Alfred, I'd like Valentine's Day package 2 in Paris (€600 to €750). Our ideas: ", items: [
+        { label: "Restaurant table" }, { label: "Private driver" }, { label: "XL flower bouquet" }, { label: "Champagne" }, { label: "Personalized gift" }
+      ] },
+      { h: "Package 3", price: "€1,500 to €2,500", ask: "Hi Alfred, I'd like Valentine's Day package 3 in Paris (€1,500 to €2,500). Our ideas: ", items: [
+        { label: "Night in a 5 star hotel" }, { label: "Restaurant table" }, { label: "Room decoration" }, { label: "Champagne" }, { label: "XL bouquet" }, { label: "Breakfast in the room" }, { label: "Late check out" }
+      ] }
+    ],
+    sections: [
+      { h: "A little extra", p: "You can add a spa for two, or the boat with Hôtel SAX. Ask Alfred for the price." },
+      { h: "How the price works", p: "Each package has a price range. Alfred sends you the exact price with every detail, and you confirm before anything is booked." }
+    ],
+    order: ["laperouse","costes","maxime-s","le-cinq-at-four-seasons-george-v","loulou","h-tel-sax","ralph-s"],
+    filter: function(r){
+      return !!r && r.is_active!==false && ["laperouse","costes","maxime-s","le-cinq-at-four-seasons-george-v","loulou","h-tel-sax","ralph-s"].indexOf(r.slug) !== -1;
+    },
+    listTitle: "Restaurants to ask for",
+    faqs: [
+      { q: "How much does a Valentine's Day package in Paris cost with Alfred?", a: "Package 1 is €350 to €450, package 2 is €600 to €750, and package 3, with a night in a 5 star hotel, is €1,500 to €2,500." },
+      { q: "Can we choose the restaurant?", a: "Yes. Tell Alfred the restaurant or the style you like. The table is confirmed once the restaurant has accepted it, and Alfred can suggest others if it is full." },
+      { q: "How do we book?", a: "Send a message on WhatsApp with the package and your ideas. Alfred replies with the exact price, and nothing is booked before you confirm." }
+    ],
+    related: [
+      { label: "Best Restaurants in Paris", href: "/best/best-restaurants-paris" },
+      { label: "Hard-to-Book Restaurants in Paris", href: "/best/hard-to-book-restaurants-paris" },
+      { label: "Hotels in Paris", href: "/city/paris/hotels" },
+      { label: "Valentine's Day in Miami", href: "/best/valentines-day-miami" }
+    ]
+  },
+
   "valentines-day-miami": {
     table: "yachts", chip: "Valentine's Day",
     city: "Miami",

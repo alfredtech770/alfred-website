@@ -174,8 +174,9 @@ function Row(props){
 function Picks({blocks, cards}){
   if(!blocks || !blocks.length) return null;
   var list = blocks.map(function(b){return (
-    <section key={b.h} style={cards ? {background:C.el, border:"1px solid "+C.bd, borderRadius:20, padding:26} : {paddingTop:24, paddingBottom:20}} className={cards ? undefined : "al-text"}>
+    <section key={b.h} style={cards ? {background:C.el, border:"1px solid "+C.bd, borderRadius:20, padding:26, display:"flex", flexDirection:"column"} : {paddingTop:24, paddingBottom:20}} className={cards ? undefined : "al-text"}>
       <h2 style={{...wide(cards?20:24), color:C.s1, margin:"0 0 10px"}}>{b.h}</h2>
+      {b.price && <p style={{...wide(26), color:C.s1, margin:"0 0 18px"}}>{b.price}</p>}
       {b.p && <p style={{...sf(15), color:C.s4, lineHeight:1.6, margin:"0 0 14px"}}>{b.p}</p>}
       <ul style={{listStyle:"none", padding:0, margin:0}}>
         {b.items.map(function(i){return (
@@ -185,6 +186,7 @@ function Picks({blocks, cards}){
           </li>
         )})}
       </ul>
+      {b.ask && <div className="al-root" style={{marginTop:"auto", paddingTop:22, background:"none", minHeight:0}}><AskButton ask={b.ask}>Ask for this package</AskButton></div>}
     </section>
   )});
   return cards ? <div style={{maxWidth:1200, margin:"0 auto", padding:"16px clamp(18px,4.4vw,56px) 56px", display:"grid", gap:16, gridTemplateColumns:"repeat(auto-fit,minmax(270px,1fr))"}}>{list}</div> : <>{list}</>;
@@ -288,7 +290,7 @@ export default function LongTailPage(){
       {!isYachts && <section className="al-text" style={{paddingTop:24, paddingBottom:60}}>
         <div style={{display:"flex", alignItems:"baseline", justifyContent:"space-between", marginBottom: 16}}>
           <h2 style={{...wide(24), color: C.s1, margin: 0}}>
-            The list {rows.length ? "· "+rows.length+" "+vert.listNoun : ""}
+            {cfg.listTitle || "The list"} {rows.length ? "· "+rows.length+" "+vert.listNoun : ""}
           </h2>
         </div>
         <div style={{background: C.el, border:"1px solid "+C.bd, borderRadius: 20, overflow:"hidden"}}>
