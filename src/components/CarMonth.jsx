@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Photo from "./Photo";
 import { smallImage, askUrl } from "../lib/siteMedia";
-import { carCutout } from "../data/carCutouts";
 import RangeCalendar, { sayDate, addDays, daysBetween, today } from "./RangeCalendar";
 import { carTitle, carPath, usd, rateFor, totalFor, bodyOf } from "../lib/carMonth.mjs";
 
@@ -95,7 +94,7 @@ export function CarSearch({rows, trip, onTrip}){
 }
 
 var SORTS = {best:["Recommended", function(a, b, n, show){ function at(c){ var i = show.indexOf(carPath(c).split("/").pop()); return i < 0 ? 99 : i; } return at(a) - at(b) || totalFor(a, n) - totalFor(b, n); }], low:["Lowest price", function(a, b, n){ return totalFor(a, n) - totalFor(b, n); }], high:["Highest price", function(a, b, n){ return totalFor(b, n) - totalFor(a, n); }], power:["Most powerful", function(a, b){ return (b.hp || 0) - (a.hp || 0); }]};
-/* The words behind a car: our first picks, and the lowest price of each type, worked out from the prices on the page. */
+/* The label on a photo: our first picks, and the lowest price of each type, worked out from the prices on the page. */
 function marksFor(rows, show, days){
   var out = {}; if(!rows.length) return out;
   BODIES.slice(1).forEach(function(b){ var low = rows.filter(function(c){ return bodyOf(c) === b[0]; }).sort(function(x, y){ return totalFor(x, days) - totalFor(y, days); })[0]; if(low) out[low.id] = "Lowest price"; });
@@ -103,14 +102,11 @@ function marksFor(rows, show, days){
   return out;
 }
 function CarCard({car, trip, days, mark}){
-  var cut = carCutout(car);
-  return <Link className={"cr-card" + (cut ? "" : " full")} to={carLink(car, trip)}>
+  return <Link className="cr-card" to={carLink(car, trip)}>
     <h3>{carTitle(car)}</h3>
-    <span className="tags">{[bodyOf(car), car.hp && car.hp + " hp"].filter(Boolean).map(function(t){ return <span key={t}>{t}</span>; })}</span>
-    <span className="car">{mark && <span className="mark">{mark}</span>}{cut ? <img src={cut.src} width={cut.w} height={cut.h} alt={carTitle(car) + " to rent in Miami"} loading="lazy"/>
-      : <Photo src={smallImage(car.hero_image_url, 900)} full={car.hero_image_url} alt={carTitle(car) + " to rent in Miami"}/>}</span>
-    <span className="ok">No down payment</span>
-    <span className="pr"><b>{usd(rateFor(car, days))}</b><strong>/day</strong> <span>{usd(totalFor(car, days))} for {sayDays(days)}</span></span>
+    <span className="tags">{[bodyOf(car), car.hp && car.hp + " hp", "No down payment"].filter(Boolean).map(function(t){ return <span key={t}>{t}</span>; })}</span>
+    <span className="ph"><Photo src={smallImage(car.hero_image_url, 900)} full={car.hero_image_url} alt={carTitle(car) + " to rent in Miami"}/>{mark && <span className="mark">{mark}</span>}</span>
+    <span className="pr"><span><b>{usd(totalFor(car, days))}</b> for {sayDays(days)}<small>{usd(rateFor(car, days))} a day</small></span><i>Select</i></span>
   </Link>;
 }
 export function CarResults({rows, show, trip, onTrip}){
