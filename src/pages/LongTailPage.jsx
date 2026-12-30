@@ -189,7 +189,7 @@ function Picks({blocks, cards}){
       {b.ask && <div className="al-root" style={{marginTop:"auto", paddingTop:22, background:"none", minHeight:0}}><AskButton ask={b.ask}>Ask for this package</AskButton></div>}
     </section>
   )});
-  return cards ? <div style={{maxWidth:1200, margin:"0 auto", padding:"16px clamp(18px,4.4vw,56px) 56px", display:"grid", gap:16, gridTemplateColumns:"repeat(auto-fit,minmax(270px,1fr))"}}>{list}</div> : <>{list}</>;
+  return cards ? <div style={{maxWidth:1200, margin:"0 auto", padding:"16px clamp(18px,4.4vw,56px) 56px", display:"grid", gap:16, gridTemplateColumns: list.length === 4 ? "repeat(auto-fit,minmax(max(270px,calc(50% - 8px)),1fr))" : "repeat(auto-fit,minmax(270px,1fr))"}}>{list}</div> : <>{list}</>;
 }
 
 export default function LongTailPage(){

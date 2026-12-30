@@ -312,24 +312,27 @@ var LONGTAIL = {
     city: "Miami",
     h1: "Valentine's Day in Miami",
     title: "Valentine's Day Miami 2027: Dinner, Yacht, Hotel | Alfred",
-    description: "Three Valentine's Day 2027 packages in Miami from $350: a restaurant table, roses, champagne and a gift, up to a 5 star hotel night. Add a spa or a sunset yacht.",
+    description: "Four Valentine's Day 2027 packages in Miami from $350: a table with roses, a VIP table and nightclub, a private sunset yacht, or a 5 star hotel suite.",
     keywords: "valentines day miami, valentines day yacht miami, romantic yacht miami, valentines dinner miami, valentines weekend miami 2027",
     ask: "Hi Alfred, I'd like to plan Valentine's Day in Miami. Package: , number of people: , ideas: ",
     yacht: { lead: "A private Valentine's yacht in Miami with Alfred", priceQ: "How much does a Valentine's Day yacht cost in Miami?" },
     cities: true,
     intro: [
-      "We organize everything: the table, the flowers, the champagne, the gift, and the hotel if you want to stay the night.",
+      "We organize everything: the table, the flowers, the champagne, the driver, and even a private yacht or a hotel suite.",
       "Valentine's Day 2027 falls on Sunday, February 14, and Monday is Presidents' Day, so it is a long weekend. The Miami International Boat Show also runs February 10 to 14, which makes it a busy week for yachts, hotels and restaurants. Ask early."
     ],
     packages: [
-      { h: "Package 1", price: "$350 to $450", ask: "Hi Alfred, I'd like Valentine's Day package 1 in Miami ($350 to $450). Our ideas: ", items: [
-        { label: "Restaurant table" }, { label: "Bouquet of roses" }, { label: "Champagne" }, { label: "Small personalized gift" }
+      { h: "Package 1", price: "$350 to $500", ask: "Hi Alfred, I'd like Valentine's Day package 1 in Miami ($350 to $500). Our ideas: ", items: [
+        { label: "Restaurant table" }, { label: "Premium bouquet of roses" }, { label: "Champagne" }, { label: "Private driver, round trip" }, { label: "Personalized gift" }
       ] },
-      { h: "Package 2", price: "$600 to $750", ask: "Hi Alfred, I'd like Valentine's Day package 2 in Miami ($600 to $750). Our ideas: ", items: [
-        { label: "Restaurant table" }, { label: "Private driver" }, { label: "XL flower bouquet" }, { label: "Champagne" }, { label: "Personalized gift" }
+      { h: "Package 2", price: "$600 to $1,500", ask: "Hi Alfred, I'd like Valentine's Day package 2 in Miami ($600 to $1,500). Our ideas: ", items: [
+        { label: "VIP table at MILA or similar", href: "/catalog/dining/mila" }, { label: "Private driver" }, { label: "XXL bouquet" }, { label: "Champagne" }, { label: "Nightclub access" }, { label: "Personalized surprise" }
       ] },
-      { h: "Package 3", price: "$1,500 to $2,500", ask: "Hi Alfred, I'd like Valentine's Day package 3 in Miami ($1,500 to $2,500). Our ideas: ", items: [
-        { label: "Night in a 5 star hotel" }, { label: "Restaurant table" }, { label: "Room decoration" }, { label: "Champagne" }, { label: "XL bouquet" }, { label: "Breakfast in the room" }, { label: "Late check out" }
+      { h: "Package 3", price: "$3,000 to $4,000", ask: "Hi Alfred, I'd like Valentine's Day package 3 in Miami ($3,000 to $4,000). Our ideas: ", items: [
+        { label: "Private yacht at sunset" }, { label: "Dinner on board" }, { label: "Flower bouquet" }, { label: "Champagne" }
+      ] },
+      { h: "Package 4", price: "$3,500 to $6,000", ask: "Hi Alfred, I'd like Valentine's Day package 4 in Miami ($3,500 to $6,000). Our ideas: ", items: [
+        { label: "Suite in a 5 star hotel" }, { label: "Premium dinner" }, { label: "Flower bouquet" }, { label: "Champagne" }, { label: "Breakfast in the room" }, { label: "Private driver" }, { label: "Late check out, if available" }
       ] }
     ],
     picks: [
@@ -353,15 +356,15 @@ var LONGTAIL = {
       ] }
     ],
     sections: [
-      { h: "A little extra", p: "You can add a spa for two, or a private yacht at sunset with captain and crew." },
-      { h: "How the price works", p: "Each package has a price range. Alfred sends you the exact price with every detail, and you confirm before anything is booked. A yacht is extra, and the yacht prices on this page are for the whole boat, not per person." },
-      { h: "Choosing the yacht", p: "For two people you do not need a big boat. A yacht under 40 ft feels private and costs the least. From 50 ft you get a cabin, shade and more room for a table on deck. Food and alcoholic drinks are not included, so tell Alfred if you want flowers, a cake, dinner or champagne on board, and the operator confirms what is possible." }
+      { h: "A little extra", p: "You can add a spa for two to any package, or a private yacht if it is not already in your package." },
+      { h: "How the price works", p: "Each package has a price range. Alfred sends you the exact price with every detail, and you confirm before anything is booked. Package 3 includes the yacht. The yacht prices on this page are for the boat on its own, for the whole boat and not per person." },
+      { h: "Choosing the yacht", p: "For two people you do not need a big boat. A yacht under 40 ft feels private and costs the least. From 50 ft you get a cabin, shade and more room for a table on deck. Package 3 comes with dinner, flowers and champagne. If you book a yacht on its own, food and alcoholic drinks are not included, so tell Alfred what you would like on board." }
     ],
     filter: function(r){
       return !!r && r.is_active!==false && r.city==="Miami" && !!r.slug && Number(r.size_ft)<60 && !!r.price_4hr;
     },
     faqs: [
-      { q: "How much does a Valentine's Day package in Miami cost with Alfred?", a: "Package 1 is $350 to $450, package 2 is $600 to $750, and package 3, with a night in a 5 star hotel, is $1,500 to $2,500. A yacht is extra." },
+      { q: "How much does a Valentine's Day package in Miami cost with Alfred?", a: "Package 1, a restaurant table with roses, champagne and a driver, is $350 to $500. Package 2, with a VIP table and nightclub access, is $600 to $1,500. Package 3, a private sunset yacht with dinner on board, is $3,000 to $4,000. Package 4, with a suite in a 5 star hotel, is $3,500 to $6,000." },
       { q: "What time is sunset in Miami on Valentine's Day?", a: "At about 6:15 PM. A 4 hour charter that leaves at about 3 PM gives you time on the water before the sun goes down." },
       { q: "Can Alfred help with a proposal on a yacht?", a: "Yes. Tell Alfred the date, your budget and what you have in mind, such as flowers, music or a photographer. A concierge checks what the yacht allows and sends you the quote." },
       { q: "When should we book?", a: "As early as you can. In 2027 Valentine's Day, the Presidents' Day weekend and the Miami International Boat Show fall in the same week." }
