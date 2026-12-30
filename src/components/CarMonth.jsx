@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Photo from "./Photo";
 import { smallImage, askUrl } from "../lib/siteMedia";
+import { carCutout } from "../data/carCutouts";
 import RangeCalendar, { sayDate, addDays, daysBetween, today } from "./RangeCalendar";
 import { carTitle, carPath, usd, rateFor, totalFor, bodyOf } from "../lib/carMonth.mjs";
 
@@ -94,12 +95,31 @@ export function CarSearch({rows, trip, onTrip}){
 }
 
 var SORTS = {best:["Recommended", function(a, b, n, show){ function at(c){ var i = show.indexOf(carPath(c).split("/").pop()); return i < 0 ? 99 : i; } return at(a) - at(b) || totalFor(a, n) - totalFor(b, n); }], low:["Lowest price", function(a, b, n){ return totalFor(a, n) - totalFor(b, n); }], high:["Highest price", function(a, b, n){ return totalFor(b, n) - totalFor(a, n); }], power:["Most powerful", function(a, b){ return (b.hp || 0) - (a.hp || 0); }]};
+/* The words behind a car: our first picks, and the lowest price of each type, worked out from the prices on the page. */
+function marksFor(rows, show, days){
+  var out = {}; if(!rows.length) return out;
+  BODIES.slice(1).forEach(function(b){ var low = rows.filter(function(c){ return bodyOf(c) === b[0]; }).sort(function(x, y){ return totalFor(x, days) - totalFor(y, days); })[0]; if(low) out[low.id] = "Lowest price"; });
+  rows.forEach(function(c){ if(show.slice(0, 3).indexOf(carPath(c).split("/").pop()) > -1) out[c.id] = "Alfred\u2019s pick"; });
+  return out;
+}
+function CarCard({car, trip, days, mark}){
+  var cut = carCutout(car);
+  return <Link className={"cr-card" + (cut ? "" : " full")} to={carLink(car, trip)}>
+    <h3>{carTitle(car)}</h3>
+    <span className="tags">{[bodyOf(car), car.hp && car.hp + " hp"].filter(Boolean).map(function(t){ return <span key={t}>{t}</span>; })}</span>
+    <span className="car">{mark && <span className="mark">{mark}</span>}{cut ? <img src={cut.src} width={cut.w} height={cut.h} alt={carTitle(car) + " to rent in Miami"} loading="lazy"/>
+      : <Photo src={smallImage(car.hero_image_url, 900)} full={car.hero_image_url} alt={carTitle(car) + " to rent in Miami"}/>}</span>
+    <span className="ok">No down payment</span>
+    <span className="pr"><b>{usd(rateFor(car, days))}</b><strong>/day</strong> <span>{usd(totalFor(car, days))} for {sayDays(days)}</span></span>
+  </Link>;
+}
 export function CarResults({rows, show, trip, onTrip}){
   var [body, setBody] = useState(""), [brand, setBrand] = useState(""), [sort, setSort] = useState("best"), [n, setN] = useState(12), days = daysOf(trip), set = trip.from && trip.to;
   var brands = Array.from(new Set(rows.map(function(c){ return c.brand; }).filter(Boolean))).sort();
   var list = rows.filter(function(c){ return (!body || bodyOf(c) === body) && (!brand || c.brand === brand); }).sort(function(a, b){ return SORTS[sort][1](a, b, days, show || []) || carTitle(a).localeCompare(carTitle(b)); });
   /* The price per day drops at 30 days, so a slightly shorter rental can cost more than a month. */
   var better = set && days > 7 && days < 30 ? rows.filter(function(c){ return totalFor(c, 30) < totalFor(c, days); }).length : 0;
+  var marks = marksFor(rows, show || [], days);
   function pick(f){ return function(v){ f(v); setN(12); }; }
   return <section className="cr" id="prices" aria-labelledby="cr-h">
     <div className="cr-top"><div><h2 id="cr-h" aria-live="polite">{list.length} {list.length === 1 ? "car" : "cars"} for {sayDays(days)}</h2>
@@ -109,12 +129,7 @@ export function CarResults({rows, show, trip, onTrip}){
       <label><span className="lx-sr">Sort by</span><select value={sort} onChange={function(e){ pick(setSort)(e.target.value); }}>{Object.keys(SORTS).map(function(k){ return <option key={k} value={k}>{SORTS[k][0]}</option>; })}</select></label></div>
     {better > rows.length / 2 && <div className="cr-tip"><p>A full month costs less than {sayDays(days)} on {better} of our {rows.length} cars.</p><button type="button" onClick={function(){ onTrip({from:trip.from, to:addDays(trip.from, 30), len:30}); }}>Change to 30 days</button></div>}
     <div className="cr-grid">{list.slice(0, n).map(function(c){
-      return <Link key={c.id} className="cr-card" to={carLink(c, trip)}>
-        <h3>{carTitle(c)}</h3>
-        <p className="m">{[bodyOf(c), c.hp && c.hp + " hp"].filter(Boolean).join(", ")}</p>
-        <span className="ph"><Photo src={smallImage(c.hero_image_url, 900)} full={c.hero_image_url} alt={carTitle(c) + " to rent in Miami"}/></span>
-        <span className="pr"><span><b>{usd(totalFor(c, days))}</b> for {sayDays(days)}<small>{usd(rateFor(c, days))} a day</small></span><i>Select</i></span>
-      </Link>; })}</div>
+      return <CarCard key={c.id} car={c} trip={trip} days={days} mark={marks[c.id]}/>; })}</div>
     {!list.length && <p className="cr-none">No car matches. Choose another type or maker, or ask Alfred on WhatsApp.</p>}
     {list.length > n && <div className="cr-more"><button type="button" onClick={function(){ setN(n + 12); }}>Show more cars</button></div>}
   </section>;
