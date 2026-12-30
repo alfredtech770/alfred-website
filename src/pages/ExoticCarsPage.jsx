@@ -4,8 +4,9 @@ import SEOHead, { SEO } from "../components/SEOHead";
 import { CatalogBrandNav } from "../components/brand";
 import CatalogFrame, { Tile, useRows, shortDay, dayFrom } from "../components/CatalogFrame";
 import { cityMoney } from "../lib/money";
+import { atPeak } from "../lib/carSeason.mjs";
 
-var COLUMNS = "id,name,brand,category,type,hp,acceleration,seats,price_1_day,hero_image_url,image_crops,is_featured,city";
+var COLUMNS = "id,name,brand,category,type,hp,acceleration,seats,price_1_day,price_seasons,hero_image_url,image_crops,is_featured,city";
 /* The page behind each photo is named after "Brand Name", not after the database slug. */
 function slugify(n){ return n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""); }
 function maker(b){ return /^mercedes/i.test(b || "") ? "Mercedes" : b || ""; }
@@ -13,7 +14,7 @@ var KINDS = [[/suv/i,"SUV"],[/convertible/i,"Convertible"],[/coupe/i,"Coupe"],[/
 function toRow(c){
   var name = (c.name || "").trim(), brand = (c.brand || "").trim();
   var full = brand && name && name.toLowerCase().indexOf(brand.toLowerCase()) !== 0 ? brand + " " + name : name;
-  return {...c, name:full, slug:slugify(full), maker:maker(brand), price:Number(c.price_1_day) || 0,
+  return {...c, name:full, slug:slugify(full), maker:maker(brand), price:Number(c.price_1_day) || 0, peak:atPeak(c),
     kinds:KINDS.filter(function(k){ return k[0].test(c.type || c.category || ""); }).map(function(k){ return k[1]; })};
 }
 var between = function(n, a, b){ return !!n && n >= a && n <= b; };
@@ -62,12 +63,12 @@ export default function ExoticCarsPage(){
     hero={{word:"Cars", ratio:3.49, photo:"cars", pos:"50% 62%", lead:"Choose a car and your dates. Alfred confirms that it is free, the delivery and the final price."}}
     cityOf={function(c){ return c.city; }} groups={groupsFor(city)} sorts={SORTS} when={WHEN}
     searchIn={function(c){ return [c.type, c.category]; }}
-    priceFor={function(list, where){ var low = list.map(function(c){ return c.price; }).filter(Boolean).sort(function(a, b){ return a - b; })[0]; return low ? "from " + cityMoney(low, where) + " per day" : ""; }}
+    priceFor={function(list, where){ var low = list.filter(function(c){ return c.price; }).sort(function(a, b){ return a.price - b.price; })[0]; return low ? "from " + cityMoney(low.price, where) + " per day" + (low.peak ? " in peak season" : "") : ""; }}
     tile={function(c, big, trip){
       /* Some models are listed in several cities under one address: the city picks the right one. */
       return <Link to={"/catalog/exotic-cars/" + c.slug + (trip ? trip + "&" : "?") + "city=" + encodeURIComponent(c.city || "")} className="cx-tile">
         <Tile img={c.hero_image_url} crops={c.image_crops} big={big} alt={c.name + (c.city ? " in " + c.city : "")} name={c.name} label={c.kinds[0]}
-          price={c.price ? <>{cityMoney(c.price, c.city)}<small> per day</small></> : <small>Price on request</small>}
+          price={c.price ? <>{cityMoney(c.price, c.city)}<small> per day</small>{c.peak && <small className="s">peak season</small>}</> : <small>Price on request</small>}
           meta={[!city && c.city, c.hp ? c.hp + " hp" : "", c.seats ? c.seats + " seats" : ""].filter(Boolean).join(", ")}/>
       </Link>;
     }}

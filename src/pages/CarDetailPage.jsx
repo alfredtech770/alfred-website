@@ -49,7 +49,7 @@ export default function CarDetailPage(){
     say={c.description || "Rent the " + c.name + " in " + place + ". Send your dates and Alfred checks the car."}
     request={{
       title:"Request this car", href:askUrl(ask), label:"Check this car",
-      price:total ? "About " + money(total) : c.price ? money(c.price) : "", priceNote:total ? "for " + days + (days === 1 ? " day" : " days") + ", guide price" : c.price ? "a day" + (c.seasons.length ? " in peak season" : "") + ", guide price" : "Price on request.",
+      price:total ? "About " + money(total) : c.price ? money(c.price) : "", priceNote:total ? "for " + days + (days === 1 ? " day" : " days") + ", guide price" : c.price ? "a day" + (c.peak ? " in peak season" : "") + ", guide price" : "Price on request.",
       fields:<DatePair a={{label:"Pick up", value:from, onChange:function(v){ setFrom(v); if(to && to <= v) setTo(""); }}} b={{label:"Return", value:to, min:addDays(from || today(), 1), onChange:setTo}}/>,
       foot:"Opens WhatsApp with your request written. Alfred confirms the exact car, the deposit and the price before you pay."
     }}

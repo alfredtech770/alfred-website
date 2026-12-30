@@ -1,5 +1,6 @@
 /* Reading and cleaning catalog rows, shared by the list and detail pages.
  * Rule: a field that is empty in the database stays empty on the page. */
+import { atPeak } from "./carSeason.mjs";
 import { supabase } from "./supabase";
 var UUID = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i;
 
@@ -68,7 +69,7 @@ export function carView(c){
     description:carText(c.description), hp:Number(c.hp) || 0, seats:Number(c.seats) || 0,
     accel:parseFloat(c.acceleration) || 0, top:Number(c.top_speed) || 0, engine:c.engine || "",
     gearbox:drive ? "" : sentence(c.transmission), drive:drive ? {A:"All-wheel drive", R:"Rear-wheel drive", F:"Front-wheel drive"}[c.transmission.charAt(0).toUpperCase()] || "Four-wheel drive" : "",
-    deposit:Number(c.deposit) || 0, price:Number(c.price_1_day) || 0, price3:Number(c.price_3_day) || 0, price7:Number(c.price_7_day) || 0, price30:Number(c.price_30_day) || 0,
+    deposit:Number(c.deposit) || 0, price:Number(c.price_1_day) || 0, peak:atPeak(c), price3:Number(c.price_3_day) || 0, price7:Number(c.price_7_day) || 0, price30:Number(c.price_30_day) || 0,
     seasons:Array.isArray(c.price_seasons) ? c.price_seasons : [], imgs:photosOf(c), img:photosOf(c)[0] || "", crops:c.image_crops || {}
   };
 }

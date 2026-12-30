@@ -27,5 +27,5 @@ export function yachtCard(r){
 /* The same model can be listed in several cities, so the city travels with the link. */
 export function carCard(r){
   var c = carView(r);
-  return <Card key={c.id} href={"/catalog/exotic-cars/" + carSlug(c.name) + "?city=" + encodeURIComponent(c.city)} src={c.img} crops={c.crops} name={c.name} label={c.body} meta={[c.hp && c.hp + " hp"]} price={c.price ? cityMoney(c.price, c.city) + " a day" : ""}/>;
+  return <Card key={c.id} href={"/catalog/exotic-cars/" + carSlug(c.name) + "?city=" + encodeURIComponent(c.city)} src={c.img} crops={c.crops} name={c.name} label={c.body} meta={[c.hp && c.hp + " hp"]} price={c.price ? cityMoney(c.price, c.city) + " a day" + (c.peak ? " in peak season" : "") : ""}/>;
 }

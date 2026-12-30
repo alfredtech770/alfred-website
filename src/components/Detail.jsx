@@ -94,7 +94,7 @@ var COLUMNS = {
   nightclubs:"id,slug,name,city,category,price_level,hero_image_url,image_crops",
   wellness:"id,slug,name,city,type,category,price_level,hero_image_url,image_crops",
   accommodations:"id,slug,name,city,neighborhood,star_rating,hero_image_url,image_crops",
-  cars:"id,name,brand,city,type,category,hp,seats,price_1_day,hero_image_url,image_crops",
+  cars:"id,name,brand,city,type,category,hp,seats,price_1_day,price_seasons,hero_image_url,image_crops",
   yachts:"id,slug,name,city,size_ft,length_meters,max_passengers,capacity,price_4hr,price_8hr,price_weekday_4hr,price_weekday_8hr,price_24hr,price_per_day,price_per_week,hero_image_url,image_crops"
 };
 /* Up to four others in the same city. */

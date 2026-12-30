@@ -59,7 +59,8 @@
 .lx .cx-tx h3{font-size:clamp(19px,1.5vw,26px);line-height:1.18;text-wrap:balance;overflow-wrap:anywhere}
 .cx-tile:nth-child(5n+1) h3,.cx-tile:nth-child(5n+2) h3{font-size:clamp(21px,1.95vw,34px)}
 .cx-tx .m{grid-column:1/-1;font-size:16px;line-height:1.45;color:rgba(239,238,234,.68)}
-.cx-tx .p{font-family:var(--wide);font-stretch:108%;font-size:16px;line-height:1.3;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.cx-tx .p small{font:400 15px/1.3 -apple-system,"SF Pro Text","Helvetica Neue",sans-serif;color:rgba(239,238,234,.68)}
+.cx-tx .p{font-family:var(--wide);font-stretch:108%;font-size:16px;line-height:1.3;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.cx-tx .p small{font:400 15px/1.3 -apple-system,"SF Pro Text","Helvetica Neue",sans-serif;color:rgba(239,238,234,.68)}.cx-tx .p .s{display:block}
+@media(min-width:1181px){.cx-tx:has(.s) .p{grid-row:span 2}.cx-tx:has(.s) .m{grid-column:1}}
 .cx-tile.wait .ph{animation:cxWait 1.6s ease-in-out infinite alternate}@keyframes cxWait{to{background:#242428}}
 .cx-none{grid-column:1/-1;padding:clamp(20px,5vw,80px) 0}.cx-none p{font-size:18px;line-height:1.5;color:rgba(239,238,234,.74);margin:16px 0 26px;max-width:32em}
 .cx-none div{display:flex;flex-wrap:wrap;gap:10px}
@@ -81,9 +82,9 @@
 .cx-qa summary svg{flex:none;transition:transform .4s var(--ease)}.cx-qa details[open] summary svg{transform:rotate(180deg)}
 .cx-qa p{font-size:17px;line-height:1.55;color:rgba(11,11,11,.76);max-width:40em;padding-bottom:26px}
 
-@media(min-width:901px) and (max-width:1180px){.cx-tx{grid-template-columns:minmax(0,1fr)}.cx-tx .p{text-align:left;order:3}}
+@media(min-width:901px) and (max-width:1180px){.cx-tx{grid-template-columns:minmax(0,1fr)}.cx-tx .p{text-align:left;order:3}.cx-tx .p .s{display:inline}.cx-tx .p .s:before{content:", "}}
 @media(max-width:900px){
-  .cx-hero{height:78svh;min-height:480px}
+  .cx-hero{height:78svh;min-height:480px}.cx-say .lx-k{white-space:normal;text-wrap:balance}
   .cx-say{display:block}.cx-say p{text-shadow:0 0 18px rgba(10,10,11,.5);font-size:17px}.cx-say .lx-k{text-align:left;margin-top:12px}
   .lx .cx-word.two{white-space:normal;line-height:.88;font-size:calc(100cqw/var(--r2,var(--r)))}
   .cx-cities{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:24px;padding-top:26px;padding-bottom:20px}.cx-cities::-webkit-scrollbar{display:none}
@@ -104,7 +105,7 @@
   .cx-tx{padding-top:13px;gap:3px 16px}
   .cx-two{grid-template-columns:1fr}
 }
-@media(max-width:520px){.cx-tx:not(.short){grid-template-columns:minmax(0,1fr)}.cx-tx:not(.short) .p{text-align:left;order:3}}
+@media(max-width:520px){.cx-tx:not(.short){grid-template-columns:minmax(0,1fr)}.cx-tx:not(.short) .p{text-align:left;order:3}.cx-tx .p .s{display:inline}.cx-tx .p .s:before{content:", "}}
 @media(prefers-reduced-motion:reduce){.cx-hero picture img,.lx .cx-word,.cx-panel,.cx-shade,.cx-tile.wait .ph{animation:none}}
 
 /* Private jets */
