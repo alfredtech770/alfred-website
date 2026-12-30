@@ -44,8 +44,7 @@ Alfred provides a browsable catalog and concierge request service. A visitor can
 - Best steakhouses in Miami: https://alfredconcierge.app/best/steakhouses-miami
 - Best sushi and Japanese restaurants in Miami: https://alfredconcierge.app/best/sushi-restaurants-miami
 - Yacht rental prices in Miami, by size and hours: https://alfredconcierge.app/best/yacht-rental-miami-prices
-- Valentine's Day in Paris 2027, three packages from €350: https://alfredconcierge.app/best/valentines-day-paris
-- Valentine's Day in Miami 2027, four packages from $350 (dinner, VIP night, sunset yacht, hotel suite): https://alfredconcierge.app/best/valentines-day-miami
+- Valentine's Day in Miami 2027, yacht, dinner and hotel ideas: https://alfredconcierge.app/best/valentines-day-miami
 - Birthday yacht party in Miami: https://alfredconcierge.app/best/birthday-yacht-party-miami
 - Bachelorette yacht party in Miami: https://alfredconcierge.app/best/bachelorette-yacht-party-miami
 - Private sunset cruise in Miami, with sunset times by month: https://alfredconcierge.app/best/sunset-cruise-miami

@@ -127,7 +127,7 @@ function Hero({on}){
         </div>
         <div className="lx-prog"><span key={i} className={on && !paused ? "run" : ""}/></div>
       </div>
-      <div className="lx-act"><AskButton/><a className="al-btn glass" href={APP} target="_blank" rel="noopener noreferrer">Get the iPhone app</a><Valentine/></div>
+      <div className="lx-act"><AskButton/><a className="al-btn glass" href={APP} target="_blank" rel="noopener noreferrer">Get the iPhone app</a></div>
       <h1 ref={word}><span className="lx-sr">Alfred Concierge for restaurants, hotels, cars, yachts and luxury services</span><Wordmark/></h1>
     </div>
   </section>;

@@ -77,7 +77,7 @@ function details(route) {
 }
 
 /* The picture WhatsApp, Instagram and others show with a link: one per category (made by scripts/brand/build.py). */
-const SHARE = [["valentine", /valentines-day-paris/], ["valentine-miami", /valentines-day-miami/], ["yachts", /yacht|sandbar|sunset|boat/], ["exotic-cars", /car/], ["jets", /jet/], ["hotels", /hotel/], ["nightlife", /night|club/], ["wellness", /wellness|spa(-|$)/], ["dining", /dining|restaurant/]];
+const SHARE = [["yachts", /yacht|sandbar|sunset|boat/], ["exotic-cars", /car/], ["jets", /jet/], ["hotels", /hotel/], ["nightlife", /night|club/], ["wellness", /wellness|spa(-|$)/], ["dining", /dining|restaurant/]];
 function shareImage(route) {
   const part = route.startsWith("/catalog/") ? route.split("/")[2] : route.startsWith("/city/") ? route.split("/")[3] || "" : route.startsWith("/best/") ? route.split("/")[2] : "";
   const hit = part && SHARE.find(([, test]) => test.test(part));
