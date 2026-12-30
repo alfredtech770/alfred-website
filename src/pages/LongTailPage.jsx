@@ -5,10 +5,10 @@ import Photo from "../components/Photo";
 import SEOHead from "../components/SEOHead";
 import { YachtPriceBands, YachtFleetTable } from "../components/YachtFleet";
 import { fleetFaqs, priceSummary, sortFleet, yachtLength, yachtPrices, yachtGuests } from "../lib/yachtFleet.mjs";
-import { MonthPlanner, MonthTable, MonthGuide, daysOf, sayDays, carLink, tripAsk } from "../components/CarMonth";
-import { monthlyFleet, monthSummary, monthFaqs, rateFor, totalFor, carTitle, carPath, usd } from "../lib/carMonth.mjs";
+import { CarSearch, CarResults, CarAfter, tripAsk } from "../components/CarMonth";
+import { monthlyFleet, monthFaqs, orderFaqs } from "../lib/carMonth.mjs";
 import { SiteHeader, SiteFooter, PhotoHero, AskButton, MessageBar } from "../components/Site";
-import { guidePhoto, smallImage, askUrl } from "../lib/siteMedia";
+import { guidePhoto, smallImage } from "../lib/siteMedia";
 import { chosen } from "../lib/trip";
 import LONGTAIL from "../data/longtail";
 
@@ -258,21 +258,6 @@ function YachtRoll({rows, city, lead}){
   </section>;
 }
 
-function MonthRoll({rows, show, trip}){
-  var days = daysOf(trip);
-  var cars = rows.filter(function(c){ return c.hero_image_url && show.indexOf(carPath(c).split("/").pop()) !== -1; });
-  if(!cars.length) return null;
-  return <section className="al-yroll" aria-labelledby="croll">
-    <div className="al-packs-head"><h2 id="croll">Cars to keep for a month</h2></div>
-    <Roll label="Cars" one="cars">{cars.map(function(c){
-      return <article key={c.id}><Link to={carLink(c, trip)}>
-        <Photo src={smallImage(c.hero_image_url, 1280)} full={c.hero_image_url} alt={carTitle(c) + " to rent in " + c.city}/>
-        <div className="on"><h3>{carTitle(c)}</h3><div><p className="price">{usd(totalFor(c, days))} <small>for {sayDays(days)}</small></p><p className="g">{usd(rateFor(c, days))} a day</p></div></div>
-      </Link></article>;
-    })}</Roll>
-  </section>;
-}
-
 function Picks({blocks, cards}){
   if(!blocks || !blocks.length) return null;
   if(blocks[0].img) return <PackageRoll blocks={blocks}/>;
@@ -349,12 +334,12 @@ export default function LongTailPage(){
   }
 
   var isYachts = cfg.table==="yachts";
-  var faqs = isYachts ? fleetFaqs(rows, cfg.city, cfg.yacht).concat(cfg.faqs) : cfg.monthly ? monthFaqs(rows).concat(cfg.faqs) : cfg.faqs;
+  var faqs = isYachts ? fleetFaqs(rows, cfg.city, cfg.yacht).concat(cfg.faqs) : cfg.monthly ? orderFaqs(monthFaqs(rows), cfg.faqs) : cfg.faqs;
   var jsonLd = buildJsonLd(slug, {...cfg, faqs: faqs}, vert, rows);
 
   var ask = cfg.monthly ? tripAsk(trip) : cfg.ask || "Hi Alfred, I'd like help with "+cfg.h1+".";
   /* Yacht pages: the written line opens the page, the price summary follows with the live numbers. */
-  var intro = isYachts && rows.length && !cfg.cities ? cfg.intro.slice(0,1).concat([priceSummary(rows, cfg.city, (cfg.yacht||{}).lead)], cfg.intro.slice(1)).filter(Boolean) : cfg.monthly && rows.length ? cfg.intro.slice(0,1).concat([monthSummary(rows)], cfg.intro.slice(1)).filter(Boolean) : cfg.intro;
+  var intro = isYachts && rows.length && !cfg.cities ? cfg.intro.slice(0,1).concat([priceSummary(rows, cfg.city, (cfg.yacht||{}).lead)], cfg.intro.slice(1)).filter(Boolean) : cfg.intro;
 
   return (
     <div style={{minHeight:"100vh", background: C.bg, color: C.s1}}>
@@ -372,9 +357,10 @@ export default function LongTailPage(){
         {cfg.cities && <nav className="al-city2" aria-label="Choose your city"><span>Choose your city</span>{["Paris","Miami"].map(function(c){
           return <Link key={c} to={"/best/valentines-day-" + c.toLowerCase()} aria-current={c === cfg.city ? "page" : undefined}>{c}</Link>; })}</nav>}
         {cfg.monthly && <ul className="cm-terms">{cfg.terms.map(function(t){ return <li key={t}>{t}</li>; })}</ul>}
-        {cfg.monthly && <a className="al-btn white" href="#prices" onClick={function(e){ var el = document.getElementById("prices"); if(!el) return; e.preventDefault(); window.scrollTo({top:el.getBoundingClientRect().top + window.scrollY - 70, behavior:"smooth"}); }}>See the prices</a>}
-        {cfg.monthly ? <a className="al-btn glass" href={askUrl(ask)} target="_blank" rel="noopener noreferrer">Message on WhatsApp</a> : <AskButton ask={ask}/>}
+        {!cfg.monthly && <AskButton ask={ask}/>}
       </PhotoHero>
+      {cfg.monthly && <><CarSearch rows={rows} trip={trip} onTrip={pickTrip}/>{loading ? <div style={{minHeight:1200}}/> : rows.length > 0 && <CarResults rows={rows} show={cfg.show} trip={trip} onTrip={pickTrip}/>}<CarAfter faqs={faqs} related={cfg.related} ask={ask}/></>}
+      {!cfg.monthly && <>
       <section className="al-text" style={{paddingTop:56, paddingBottom:32}}>
         {intro.slice(1).map(function(p, i){
           return <p key={i} style={{...sf(18,400), color: C.s3, lineHeight: 1.6, marginBottom: 18}}>{p}</p>;
@@ -387,7 +373,6 @@ export default function LongTailPage(){
         <YachtPriceBands rows={rows} city={cfg.city}/>
         <YachtFleetTable rows={rows} city={cfg.city} extras={cfg.extras}/>
       </div>}
-      {cfg.monthly && (loading ? <div id="prices" style={{minHeight:900}}/> : rows.length > 0 && <><MonthPlanner rows={rows} trip={trip} onTrip={pickTrip}/><MonthRoll rows={rows} show={cfg.show} trip={trip}/><MonthTable rows={rows} trip={trip} onTrip={pickTrip}/><MonthGuide rows={rows}/></>)}
       {(cfg.sections||[]).map(function(x){return (
         <section key={x.h} className="al-text" style={{paddingTop:16, paddingBottom:20}}>
           <h2 style={{...wide(24), color: C.s1, marginBottom: 10}}>{x.h}</h2>
@@ -474,6 +459,7 @@ export default function LongTailPage(){
           </div>
         </section>
       ) : null}
+      </>}
 
       <SiteFooter/>
       <MessageBar ask={ask}/>

@@ -497,19 +497,14 @@ var LONGTAIL = {
     intro: ["From an everyday SUV to a Ferrari, with a price for the whole month."],
     terms: ["No down payment", "No SSN", "Delivery available"],
     show: ["bmw-x7", "land-rover-range-rover", "cadillac-escalade", "porsche-992-carrera-cab", "chevrolet-corvette-stingray-c8", "bentley-bentayga", "mercedes-amg-g63", "bentley-continental-gt", "ferrari-roma", "lamborghini-urus", "rolls-royce-cullinan", "ferrari-purosangue"],
-    sections: [
-      { h: "No down payment, no SSN", p: "This is a rental, not a lease. There is no down payment and nobody asks for a Social Security number, so it also works for visitors and people who have just moved to the United States. You need a valid licence, a payment card and insurance that covers the car. Most cars also ask for a refundable deposit, and Alfred confirms the amount before you pay." },
-      { h: "What the price covers", p: "The prices here are for the car. Before you pay, Alfred confirms in writing the miles included, the insurance, taxes and fees, the deposit and the cost of delivery. These change with the car and the rental company, so compare the full quote and not only the daily price." },
-      { h: "Check the insurance first", p: "Many credit cards do not cover exotic cars or rentals longer than a few weeks, and a personal policy may not follow you to a rental. Ask your insurer before you book. Alfred can ask the rental company what cover it offers for your car." },
-      { h: "Who rents for a month", p: "People who spend the winter in Miami, families moving to the city, teams on a long project and drivers waiting for a new car. An SUV suits school runs and airport trips. A convertible makes sense from November to April, when the days are dry and mild." },
-      { h: "How it works", p: "Send Alfred the car, your start date and the delivery address on WhatsApp. A person checks which cars are free, sends you the full quote with an alternative if needed, then arranges the delivery once you agree." }
-    ],
     filter: function(r){
       return !!r && r.is_active!==false && r.city==="Miami";
     },
     faqs: [
       { q: "Can I rent a car in Miami for a month without an SSN?", a: "Yes. You do not need a Social Security number to rent a car by the month with Alfred. You need a valid licence, a payment card for the deposit and insurance that covers the car." },
       { q: "Is there a down payment on a monthly car rental?", a: "No. There is no down payment, because it is a rental and not a lease. Most cars ask for a refundable deposit, and Alfred confirms the amount before you pay." },
+      { q: "What does the monthly price include?", a: "The price is for the car. Before you pay, Alfred confirms in writing the miles included, the insurance, taxes and fees, the deposit and the cost of delivery." },
+      { q: "Does my insurance cover a car rented for a month?", a: "Ask your insurer before you book. Many credit cards do not cover exotic cars or rentals longer than a few weeks. Alfred can ask the rental company what cover it offers for your car." },
       { q: "Can I swap cars during the month?", a: "Ask before you book. Some rental companies agree to it and some do not, and the price can change with the second car." },
       { q: "Can the car be delivered to my home or hotel?", a: "Yes, include the address in your request. The rental company confirms the delivery and any fee." },
       { q: "What do I need to rent a car for a month in Miami?", a: "A valid licence, a payment card for the deposit and insurance that covers the car. The minimum age depends on the car and the rental company. Alfred confirms the exact list before you book." }
