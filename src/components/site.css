@@ -274,3 +274,6 @@ body{font-family:-apple-system,"SF Pro Display","Helvetica Neue",sans-serif}
 .vs a{background:#0C0E11}.vs img{height:80%;object-position:50% 50%;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}.vs a>span{padding-top:30px;background:none}
 .vc-car.half img{object-position:50% 76%}
 @media(max-width:760px){.vs a{aspect-ratio:1/1}.vs img{height:72%}}
+
+/* Phones: links with enough room for a thumb. */
+@media(max-width:760px){.al-foot a:not(.al-logo){padding:9px 0}.al-crumbs a{padding:12px 0;margin:-12px 0}}
