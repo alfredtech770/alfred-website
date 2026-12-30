@@ -18,9 +18,9 @@ export var RULES = {
 };
 /* Restaurants where Alfred knows the team. Confirmed by Ethan on 30 December 2026: add a name only when Ethan gives it.
  * A contact is not a partnership and never a promise of a table. */
-export var CONTACTS = ["mila", "casa-neos", "cote-miami", "sexy-fish", "kiki-on-the-river", "sea-spice", "queen-miami", "baoli", "marion", "gekko-miami", "novikov-miami-miami", "lafayette-miami", "le-jardinier-miami", "casadona", "cipriani", "delilah-miami", "doya-miami-miami", "amazonico-miami", "mother-wolf-miami-miami", "mandolin-aegean-bistro", "pastis-miami-miami-beach", "watr-at-1-hotel-rooftop-miami-beach", "aviv", "claudie-coconut-grove", "ava-mediterraegean", "klaw-miami", "call-me-gaby"];
+export var CONTACTS = ["mila", "casa-neos", "cote-miami", "sexy-fish", "kiki-on-the-river", "sea-spice", "queen-miami", "baoli", "marion", "gekko-miami", "novikov-miami-miami", "lafayette-miami", "le-jardinier-miami", "casadona", "cipriani", "delilah-miami", "doya-miami-miami", "amazonico-miami", "mother-wolf-miami-miami", "mandolin-aegean-bistro", "pastis-miami-miami-beach", "watr-at-1-hotel-rooftop-miami-beach", "aviv", "claudie-coconut-grove", "ava-mediterraegean", "klaw-miami", "call-me-gaby", "joia-beach", "bagatelle", "habibi"];
 /* The big nights, from Ethan's list (30 December 2026). */
-export var NIGHTS = {"baoli":["Wednesday"], "marion":["Thursday","Friday","Saturday"], "kiki-on-the-river":["Sunday"], "sexy-fish":["Friday","Saturday"], "sea-spice":["Sunday"], "queen-miami":["Wednesday","Saturday"], "gekko-miami":["Tuesday","Saturday"]};
+export var NIGHTS = {"baoli":["Wednesday"], "marion":["Thursday","Friday","Saturday"], "kiki-on-the-river":["Sunday"], "sexy-fish":["Friday","Saturday"], "sea-spice":["Sunday"], "queen-miami":["Wednesday","Saturday"], "gekko-miami":["Tuesday","Saturday"], "joia-beach":["Saturday","Sunday"], "bagatelle":["Tuesday","Saturday"], "habibi":["Friday"]};
 export function nightsNote(r){ var n = r && NIGHTS[r.slug]; return n ? n.join(", ") : ""; }
 export function hasContact(r){ return !!r && CONTACTS.indexOf(r.slug) !== -1; }
 export function isWalkIn(r){ return r.booking_platform === "walk_in" && !r.reservation_required; }
