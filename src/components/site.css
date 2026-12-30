@@ -115,3 +115,4 @@ body{font-family:-apple-system,"SF Pro Display","Helvetica Neue",sans-serif}
   .al-foot{padding-bottom:104px}
 }
 @media(prefers-reduced-motion:reduce){.al-root *{transition:none!important;animation:none!important}}
+.al-word{transition:opacity .3s}.al-head.quiet .al-word{opacity:0}.al-head.quiet{background:none}

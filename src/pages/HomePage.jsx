@@ -1,9 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import SEOHead, { SEO } from "../components/SEOHead";
 import { SiteHeader, SiteFooter, PhotoHero, AskButton, MessageBar } from "../components/Site";
 import { YachtCard, useCityYachts } from "../components/YachtFleet";
 import { price4, startingPrice } from "../lib/yachtFleet.mjs";
 import { CITIES } from "../lib/siteMedia";
+import { Intro, BlackHero, introWanted } from "../components/Opening";
 import { appStoreUrl } from "../lib/appStore";
 
 var APP = appStoreUrl();
@@ -29,6 +30,13 @@ function pick(rows){
 }
 
 export default function HomePage(){
+  var [intro, setIntro] = useState(introWanted);
+  var [open, setOpen] = useState(false);
+  useEffect(function(){
+    if(intro) return;
+    var t = setTimeout(function(){ setOpen(true); }, 60);
+    return function(){ clearTimeout(t); };
+  }, []);
   var yachts = useCityYachts("Miami");
   var cards = pick(yachts);
   var from = yachts && yachts.length ? startingPrice(yachts, "Miami") : null;
@@ -42,12 +50,10 @@ export default function HomePage(){
 
   return <div className="al-root" style={{background:"#0A0A0B", color:"#FAFAFA", minHeight:"100vh"}}>
     <SEOHead {...SEO.home}/>
-    <SiteHeader mode="photo"/>
+    {intro && <Intro onReveal={function(){ setOpen(true); }} onDone={function(){ setIntro(false); }}/>}
+    <SiteHeader mode="photo" quiet/>
     <main>
-      <PhotoHero tall photo="hero-home" title="Your luxury concierge in seven cities" lead="Restaurants, yachts, cars, hotels and nightlife. Tell Alfred what you want, and approve the price before anything is booked.">
-        <AskButton/>
-        <a className="al-btn glass" href={APP} target="_blank" rel="noopener noreferrer">Get the iPhone app</a>
-      </PhotoHero>
+      <BlackHero on={open}/>
 
       <section className="al-wrap al-sec" id="destinations" style={{scrollMarginTop:20}}>
         <h2>Where are you going?</h2>
