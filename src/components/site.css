@@ -71,7 +71,7 @@ body{font-family:-apple-system,"SF Pro Display","Helvetica Neue",sans-serif}
 .al-foot-g{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.3fr 1fr;gap:32px}
 .al-foot h2{font-size:15px;font-weight:600;color:#fff;margin:0 0 10px;letter-spacing:0}
 .al-foot a{display:block;color:var(--mid);text-decoration:none;font-size:15px;padding:5px 0}.al-foot a:hover{color:#fff}
-.al-foot a.al-logo{display:flex;color:#fff;padding:0;font-size:15px}
+.al-foot a.al-logo{display:block;color:#fff;padding:4px 0 0;margin:0}
 .al-foot p{font-size:15px;line-height:1.55;margin:14px 0 0;max-width:260px}
 .al-legal{display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin-top:40px;font-size:14px}.al-legal a{font-size:14px;padding:0}
 
@@ -103,7 +103,7 @@ body{font-family:-apple-system,"SF Pro Display","Helvetica Neue",sans-serif}
 @media(prefers-reduced-motion:reduce){.al-root *{transition:none!important;animation:none!important}}
 
 /* Wide lettering, shared by every page that uses this frame */
-.al-mark{display:block;width:100%;height:auto;overflow:hidden}.al-mark text{font-family:var(--wide);font-stretch:125%;font-weight:500;font-size:212px}
+.al-mark{display:block;width:100%;height:auto;overflow:hidden}
 .al-hero h1,.al-sec h2,.al-h2{font-family:var(--wide);font-stretch:120%;font-weight:480;letter-spacing:-.015em;text-transform:uppercase}
 .al-hero h1{font-size:clamp(34px,5.2vw,82px)}.al-hero h1.long{font-size:clamp(28px,3.9vw,60px);line-height:1.04;max-width:20ch}
 .al-sec h2,.al-h2{font-size:clamp(26px,3.1vw,48px)}
@@ -120,7 +120,7 @@ body{font-family:-apple-system,"SF Pro Display","Helvetica Neue",sans-serif}
 .al-root .al-back{position:absolute;z-index:20;top:74px;left:clamp(18px,2.4vw,40px);display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 15px;border-radius:99px;background:rgba(10,10,11,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:14px;font-weight:500;text-decoration:none}.al-back:hover{text-decoration:underline;text-underline-offset:5px}
 .al-head.away{transform:translateY(-110%)}.al-head.away:focus-within{transform:none}
 .al-root .al-logo{display:block;justify-self:start;width:112px;padding:12px 0;margin:-12px 0;color:inherit}
-.al-logo svg{display:block;width:100%;height:auto;overflow:visible}.al-logo text{font-family:var(--wide);font-stretch:125%;font-weight:420;font-size:16.4px}
+.al-logo svg{display:block;width:100%;height:auto;overflow:visible}
 .al-links{display:flex;gap:clamp(20px,2.6vw,44px)}
 .al-side{justify-self:end;display:flex;align-items:center;gap:12px}
 .al-hl,.al-burger,.al-menu-ask{font-family:var(--wide);font-stretch:112%;font-weight:500;font-size:12px;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}

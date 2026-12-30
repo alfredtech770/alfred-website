@@ -752,7 +752,8 @@ function applyRich(html, page) {
   const ld = page.ld.map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`).join("");
   let out = html.replace(/<main data-static-seo="true"[\s\S]*?<\/main>/, () => main);
   const img = (page.body.match(/<img src="([^"]+)"/) || [])[1];
-  if (img) out = out.replace(/<meta property="og:image" content="[^"]*"\s*\/?\s*>/, () => `<meta property="og:image" content="${img}">`);
+  if (img) out = out.replace(/<meta property="og:image" content="[^"]*"\s*\/?\s*>/, () => `<meta property="og:image" content="${img}">`)
+    .replace(/<meta name="twitter:image" content="[^"]*"\s*\/?\s*>/, () => `<meta name="twitter:image" content="${img}">`);
   return out.replace("</head>", () => `<meta name="alfred-rich" content="1">${ld}</head>`);
 }
 

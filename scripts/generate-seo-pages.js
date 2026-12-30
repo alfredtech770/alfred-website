@@ -76,6 +76,14 @@ function details(route) {
   return {title:`${h1} | Alfred Concierge`, h1, description:`Explore ${h1.toLowerCase()} and send a request to Alfred Concierge.`, parent:parent === "/" ? "/" : parent, parentLabel:"Back to Alfred"};
 }
 
+/* The picture WhatsApp, Instagram and others show with a link: one per category (made by scripts/brand/build.py). */
+const SHARE = [["yachts", /yacht|sandbar|sunset|boat/], ["exotic-cars", /car/], ["jets", /jet/], ["hotels", /hotel/], ["nightlife", /night|club/], ["wellness", /wellness|spa(-|$)/], ["dining", /dining|restaurant/]];
+function shareImage(route) {
+  const part = route.startsWith("/catalog/") ? route.split("/")[2] : route.startsWith("/city/") ? route.split("/")[3] || "" : route.startsWith("/best/") ? route.split("/")[2] : "";
+  const hit = part && SHARE.find(([, test]) => test.test(part));
+  return `${BASE}/og-${hit ? hit[0] : "image"}.jpg`;
+}
+
 function replaceMeta(html, route, meta) {
   const canonical = BASE + route;
   const safeTitle = escapeHtml(meta.title.slice(0, 68));
@@ -88,6 +96,8 @@ function replaceMeta(html, route, meta) {
     .replace(/<meta property="og:title" content="[^"]*"\s*\/?\s*>/, `<meta property="og:title" content="${safeTitle}">`)
     .replace(/<meta property="og:description" content="[^"]*"\s*\/?\s*>/, `<meta property="og:description" content="${safeDescription}">`)
     .replace(/<meta property="og:url" content="[^"]*"\s*\/?\s*>/, `<meta property="og:url" content="${canonical}">`)
+    .replace(/<meta property="og:image" content="[^"]*"\s*\/?\s*>/, `<meta property="og:image" content="${shareImage(route)}">`)
+    .replace(/<meta name="twitter:image" content="[^"]*"\s*\/?\s*>/, `<meta name="twitter:image" content="${shareImage(route)}">`)
     .replace(/<meta name="twitter:title" content="[^"]*"\s*\/?\s*>/, `<meta name="twitter:title" content="${safeTitle}">`)
     .replace(/<meta name="twitter:description" content="[^"]*"\s*\/?\s*>/, `<meta name="twitter:description" content="${safeDescription}">`)
     .replace(/<div id="root">[\s\S]*?<\/div>/, `<div id="root">${fallback}</div>`);

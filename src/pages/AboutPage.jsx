@@ -37,7 +37,7 @@ var JSONLD = {
     "@type":"Organization",
     "name":"Alfred Concierge",
     "url":"https://alfredconcierge.app",
-    "logo":"https://alfredconcierge.app/og-image.jpg",
+    "logo":"https://alfredconcierge.app/android-chrome-512x512.png",
     "description":"Alfred is a concierge app for discovering options and coordinating requests across seven destinations.",
     "foundingDate":"2024",
     "areaServed":[
