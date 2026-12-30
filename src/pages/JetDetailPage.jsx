@@ -21,6 +21,6 @@ export default function JetDetailPage(){
       <Choice label="Passengers" value={pax} onChange={setPax} options={["2","4","6","8","10+"]}/>
     </>}} end="Where are you flying?">
     <Section title="Aircraft"><Rows rows={j.specs}/></Section>
-    <Section title="Other types"><Rows rows={JETS.filter(function(x){ return x.type === j.type && x.slug !== slug; }).concat(JETS.filter(function(x){ return x.type !== j.type; })).slice(0, 5).map(function(x){ return [x.type, <a key={x.slug} href={"/catalog/jets/" + x.slug} style={{textDecoration:"underline", textUnderlineOffset:4}}>{x.name}</a>]; })}/></Section>
+    <Section title="Other types"><Rows rows={JETS.filter(function(x){ return x.type === j.type && x.slug !== slug; }).concat(JETS.filter(function(x){ return x.type !== j.type; })).slice(0, 5).map(function(x){ return [x.type, <a key={x.slug} href={"/catalog/jets/" + x.slug} style={{display:"inline-block", padding:"12px 0", margin:"-12px 0", textDecoration:"underline", textUnderlineOffset:4}}>{x.name}</a>]; })}/></Section>
   </Detail>;
 }

@@ -82,8 +82,8 @@ function Strip({photos, name, crops, open}){
   function move(d){ if(roll.current) roll.current.scrollBy({left:d * roll.current.clientWidth * .7, behavior:"smooth"}); }
   return <section className="dx-strip" aria-label={"Photos of " + name}>
     <div className="vx-wrap bar"><h2>Photos</h2><div className="dx-ctl"><button type="button" aria-label="Scroll photos back" onClick={function(){ move(-1); }}><span style={{transform:"scaleX(-1)", display:"flex"}}><Arrow/></span></button><button type="button" aria-label="Scroll photos forward" onClick={function(){ move(1); }}><Arrow/></button></div></div>
-    <div className="dx-roll" ref={roll}>{photos.map(function(u, i){
-      return <button key={u} type="button" aria-label={"Open photo " + (i + 1) + " of " + photos.length} onClick={function(){ open(i); }}><img src={smallImage(u, 1000)} alt="" loading="lazy" onError={original(u)}/></button>;
+    <div className="dx-roll" ref={roll}>{photos.slice(1).map(function(u, i){
+      return <button key={u} type="button" aria-label={"Open photo " + (i + 2) + " of " + photos.length} onClick={function(){ open(i + 1); }}><img src={smallImage(u, 1000)} alt="" loading="lazy" onError={original(u)}/></button>;
     })}</div>
   </section>;
 }
@@ -121,11 +121,19 @@ export function DetailState({loading, seo, back, title, text}){
     </main><SiteFooter/></div>;
 }
 
+/* The opening of a description is set large, the rest reads as normal text. */
+function opening(text){
+  if(text.length <= 230) return [text, ""];
+  var parts = text.match(/[^.!?]+[.!?]+(?=\s|$)|.+$/g) || [text], head = parts.shift();
+  while(parts.length && (head + parts[0]).length <= 230) head += parts.shift();
+  return [head.trim(), parts.join("").trim()];
+}
+
 export default function Detail(p){
   var [view, setView] = useState(null);
   var similar = useSimilar(p.similar);
   var photos = p.photos || [], longest = p.name.split(/[\s-]+/).reduce(function(a, w){ return Math.max(a, w.length); }, 1);
-  var ask = "Hi Alfred, I'd like to ask about " + p.name + ".";
+  var ask = "Hi Alfred, I'd like to ask about " + p.name + ".", say = opening(p.say);
   return <div className="al-root vx">
     <SEOHead {...p.seo}/>
     <SiteHeader mode="photo" back={p.back} ask={ask}/>
@@ -138,7 +146,7 @@ export default function Detail(p){
         </div>
       </section>
       <div className="vx-wrap dx-main">
-        <div className="dx-lead"><p className="say">{p.say}</p>{p.more && <p className="vx-body">{p.more}</p>}</div>
+        <div className="dx-lead"><p className="say">{say[0]}</p>{say[1] && <p className="vx-body">{say[1]}</p>}{p.more && <p className="vx-body">{p.more}</p>}</div>
         <aside className="dx-req" aria-label="Your request"><div className="dx-card">
           <h2>{p.request.title}</h2>
           {p.request.price && <p className="price"><b>{p.request.price}</b>{p.request.priceNote}</p>}
@@ -149,7 +157,7 @@ export default function Detail(p){
         </div></aside>
         <div className="dx-rest">{p.children}</div>
       </div>
-      {photos.length > 1 && <Strip photos={photos} name={p.name} open={setView}/>}
+      {photos.length > 2 && <Strip photos={photos} name={p.name} open={setView}/>}
       {similar.length > 1 && <section className="vx-wrap dx-more"><div className="bar"><h2>{p.similar.title}</h2><a href={p.similar.href}>See all <Arrow/></a></div><div className="dx-four">{similar.map(function(r){ return p.similar.card(r); })}</div></section>}
       <EndCall title={p.end || "Ask about " + p.name} text="Send a message on WhatsApp. A concierge checks your date and the final price before you book." ask={ask}/>
     </main>

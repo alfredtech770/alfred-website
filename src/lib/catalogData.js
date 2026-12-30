@@ -32,10 +32,11 @@ function toWords(v){ return v.replace(/\s*–\s*/g, " to ").replace(/([\dm])\s*-
 export function hoursRows(text){
   text = String(text || "").trim();
   if(!text || text.charAt(0) === "[" || text.indexOf("|") !== -1) return [];
-  return text.split(/ · |\n/).map(function(part){
+  var rows = text.split(/ · |\n/).map(function(part){
     var m = part.match(/^([^\d:]+):\s*(.+)$/);
     return m ? [toWords(m[1]), toWords(m[2])] : ["Open", toWords(part)];
   }).filter(function(r){ return r[1]; });
+  return rows.length === 7 && rows.every(function(r){ return r[1] === rows[0][1]; }) ? [["Every day", rows[0][1]]] : rows;
 }
 /* Texts in the database use long dashes, the site does not. */
 export function tidy(v){ return String(v || "").replace(/\s*[—–]\s*/g, ", ").replace(/\s+/g, " ").trim(); }
