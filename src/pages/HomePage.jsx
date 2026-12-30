@@ -28,7 +28,7 @@ var SLIDES = [
 var STEPS = [
   ["Send a message","City, date, number of people and budget. One message is enough.","restaurants-m"],
   ["Get options","Alfred checks what is open for your date and sends the price and terms.","svc-yachts"],
-  ["Approve","Nothing is booked until you have seen the price, deposit and cancellation terms.","sunset-m"]
+  ["Approve","Nothing is booked until you have seen the price, deposit and cancellation terms.","cat-jets"]
 ];
 var PLANS = [
   {name:"Gold", line:"Current pricing in the app", items:["The Alfred app and full catalog","Restaurant and hotel requests","Every request kept in one place"], cta:"Get the app", href:APP},
@@ -210,12 +210,12 @@ function Cities(){
   </section>;
 }
 
-/* Ten Miami yachts with a listed price, from low to high. These have the sharpest wide photos (checked 2026-12-30);
+/* Ten Miami yachts with a listed price, the nicest first. These have the sharpest wide photos (checked 2026-12-30);
    if too few of them are still listed, ten are taken across the whole price range. */
-var SHARP = ["38-monterey-white-miami","40-formula-miami","48-searay-flybridge-blue-miami","55-searay-sundancer-miami","55-azimut-flybridge-miami","40-vandutch-sb-miami","60-azimut-flybridge-miami-2","74-sunseeker-manhattan-flybridge-miami","72-s7-azimut-flybridge-miami","68-galeon-miami"];
+var SHARP = ["72-s7-azimut-flybridge-miami","68-galeon-miami","74-sunseeker-manhattan-flybridge-miami","60-azimut-flybridge-miami-2","40-vandutch-sb-miami","55-azimut-flybridge-miami","70-sunreef-power-cat-2026-miami","58-aicon-flybridge-miami","48-searay-flybridge-blue-miami","55-searay-sundancer-miami"];
 function pick(rows){
   var ok = (rows || []).filter(function(y){ return price4(y) && y.hero_image_url; }), best = ok.filter(function(y){ return SHARP.indexOf(y.slug) !== -1; });
-  if(best.length >= 7) return best.sort(function(a, b){ return price4(a) - price4(b); });
+  if(best.length >= 7) return best.sort(function(a, b){ return SHARP.indexOf(a.slug) - SHARP.indexOf(b.slug); });
   if(ok.length <= 10) return ok;
   return Array.from({length:10}, function(_, k){ return ok[Math.round(k * (ok.length - 1) / 9)]; });
 }
