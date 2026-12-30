@@ -54,12 +54,26 @@ function useScroll(fn, deps){
     return function(){ cancelAnimationFrame(id); window.removeEventListener("scroll", ask); window.removeEventListener("resize", ask); };
   }, deps || []);
 }
-/* Index of the row nearest the middle of the screen. */
+/* True once a section is about to be seen: its hidden photos then load together,
+   so a fast scroll never shows an empty frame. */
+function useNear(ref){
+  var [near, setNear] = useState(false);
+  useEffect(function(){
+    if(!ref.current || !window.IntersectionObserver){ setNear(true); return; }
+    var o = new IntersectionObserver(function(e){ if(e[0].isIntersecting){ setNear(true); o.disconnect(); } }, {rootMargin:"100% 0px"});
+    o.observe(ref.current);
+    return function(){ o.disconnect(); };
+  }, []);
+  return near;
+}
+/* Index of the row nearest the middle of the screen. On phones the photo stays above
+   the list, so the row that counts is the one just under it. */
 function useActiveRow(ref){
   var [active, setActive] = useState(0);
   useScroll(function(){
     if(!ref.current) return;
-    var mid = window.innerHeight * 0.5, best = 0, gap = Infinity;
+    var frame = ref.current.parentNode.querySelector(".lx-frame").getBoundingClientRect();
+    var mid = window.innerWidth <= 900 && frame.height ? frame.bottom + 80 : window.innerHeight * 0.5, best = 0, gap = Infinity;
     Array.prototype.forEach.call(ref.current.children, function(el, i){
       var r = el.getBoundingClientRect(), d = Math.abs(r.top + Math.min(r.height, 120) / 2 - mid);
       if(d < gap){ gap = d; best = i; }
@@ -132,11 +146,11 @@ function Statement(){
 }
 
 function Services(){
-  var ref = useRef(null), active = useActiveRow(ref);
+  var ref = useRef(null), active = useActiveRow(ref), near = useNear(ref);
   return <section className="lx-wrap lx-sec" aria-labelledby="lx-services">
     <p className="lx-k">Services</p><h2 id="lx-services">What we do</h2>
     <div className="lx-split">
-      <div className="lx-stick"><div className="lx-frame">{SERVICES.map(function(s, k){ return <img key={s[2]} className={k === active ? "now" : ""} src={"/img/" + s[2] + ".webp"} alt="" loading="lazy"/>; })}<i>{two(active + 1)} / {two(SERVICES.length)}</i></div></div>
+      <div className="lx-stick"><div className="lx-frame">{SERVICES.map(function(s, k){ return <img key={s[2]} className={k === active ? "now" : ""} src={"/img/" + s[2] + ".webp"} alt="" loading={near ? "eager" : "lazy"}/>; })}<i>{two(active + 1)} / {two(SERVICES.length)}</i></div></div>
       <ol className="lx-list" ref={ref}>{SERVICES.map(function(s, k){
         return <li key={s[0]} className={k === active ? "now" : ""}><a href={s[1]}><i>{two(k + 1)}</i><div><h3>{s[0]}</h3><div className="more"><div><p>{s[3]}</p><span className="lx-go">View {s[0].toLowerCase()} <Arrow/></span></div></div></div><img src={"/img/" + s[2] + ".webp"} alt="" loading="lazy"/></a></li>;
       })}</ol>
@@ -165,20 +179,45 @@ function pick(rows){
   return Array.from({length:10}, function(_, k){ return ok[Math.round(k * (ok.length - 1) / 9)]; });
 }
 function Reel({yachts}){
-  var box = useRef(null), track = useRef(null), last = useRef({x:0, t:0});
+  var box = useRef(null), track = useRef(null), last = useRef({x:0, t:0, pace:0});
   var cards = pick(yachts), from = yachts && yachts.length ? startingPrice(yachts, "Miami") : null;
   useScroll(function(){
     var b = box.current, t = track.current;
     if(!b || !t) return;
-    if(window.innerWidth <= 900 || calm()){ b.style.height = ""; t.style.transform = ""; return; }
-    var run = Math.max(0, t.scrollWidth - window.innerWidth);
-    b.style.height = window.innerHeight + run + "px";
-    var x = Math.max(0, Math.min(run, -b.getBoundingClientRect().top));
+    /* home.css decides where the gallery is pinned; elsewhere it is swiped by hand. */
+    var pin = t.parentNode;
+    if(getComputedStyle(pin).position !== "sticky"){ last.current.pace = 0; b.style.height = ""; t.style.transform = ""; return; }
+    /* On phones the photos move faster than the thumb, so the gallery stays short. */
+    var run = Math.max(0, t.scrollWidth - window.innerWidth), pace = window.innerWidth <= 900 ? 0.65 : 1;
+    last.current.pace = pace;
+    b.style.height = pin.offsetHeight + run * pace + "px";
+    var x = Math.max(0, Math.min(run, -b.getBoundingClientRect().top / pace));
     var skew = Math.max(-3, Math.min(3, (x - last.current.x) * -0.05));
     last.current.x = x;
     t.style.transform = "translate3d(" + -x + "px,0,0) skewX(" + skew + "deg)";
     clearTimeout(last.current.t);
     last.current.t = setTimeout(function(){ if(track.current) track.current.style.transform = "translate3d(" + -x + "px,0,0)"; }, 90);
+  }, [cards.length]);
+  /* A sideways swipe on the pinned gallery moves it too. */
+  useEffect(function(){
+    var t = track.current, from = null;
+    if(!t) return;
+    function start(e){ var p = e.touches[0]; from = last.current.pace && e.touches.length === 1 ? {x:p.clientX, y:p.clientY, top:window.scrollY, side:null, v:0, px:p.clientX, pt:e.timeStamp} : null; }
+    function move(e){
+      if(!from) return;
+      var p = e.touches[0], dx = p.clientX - from.x, dy = p.clientY - from.y;
+      if(from.side === null && Math.abs(dx) + Math.abs(dy) > 8) from.side = Math.abs(dx) > Math.abs(dy);
+      if(!from.side) return;
+      from.v = (p.clientX - from.px) / Math.max(1, e.timeStamp - from.pt); from.px = p.clientX; from.pt = e.timeStamp;
+      window.scrollTo({top:from.top - dx * last.current.pace, behavior:"instant"});
+    }
+    function end(){
+      if(from && from.side && Math.abs(from.v) > 0.2) window.scrollTo({top:window.scrollY - from.v * 220 * last.current.pace, behavior:"smooth"});
+      from = null;
+    }
+    t.addEventListener("touchstart", start, {passive:true}); t.addEventListener("touchmove", move, {passive:true});
+    t.addEventListener("touchend", end); t.addEventListener("touchcancel", end);
+    return function(){ t.removeEventListener("touchstart", start); t.removeEventListener("touchmove", move); t.removeEventListener("touchend", end); t.removeEventListener("touchcancel", end); };
   }, [cards.length]);
   if(!cards.length) return null;
   return <section className="lx-reel" ref={box} aria-labelledby="lx-reel"><div className="lx-pin">
@@ -195,11 +234,11 @@ function Reel({yachts}){
 }
 
 function Steps(){
-  var ref = useRef(null), active = useActiveRow(ref);
+  var ref = useRef(null), active = useActiveRow(ref), near = useNear(ref);
   return <section className="lx-wrap lx-sec" aria-labelledby="lx-steps">
     <p className="lx-k">Process</p><h2 id="lx-steps">How it works</h2>
     <div className="lx-split steps">
-      <div className="lx-stick"><div className="lx-frame">{STEPS.map(function(s, k){ return <img key={s[2]} className={k === active ? "now" : ""} src={"/img/" + s[2] + ".webp"} alt="" loading="lazy"/>; })}<b>{STEPS.map(function(s, k){ return <u key={k} className={k <= active ? "on" : ""}/>; })}</b></div></div>
+      <div className="lx-stick"><div className="lx-frame">{STEPS.map(function(s, k){ return <img key={s[2]} className={k === active ? "now" : ""} src={"/img/" + s[2] + ".webp"} alt="" loading={near ? "eager" : "lazy"}/>; })}<b>{STEPS.map(function(s, k){ return <u key={k} className={k <= active ? "on" : ""}/>; })}</b></div></div>
       <ol className="lx-stepsl" ref={ref}>{STEPS.map(function(s, k){ return <li key={s[0]} className={k === active ? "now" : ""}><i>{two(k + 1)}</i><div><h3>{s[0]}</h3><p>{s[1]}</p></div></li>; })}</ol>
     </div>
   </section>;
