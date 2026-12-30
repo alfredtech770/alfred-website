@@ -533,6 +533,38 @@ var LONGTAIL = {
     ]
   },
 
+  "monthly-car-rental-miami": {
+    table: "cars",
+    city: "Miami",
+    monthly: true,
+    h1: "Monthly Car Rental in Miami",
+    title: "Monthly Car Rental Miami: Luxury and Exotic Prices | Alfred",
+    description: "Monthly prices for luxury SUVs, convertibles, Ferrari and Lamborghini in Miami. Compare each car for 1 week, 1 month or 3 months and book on WhatsApp.",
+    keywords: "monthly car rental miami, monthly luxury car rental miami, exotic car rental miami monthly, long term car rental miami, lamborghini monthly rental miami, range rover monthly rental miami",
+    ask: "Hi Alfred, I'd like to rent a car in Miami for a month. Car: , start date: , delivery address: ",
+    intro: ["From an everyday SUV to a Ferrari, with a price for the whole month. Tell Alfred the car and your dates."],
+    show: ["bmw-x7", "land-rover-range-rover", "cadillac-escalade", "porsche-992-carrera-cab", "chevrolet-corvette-stingray-c8", "bentley-bentayga", "mercedes-amg-g63", "bentley-continental-gt", "ferrari-roma", "lamborghini-urus", "rolls-royce-cullinan", "ferrari-purosangue"],
+    sections: [
+      { h: "What the price covers", p: "The prices here are for the car. Before you pay, Alfred confirms in writing the miles included, the insurance, taxes and fees, the deposit and the cost of delivery. These change with the car and the rental company, so compare the full quote and not only the daily price." },
+      { h: "Check the insurance first", p: "Many credit cards do not cover exotic cars or rentals longer than a few weeks, and a personal policy may not follow you to a rental. Ask your insurer before you book. Alfred can ask the rental company what cover it offers for your car." },
+      { h: "Who rents for a month", p: "People who spend the winter in Miami, families moving to the city, teams on a long project and drivers waiting for a new car. An SUV suits school runs and airport trips. A convertible makes sense from November to April, when the days are dry and mild." },
+      { h: "How it works", p: "Send Alfred the car, your start date and the delivery address on WhatsApp. A person checks which cars are free, sends you the full quote with an alternative if needed, then arranges the delivery once you agree." }
+    ],
+    filter: function(r){
+      return !!r && r.is_active!==false && r.city==="Miami";
+    },
+    faqs: [
+      { q: "Can I swap cars during the month?", a: "Ask before you book. Some rental companies agree to it and some do not, and the price can change with the second car." },
+      { q: "Can the car be delivered to my home or hotel?", a: "Yes, include the address in your request. The rental company confirms the delivery and any fee." },
+      { q: "What do I need to rent a car for a month in Miami?", a: "A valid licence, a payment card for the deposit and insurance that covers the car. The minimum age depends on the car and the rental company. Alfred confirms the exact list before you book." }
+    ],
+    related: [
+      { label: "Exotic Car Rental in Miami", href: "/best/exotic-car-rental-miami" },
+      { label: "All cars in Miami", href: "/city/miami/exotic-cars" },
+      { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" }
+    ]
+  },
+
   "exotic-car-rental-miami": {
     table: "cars",
     city: "Miami",
@@ -719,7 +751,7 @@ MIAMI_CAR_PAGES.forEach(function(p){
   };
 });
 // Every Miami car page links to every other one.
-var MIAMI_CAR_HUB = ["exotic-car-rental-miami", "lamborghini-rental-miami", "ferrari-rental-miami", "rolls-royce-rental-miami"].concat(MIAMI_CAR_PAGES.map(function(p){return p[0];}));
+var MIAMI_CAR_HUB = ["exotic-car-rental-miami", "monthly-car-rental-miami", "lamborghini-rental-miami", "ferrari-rental-miami", "rolls-royce-rental-miami"].concat(MIAMI_CAR_PAGES.map(function(p){return p[0];}));
 MIAMI_CAR_HUB.forEach(function(slug){
   var have = {};
   LONGTAIL[slug].related.forEach(function(l){ have[l.href] = true; });

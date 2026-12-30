@@ -50,6 +50,7 @@ async function fetchAll(url, key, table, select) {
 }
 
 let atPeak = () => false; // src/lib/carSeason.mjs, same rule as the React pages
+let month = null; // src/lib/carMonth.mjs, monthly car prices
 let fleet = null; // src/lib/yachtFleet.mjs, shared with the React pages
 async function loadCatalog() {
   const env = { ...readEnvFiles(), ...process.env };
@@ -66,6 +67,7 @@ async function loadCatalog() {
   ]);
   const live = (rows) => rows.filter((r) => r.is_active !== false);
   fleet = await import(require("url").pathToFileURL(path.join(ROOT, "src", "lib", "yachtFleet.mjs")).href);
+  month = await import(require("url").pathToFileURL(path.join(ROOT, "src", "lib", "carMonth.mjs")).href);
   atPeak = (await import(require("url").pathToFileURL(path.join(ROOT, "src", "lib", "carSeason.mjs")).href)).atPeak;
   const data = { restaurants: new Map(), cars: new Map(), hotels: new Map(), clubs: new Map(), yachts: new Map(), wellness: new Map(), lists: { restaurants: live(restaurants), cars: live(cars), hotels: live(hotels), clubs: live(clubs), yachts: live(yachts).filter((y) => y.slug), wellness: live(wellness).filter((w) => w.slug) } };
   for (const r of restaurants) if (r.slug) data.restaurants.set(r.slug, r);
@@ -291,6 +293,7 @@ function carPage(variants, slug, data) {
 
   const faqs = [];
   if (from) faqs.push({ q: `How much does it cost to rent a ${name} in ${city}?`, a: `${name} rentals in ${city} start from about ${from} per day${peak}${c.price_7_day && c.price_7_day < c.price_1_day ? `, or ${money(c.price_7_day, city)} per day for a week or more` : ""}.${peak ? " Other months cost less." : ""} Final pricing depends on dates and is confirmed by Alfred before booking.` });
+  if (c.price_30_day && !atPeak(c)) faqs.push({ q: `How much is the ${name} for a month in ${city}?`, a: `About ${money(c.price_30_day * 30, city)} for 30 days, which is ${money(c.price_30_day, city)} per day. Alfred confirms the final price for your dates.` });
   if (c.deposit) faqs.push({ q: `Is there a security deposit for the ${name}?`, a: `Yes. The refundable security deposit is about ${money(c.deposit, city)} in ${city}.` });
   faqs.push({ q: `Where can I rent the ${name}?`, a: `Alfred arranges the ${name} in ${cities.join(", ")}.` });
   faqs.push({ q: `How do I book the ${name}?`, a: `Send your dates and pickup location to Alfred on WhatsApp. A concierge confirms availability with the rental partner, then sends you the final quote and payment link.` });
@@ -657,9 +660,19 @@ function guidePage(slug, data) {
   const pool = (data.lists[table.list] || []).filter((r) => { try { return cfg.filter(r); } catch (e) { return false; } });
   const city = cfg.city || "";
   const url = `/best/${slug}`;
-  let listHtml = "", links = [], faqs = (cfg.faqs || []).slice();
+  let listHtml = "", links = [], offer = null, faqs = (cfg.faqs || []).slice();
 
-  if (cfg.table === "cars") {
+  if (cfg.monthly) {
+    const rows = month.monthlyFleet(pool).filter((c) => data.cars.has(month.carPath(c).split("/").pop()));
+    if (!rows.length) return null;
+    const row = (cells) => `<tr>${cells.map((x) => `<td>${x}</td>`).join("")}</tr>`, u = month.usd;
+    links = rows.map((c) => [month.carTitle(c), month.carPath(c)]);
+    offer = { "@context": "https://schema.org", "@type": "Service", name: cfg.h1, serviceType: "Monthly car rental", url: BASE + url, areaServed: { "@type": "City", name: city }, provider: { "@type": "Organization", name: "Alfred Concierge", url: BASE }, offers: { "@type": "AggregateOffer", priceCurrency: "USD", lowPrice: month.monthOf(rows[0]), highPrice: month.monthOf(rows[rows.length - 1]), offerCount: rows.length } };
+    listHtml = `<p>${esc(month.monthSummary(rows))}</p><h2>Monthly price of ${rows.length} cars in ${esc(city)}</h2><table><thead><tr><th>Car</th><th>30 days</th><th>Per day for 30 days</th><th>One day only</th><th>Deposit</th></tr></thead><tbody>${rows.map((c) => row([`<a href="${esc(month.carPath(c))}" style="${S.a}">${esc(month.carTitle(c))}</a>`, u(month.monthOf(c)), u(c.price_30_day), u(c.price_1_day), c.deposit ? u(c.deposit) : "Ask"])).join("")}</tbody></table>
+<h2>Monthly prices by budget</h2><table><thead><tr><th>For 30 days</th><th>Cars</th><th>For example</th></tr></thead><tbody>${month.monthBands(rows).map((b) => row([esc(b.label), b.count, esc(b.names.join(", "))])).join("")}</tbody></table>
+<h2>Monthly prices by type of car</h2><table><thead><tr><th>Type</th><th>Cars</th><th>From</th><th>Typical</th></tr></thead><tbody>${month.bodyPrices(rows).map((b) => row([esc(b.label), b.count, u(b.from), u(b.typical)])).join("")}</tbody></table>`;
+    faqs = month.monthFaqs(rows).concat(faqs);
+  } else if (cfg.table === "cars") {
     const rows = carRows(pool.sort((a, b) => (b.price_1_day || 0) - (a.price_1_day || 0)), data);
     if (!rows.length) return null;
     links = rows.map(({ slug: s, name }) => [name, `/catalog/exotic-cars/${s}`]);
@@ -693,7 +706,7 @@ ${ctaBlock(`Request on WhatsApp`, `Send Alfred your dates and what you are looki
 ${faqBlock(faqs)}
 ${related("Related guides", (cfg.related || []).map((r) => [r.label, r.href]))}`;
 
-  const ld = [itemListLd(cfg.h1, url, links), crumbs([["Home", "/"], ["Catalog", "/catalog"], [cfg.h1, url]]), faqLd(faqs)].filter(Boolean);
+  const ld = [itemListLd(cfg.h1, url, links), crumbs([["Home", "/"], ["Catalog", "/catalog"], [cfg.h1, url]]), offer, faqLd(faqs)].filter(Boolean);
   return { meta: { title: cfg.title, description: cfg.description, h1: cfg.h1 }, body, ld };
 }
 

@@ -21,7 +21,8 @@ var GUIDE = {
   "sunset-cruise-miami":"sunset",
   "valentines-day-miami":"valentine-miami",
   "valentines-day-paris":"valentine",
-  "yacht-rental-miami-prices":"yachts"
+  "yacht-rental-miami-prices":"yachts",
+  "monthly-car-rental-miami":"car-month"
 };
 var CITY = {miami:1, paris:1, ibiza:1, "saint-tropez":1, mykonos:1, dubai:1, london:1};
 

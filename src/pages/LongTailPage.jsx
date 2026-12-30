@@ -5,6 +5,8 @@ import Photo from "../components/Photo";
 import SEOHead from "../components/SEOHead";
 import { YachtPriceBands, YachtFleetTable } from "../components/YachtFleet";
 import { fleetFaqs, priceSummary, sortFleet, yachtLength, yachtPrices, yachtGuests } from "../lib/yachtFleet.mjs";
+import { MonthTable, MonthGuide } from "../components/CarMonth";
+import { monthlyFleet, monthSummary, monthFaqs, monthOf, carTitle, carPath, usd } from "../lib/carMonth.mjs";
 import { SiteHeader, SiteFooter, PhotoHero, AskButton, MessageBar } from "../components/Site";
 import { guidePhoto, smallImage } from "../lib/siteMedia";
 import LONGTAIL from "../data/longtail";
@@ -73,7 +75,7 @@ function buildJsonLd(slug, cfg, vert, rows){
     "itemListOrder":"https://schema.org/ItemListOrderAscending",
     "itemListElement": rows.map(function(r, i){
       var url = BASE + vert.detailUrl(r);
-      if(vert.plainList) return {"@type":"ListItem","position": i+1, "name": vert.displayName(r), "url": url};
+      if(vert.plainList || cfg.monthly) return {"@type":"ListItem","position": i+1, "name": vert.displayName(r), "url": url};
       var item = {
         "@type": vert.type,
         "@id": url,
@@ -234,6 +236,8 @@ function PackageRoll({blocks}){
 }
 /* Yachts whose only photo is too small to show large. They stay in the catalog. */
 var SMALL_PHOTO = ["55-searay-flybridge-miami"];
+/* Boats that sit low in their photo: moved up so the text stays clear of them. */
+var LOW_BOAT = /^(27-|38-monterey|38-axopar|40-vandutch|47-carver|50-sealine|53-azimut|55-princess|55-searay-sundancer)/;
 function YachtRoll({rows, city, lead}){
   rows = rows.filter(function(y){ return SMALL_PHOTO.indexOf(y.slug) === -1; });
   if(!rows.length) return null;
@@ -241,8 +245,8 @@ function YachtRoll({rows, city, lead}){
     <div className="al-packs-head"><h2 id="yroll">Add a private yacht</h2><p>{lead}</p></div>
     <Roll label="Yachts" one="yachts">{rows.map(function(y){
       var p = yachtPrices(y), guests = yachtGuests(y);
-      return <article key={y.id}><Link to={"/catalog/yachts/" + y.slug}>
-        {y.hero_image_url && <Photo src={smallImage(y.hero_image_url, 1200, 900)} full={y.hero_image_url} alt={y.name + " yacht in " + city}/>}
+      return <article key={y.id} className={LOW_BOAT.test(y.slug) ? "low" : undefined}><Link to={"/catalog/yachts/" + y.slug}>
+        {y.hero_image_url && <Photo src={smallImage(y.hero_image_url, 1280)} full={y.hero_image_url} alt={y.name + " yacht in " + city}/>}
         <div className="on">
           <h3>{y.name}</h3>
           <div><p className="price">{p.h4 ? <>{p.h4} <small>for 4 hours</small></> : "Price on request"}</p>{guests && <p className="g">Up to {guests} guests</p>}</div>
@@ -250,6 +254,20 @@ function YachtRoll({rows, city, lead}){
       </Link></article>;
     })}</Roll>
     <div className="al-packs-head al-root"><Link className="al-btn glass" to={"/city/" + city.toLowerCase() + "/yachts"}>See all yachts in {city}</Link></div>
+  </section>;
+}
+
+function MonthRoll({rows, show}){
+  var cars = rows.filter(function(c){ return c.hero_image_url && show.indexOf(carPath(c).split("/").pop()) !== -1; });
+  if(!cars.length) return null;
+  return <section className="al-yroll" aria-labelledby="croll">
+    <div className="al-packs-head"><h2 id="croll">Cars to keep for a month</h2></div>
+    <Roll label="Cars" one="cars">{cars.map(function(c){
+      return <article key={c.id}><Link to={carPath(c)}>
+        <Photo src={smallImage(c.hero_image_url, 1280)} full={c.hero_image_url} alt={carTitle(c) + " to rent in " + c.city}/>
+        <div className="on"><h3>{carTitle(c)}</h3><div><p className="price">{usd(monthOf(c))} <small>for 30 days</small></p><p className="g">{usd(c.price_30_day)} a day</p></div></div>
+      </Link></article>;
+    })}</Roll>
   </section>;
 }
 
@@ -293,6 +311,7 @@ export default function LongTailPage(){
       var all = resp.data || [];
       var filtered = all.filter(cfg.filter);
       if(cfg.table==="yachts"){ setRows(sortFleet(filtered)); setLoading(false); return; }
+      if(cfg.monthly){ setRows(monthlyFleet(filtered)); setLoading(false); return; }
       // Stable sort: highest rating, then most reviews, then name
       filtered.sort(function(a,b){
         if(cfg.order) return cfg.order.indexOf(a.slug)-cfg.order.indexOf(b.slug);
@@ -322,12 +341,12 @@ export default function LongTailPage(){
   }
 
   var isYachts = cfg.table==="yachts";
-  var faqs = isYachts ? fleetFaqs(rows, cfg.city, cfg.yacht).concat(cfg.faqs) : cfg.faqs;
+  var faqs = isYachts ? fleetFaqs(rows, cfg.city, cfg.yacht).concat(cfg.faqs) : cfg.monthly ? monthFaqs(rows).concat(cfg.faqs) : cfg.faqs;
   var jsonLd = buildJsonLd(slug, {...cfg, faqs: faqs}, vert, rows);
 
   var ask = cfg.ask || "Hi Alfred, I'd like help with "+cfg.h1+".";
   /* Yacht pages: the written line opens the page, the price summary follows with the live numbers. */
-  var intro = isYachts && rows.length && !cfg.cities ? cfg.intro.slice(0,1).concat([priceSummary(rows, cfg.city, (cfg.yacht||{}).lead)], cfg.intro.slice(1)).filter(Boolean) : cfg.intro;
+  var intro = isYachts && rows.length && !cfg.cities ? cfg.intro.slice(0,1).concat([priceSummary(rows, cfg.city, (cfg.yacht||{}).lead)], cfg.intro.slice(1)).filter(Boolean) : cfg.monthly && rows.length ? cfg.intro.slice(0,1).concat([monthSummary(rows)], cfg.intro.slice(1)).filter(Boolean) : cfg.intro;
 
   return (
     <div style={{minHeight:"100vh", background: C.bg, color: C.s1}}>
@@ -358,6 +377,7 @@ export default function LongTailPage(){
         <YachtPriceBands rows={rows} city={cfg.city}/>
         <YachtFleetTable rows={rows} city={cfg.city} extras={cfg.extras}/>
       </div>}
+      {cfg.monthly && (loading ? <div style={{minHeight:900}}/> : rows.length > 0 && <><MonthRoll rows={rows} show={cfg.show}/><MonthTable rows={rows}/><MonthGuide rows={rows}/></>)}
       {(cfg.sections||[]).map(function(x){return (
         <section key={x.h} className="al-text" style={{paddingTop:16, paddingBottom:20}}>
           <h2 style={{...wide(24), color: C.s1, marginBottom: 10}}>{x.h}</h2>
@@ -373,7 +393,7 @@ export default function LongTailPage(){
       <Picks blocks={cfg.picks}/>
 
       {/* List */}
-      {!isYachts && <section className="al-text" style={{paddingTop:24, paddingBottom:60}}>
+      {!isYachts && !cfg.monthly && <section className="al-text" style={{paddingTop:24, paddingBottom:60}}>
         <div style={{display:"flex", alignItems:"baseline", justifyContent:"space-between", marginBottom: 16}}>
           <h2 style={{...wide(24), color: C.s1, margin: 0}}>
             {cfg.listTitle || "The list"} {rows.length ? "· "+rows.length+" "+vert.listNoun : ""}
