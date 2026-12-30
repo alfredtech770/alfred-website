@@ -115,6 +115,7 @@
   .lx-track{width:auto;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--gut);scrollbar-width:none}.lx-track::-webkit-scrollbar{display:none}
   .lx-track>a{flex:0 0 74%;scroll-snap-align:start}.lx-track .ph{max-height:none}
   .lx-plans{grid-template-columns:1fr;gap:44px}
-  .lx-row{flex-wrap:wrap}.lx-end svg{margin-bottom:4px}
+  .lx-row{flex-wrap:wrap;gap:8px 20px}.lx-row .lx-go{min-height:44px}.lx-paper{padding-top:92px}
+  .lx-end svg{margin-bottom:4px}
 }
 @media(prefers-reduced-motion:reduce){.lx-pin{position:static}.lx-track{width:auto;overflow-x:auto}}

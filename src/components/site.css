@@ -138,8 +138,9 @@ body{font-family:-apple-system,"SF Pro Display","Helvetica Neue",sans-serif}
 .al-menu .big i{flex:none;width:22px;font-size:12px;font-style:normal;font-stretch:112%;letter-spacing:.08em;color:var(--dim)}
 .al-menu nav div{display:grid;grid-template-columns:1fr 1fr;padding-top:18px}.al-menu nav div a{min-height:46px;display:flex;align-items:center;font-size:17px;color:var(--mid)}
 @media(max-width:900px){
-  .al-head{grid-template-columns:1fr auto;mix-blend-mode:normal;color:#EFEEEA;background:rgba(10,10,11,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+  .al-head{grid-template-columns:1fr auto;mix-blend-mode:normal;color:#EFEEEA;background:rgba(10,10,11,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
   .al-head.away{transform:none}.al-head:before,.al-tags{display:none!important}
+  .al-root .al-back{top:78px}
   .al-links{display:none}.al-burger{display:inline-flex}
   .al-root .al-logo{width:88px}
   .al-ask{min-height:40px;padding:0 14px;border:1px solid rgba(239,238,234,.34);border-radius:99px;letter-spacing:.05em}.al-ask:after{display:none}
