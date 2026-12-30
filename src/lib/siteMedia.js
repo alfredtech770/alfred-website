@@ -19,7 +19,7 @@ var GUIDE = {
   "birthday-yacht-party-miami":"yachts-big",
   "bachelorette-yacht-party-miami":"yachts-day",
   "sunset-cruise-miami":"sunset",
-  "valentines-day-miami":"restaurants",
+  "valentines-day-miami":"sunset",
   "valentines-day-paris":"valentine",
   "yacht-rental-miami-prices":"yachts"
 };

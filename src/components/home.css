@@ -41,11 +41,12 @@
 @keyframes lxUp{from{opacity:0;transform:translateY(12px)}}
 
 /* Valentine's Day card, on the opening photos */
-.lx-val{display:flex;align-items:center;gap:18px;margin-left:auto;align-self:flex-end;padding:8px 22px 8px 8px;border-radius:8px;background:rgba(42,6,12,.9);color:#F4EDE6;transition:background .3s}.lx-val:hover{background:#3d0a13}
+.lx-val{display:flex;align-items:center;gap:18px;margin-left:auto;padding:8px 18px 8px 8px;border-radius:8px;background:rgba(42,6,12,.92);color:#F4EDE6}
 .lx-val img{width:72px;height:72px;object-fit:cover;border-radius:5px;display:block;flex:none}
-.lx-val b{display:block;font:500 18px/1.25 var(--wide);font-stretch:112%}.lx-val small{display:block;font-size:15px;line-height:1.35;margin-top:4px;opacity:.88}
-.lx-val>svg{flex:none;margin-left:8px;transition:transform .4s var(--ease)}.lx-val:hover>svg{transform:translateX(4px)}
-@media(max-width:900px){.lx-hero .lx-act{flex-wrap:wrap}.lx-val{order:-1;flex:1 0 100%;margin:0;padding:6px 14px 6px 6px;gap:12px}.lx-val img{width:46px;height:46px}.lx-val>svg{margin-left:auto}.lx-val b{font-size:15px}.lx-val small{font-size:14px;margin-top:1px}}
+.lx-val b{display:block;font:500 18px/1.25 var(--wide);font-stretch:112%;white-space:nowrap}.lx-val small{display:block;font-size:15px;line-height:1.35;margin-top:4px;opacity:.88}
+.lx-val nav{display:flex;gap:8px;margin-left:10px}.lx-val a{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:1px solid rgba(244,237,230,.45);border-radius:99px;font-size:16px;font-weight:600;transition:background .3s,color .3s}.lx-val a:hover{background:#F4EDE6;color:#2A060C}
+@media(max-width:900px){.lx-hero .lx-act{flex-wrap:wrap}.lx-val{order:-1;flex:1 0 100%;margin:0;padding:6px 8px 6px 6px;gap:11px}.lx-val img{width:46px;height:46px}.lx-val b{font-size:15px}.lx-val small{font-size:13px;margin-top:1px}.lx-val nav{gap:6px;margin-left:auto}.lx-val a{padding:0 13px;font-size:15px}}
+@media(max-width:360px){.lx-val{padding-right:6px;gap:6px}.lx-val img{display:none}.lx-val p{padding-left:6px;min-width:0}.lx-val a{padding:0 11px}}
 
 /* Sentence that lights up */
 .lx-state{padding-top:clamp(96px,13vw,210px);padding-bottom:clamp(84px,11vw,180px)}

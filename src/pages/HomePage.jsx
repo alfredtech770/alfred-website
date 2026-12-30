@@ -81,13 +81,14 @@ function useActiveRow(ref){
   return active;
 }
 
-/* Valentine's Day in Paris: a small card on the opening photos that goes away by itself after February 14, 2027. */
+/* Valentine's Day: a small card on the opening photos, with one button per city. It goes away by itself after February 14, 2027. */
 function Valentine(){
-  if(Date.now() > Date.UTC(2027, 1, 14, 23)) return null;
-  return <a className="lx-val" href="/best/valentines-day-paris">
+  if(Date.now() > Date.UTC(2027, 1, 15, 5)) return null;
+  return <div className="lx-val" role="group" aria-label="Valentine's Day, choose your city">
     <img src="/img/valentine-s.webp" width="104" height="104" alt=""/>
-    <span><b>Valentine's Day in Paris</b><small>We organize everything, from €350</small></span><Arrow/>
-  </a>;
+    <p><b>Valentine's Day</b><small>We organize everything</small></p>
+    <nav><a href="/best/valentines-day-paris">Paris</a><a href="/best/valentines-day-miami">Miami</a></nav>
+  </div>;
 }
 
 function Hero({on}){

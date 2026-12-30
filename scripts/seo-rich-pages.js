@@ -671,7 +671,8 @@ function guidePage(slug, data) {
     if (!rows.length) return null;
     links = rows.map((y) => [y.name, `/catalog/yachts/${y.slug}`]);
     const sum = fleet.priceSummary(rows, city, (cfg.yacht || {}).lead);
-    listHtml = `${sum ? `<p>${esc(sum)}</p>` : ""}${guidePicks(cfg.packages)}${yachtBandTable(rows, city)}${yachtTable(rows, city, cfg.extras)}`;
+    const lead = sum ? `<p>${esc(sum)}</p>` : "";
+    listHtml = `${cfg.cities ? guidePicks(cfg.packages) + lead : lead + guidePicks(cfg.packages)}${yachtBandTable(rows, city)}${yachtTable(rows, city, cfg.extras)}`;
     faqs = fleet.fleetFaqs(rows, city, cfg.yacht).concat(faqs);
   } else {
     const rank = (r) => (cfg.order || []).indexOf(r.slug);

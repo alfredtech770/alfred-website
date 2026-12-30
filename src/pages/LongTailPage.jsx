@@ -244,7 +244,7 @@ export default function LongTailPage(){
 
   var ask = cfg.ask || "Hi Alfred, I'd like help with "+cfg.h1+".";
   /* Yacht pages: the written line opens the page, the price summary follows with the live numbers. */
-  var intro = isYachts && rows.length ? cfg.intro.slice(0,1).concat([priceSummary(rows, cfg.city, (cfg.yacht||{}).lead)], cfg.intro.slice(1)).filter(Boolean) : cfg.intro;
+  var intro = isYachts && rows.length && !cfg.cities ? cfg.intro.slice(0,1).concat([priceSummary(rows, cfg.city, (cfg.yacht||{}).lead)], cfg.intro.slice(1)).filter(Boolean) : cfg.intro;
 
   return (
     <div style={{minHeight:"100vh", background: C.bg, color: C.s1}}>
@@ -259,6 +259,8 @@ export default function LongTailPage(){
       <SiteHeader mode="photo" ask={ask}/>
       <PhotoHero photo={guidePhoto(slug, cfg)} long title={cfg.h1} lead={intro[0]}
         crumbs={[{label:"Home",href:"/"},{label:vert.crumb.label,href:vert.crumb.href},{label:cfg.city}]}>
+        {cfg.cities && <nav className="al-city2" aria-label="Choose your city"><span>Choose your city</span>{["Paris","Miami"].map(function(c){
+          return <Link key={c} to={"/best/valentines-day-" + c.toLowerCase()} aria-current={c === cfg.city ? "page" : undefined}>{c}</Link>; })}</nav>}
         <AskButton ask={ask}/>
       </PhotoHero>
       <section className="al-text" style={{paddingTop:56, paddingBottom:32}}>
@@ -268,6 +270,7 @@ export default function LongTailPage(){
       </section>
 
       <Picks blocks={cfg.packages} cards/>
+      {cfg.cities && isYachts && rows.length > 0 && <p className="al-body" style={{maxWidth:760,margin:"40px 0 0"}}>{priceSummary(rows, cfg.city, (cfg.yacht||{}).lead)}</p>}
       {isYachts && <div style={{maxWidth:1200, margin:"0 auto", padding:"24px clamp(18px,4.4vw,56px) 56px", minHeight: loading ? 600 : 0}}>
         <YachtPriceBands rows={rows} city={cfg.city}/>
         <YachtFleetTable rows={rows} city={cfg.city} extras={cfg.extras}/>
