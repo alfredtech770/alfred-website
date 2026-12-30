@@ -354,7 +354,7 @@ var LONGTAIL = {
         { label: "The Standard Spa Miami Beach", href: "/catalog/wellness/the-standard-spa-miami-beach-miami", photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/wellness-images/uploads/1780075203143-wg81ka.png", note: "Hammam, plunge pool and mud lounge" }
       ] },
       { h: "A little extra", p: "Add a spa for two to any package.", car: { half: true, photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/wellness-images/uploads/1780073104831-gfb5ye.png", alt: "Two people in robes at a spa in Miami", pictured: "1 Hotel South Beach", p: "Add a spa for two to any package.", cta: "Ask for the price", ask: "Hi Alfred, I'd like to add a spa for two to my Valentine's Day package in Miami." }, items: [] },
-      { h: "A car for the day", car: { photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/car-photos/miami/ferrari-296-gts/1.jpeg", alt: "Red Ferrari 296 GTS in Miami", p: "Drive to dinner in a convertible. Every car has its price per day.", cta: "See the cars" }, items: [
+      { h: "A car for the day", early: true, car: { photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/car-photos/miami/ferrari-296-gts/1.jpeg", alt: "Red Ferrari 296 GTS in Miami", p: "Drive to dinner in a convertible. Every car has its price per day.", cta: "See the cars" }, items: [
         { label: "Exotic and convertible cars in Miami", href: "/best/exotic-car-rental-miami", note: "Prices per day for every car" }
       ] }
     ],

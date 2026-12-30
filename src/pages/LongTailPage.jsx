@@ -395,6 +395,8 @@ export default function LongTailPage(){
       </section>
 
       <Picks blocks={cfg.packages} cards/>
+      {/* Blocks marked early sit above the yachts. */}
+      <Picks blocks={(cfg.picks||[]).filter(function(b){ return b.early; })}/>
       {isYachts && cfg.cities && <YachtRoll rows={rows} city={cfg.city} lead={priceSummary(rows, cfg.city, (cfg.yacht||{}).lead)}/>}
       {isYachts && !cfg.cities && <div style={{maxWidth:1200, margin:"0 auto", padding:"24px clamp(18px,4.4vw,56px) 56px", minHeight: loading ? 600 : 0}}>
         <YachtPriceBands rows={rows} city={cfg.city}/>
@@ -412,7 +414,7 @@ export default function LongTailPage(){
           </div>}
         </section>
       )})}
-      <Picks blocks={cfg.picks}/>
+      <Picks blocks={(cfg.picks||[]).filter(function(b){ return !b.early; })}/>
 
       {/* List */}
       {!isYachts && !cfg.monthly && <section className="al-text" style={{paddingTop:24, paddingBottom:60}}>
