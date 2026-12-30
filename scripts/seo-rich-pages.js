@@ -285,10 +285,10 @@ function carPage(variants, slug, data) {
 
   const priceRows = ordered.filter((v) => v.price_1_day).map((v) =>
     `<tr><td>${esc(v.city)}</td><td>${esc(money(v.price_1_day, v.city) || "—")}</td><td>${esc(money(v.price_3_day, v.city) || "—")}</td><td>${esc(money(v.price_7_day, v.city) || "—")}</td><td>${esc(money(v.price_30_day, v.city) || "—")}</td><td>${esc(money(v.deposit, v.city) || "—")}</td></tr>`).join("");
-  const priceTable = priceRows ? `<h2>${esc(name)} rental prices</h2><table><thead><tr><th>City</th><th>1 day</th><th>3 days</th><th>7 days</th><th>30 days</th><th>Deposit</th></tr></thead><tbody>${priceRows}</tbody></table><p>Guide prices per rental period. Alfred confirms live availability, insurance and final terms before you pay.</p>` : "";
+  const priceTable = priceRows ? `<h2>${esc(name)} rental prices</h2><table><thead><tr><th>City</th><th>Price per day</th><th>Per day, 3 days or more</th><th>Per day, 7 days or more</th><th>Per day, 30 days or more</th><th>Deposit</th></tr></thead><tbody>${priceRows}</tbody></table><p>Guide prices per rental period. Alfred confirms live availability, insurance and final terms before you pay.</p>` : "";
 
   const faqs = [];
-  if (from) faqs.push({ q: `How much does it cost to rent a ${name} in ${city}?`, a: `${name} rentals in ${city} start from about ${from} per day${c.price_7_day ? `, or ${money(c.price_7_day, city)} for a week` : ""}. Final pricing depends on dates and is confirmed by Alfred before booking.` });
+  if (from) faqs.push({ q: `How much does it cost to rent a ${name} in ${city}?`, a: `${name} rentals in ${city} start from about ${from} per day${c.price_7_day && c.price_7_day < c.price_1_day ? `, or ${money(c.price_7_day, city)} per day for a week or more` : ""}. Final pricing depends on dates and is confirmed by Alfred before booking.` });
   if (c.deposit) faqs.push({ q: `Is there a security deposit for the ${name}?`, a: `Yes. The refundable security deposit is about ${money(c.deposit, city)} in ${city}.` });
   faqs.push({ q: `Where can I rent the ${name}?`, a: `Alfred arranges the ${name} in ${cities.join(", ")}.` });
   faqs.push({ q: `How do I book the ${name}?`, a: `Send your dates and pickup location to Alfred on WhatsApp. A concierge confirms availability with the rental partner, then sends you the final quote and payment link.` });
@@ -619,7 +619,7 @@ ${ctaBlock("Request a yacht", "Tell Alfred the city, date, number of hours and n
 
 function carTable(rows) {
   if (!rows.length) return "";
-  return `<table><thead><tr><th>Car</th><th>From / day</th><th>Week</th><th>Deposit</th><th>Power</th></tr></thead><tbody>${rows.map(({ c, slug, name }) =>
+  return `<table><thead><tr><th>Car</th><th>Price per day</th><th>Per day, 7 days or more</th><th>Deposit</th><th>Power</th></tr></thead><tbody>${rows.map(({ c, slug, name }) =>
     `<tr><td><a href="/catalog/exotic-cars/${esc(slug)}" style="${S.a}">${esc(name)}</a></td><td>${esc(money(c.price_1_day, c.city) || "On request")}</td><td>${esc(money(c.price_7_day, c.city) || "—")}</td><td>${esc(money(c.deposit, c.city) || "—")}</td><td>${esc(c.hp ? `${c.hp} hp` : "—")}</td></tr>`).join("")}</tbody></table>`;
 }
 function priceFacts(rows, city, noun) {

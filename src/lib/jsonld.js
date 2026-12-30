@@ -68,12 +68,12 @@ export function hotelJsonLd(h, slug){
     "description": h.description || (h.name + " — luxury hotel in " + (h.neighborhood || h.city || "Miami") + ". Book through Alfred Concierge for member benefits."),
     "url": url,
     "image": images.length ? images : undefined,
-    "priceRange": h.price_range || "$$$$",
+    "priceRange": h.price_range || undefined,
     "address": Object.keys(address).length>1 ? address : undefined,
     "starRating": h.star_rating ? {"@type":"Rating","ratingValue": String(h.star_rating)} : undefined,
     "telephone": h.phone || undefined,
-    "checkinTime": h.checkin_time || "15:00",
-    "checkoutTime": h.checkout_time || "11:00",
+    "checkinTime": h.checkin_time || undefined,
+    "checkoutTime": h.checkout_time || undefined,
     "geo": (h.latitude && h.longitude) ? clean({"@type":"GeoCoordinates","latitude":h.latitude,"longitude":h.longitude}) : undefined,
     "amenityFeature": Array.isArray(h.amenities) && h.amenities.length ? h.amenities.map(function(a){ return {"@type":"LocationFeatureSpecification","name": typeof a==="string" ? a : a.name, "value": true}; }) : undefined,
     "isAccessibleForFree": false,
@@ -99,7 +99,7 @@ export function hotelJsonLd(h, slug){
 export function restaurantJsonLd(r, slug){
   var url = BASE + "/catalog/dining/" + slug;
   var images = imgs(r);
-  var priceRange = r.price_level ? Array(r.price_level+1).join("$") || "$$$" : "$$$";
+  var priceRange = r.price_level ? Array(r.price_level+1).join("$") : undefined;
   var country = r.country || (r.city==="Paris" ? "FR" : r.city==="London" ? "GB" : r.city==="Dubai" ? "AE" : "US");
   var address = postal(r.street_address, r.city, r.region, r.postal_code, country);
   var reviewCount = Number(r.review_count || r.reviews || 0);
@@ -251,7 +251,7 @@ export function spaJsonLd(s, slug){
     "url": url,
     "image": imgs(s).length ? imgs(s) : (Array.isArray(s.imgs) && s.imgs.length ? s.imgs : undefined),
     "address": postal(s.street_address || (s.address && s.address.split(",")[0]), s.city, s.region, s.postal_code, country),
-    "priceRange": s.priceLevel || s.price_range || "$$$$",
+    "priceRange": s.price_level ? Array(s.price_level+1).join("$") : undefined,
     "telephone": s.phone || undefined,
     "aggregateRating": s.rating && reviewCount>0 ? clean({"@type":"AggregateRating","ratingValue": String(s.rating), "reviewCount": String(reviewCount)}) : undefined,
     "openingHours": s.openingHours || undefined

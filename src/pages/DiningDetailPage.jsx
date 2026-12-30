@@ -1,437 +1,54 @@
-import { useState, useEffect, useRef } from "react";
-import { SiteHeader } from "../components/Site";
+import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import DarkDatePicker from "../components/DarkDatePicker";
-import SEOHead from "../components/SEOHead";
-import { supabase } from "../lib/supabase";
+import Detail, { DetailState, DatePair, Choice, Section, Rows, nice } from "../components/Detail";
+import { diningCard } from "../components/CatalogCards";
 import { restaurantJsonLd } from "../lib/jsonld";
-import { cropFor } from "../lib/imageCrop";
+import { askUrl } from "../lib/siteMedia";
+import { chosen } from "../lib/trip";
+import { findRow, photosOf, hoursRows, priceSigns, sentence, tidy, schemaRow } from "../lib/catalogData";
 
-var sf=function(s,w){return{fontFamily:"-apple-system,'SF Pro Display','Helvetica Neue',sans-serif",fontSize:s<13?13:s,fontWeight:w||400,WebkitFontSmoothing:"antialiased"}};
-var C={bg:"#0A0A0B",el:"#18181B",srf:"#1F1F23",bd:"#2C2C31",s1:"#F4F4F5",s2:"#E4E4E7",s3:"#D4D4D8",s4:"#A1A1AA",s5:"#A1A1A8",s6:"#8E8E96",s7:"#3F3F46",gn:"#34C759",red:"#FF453A",gold:"#FFD60A"};
-
-function Mark(p){return(<svg width={p.size} height={p.size} viewBox="0 0 100 100" fill="none" style={{display:"block"}}><text x="50" y="80" textAnchor="middle" fontFamily="'Times New Roman','Didot','Bodoni 72',Georgia,serif" fontSize="92" fontStyle="italic" fontWeight="500" fill={p.color||C.s1}>A</text></svg>)}
-function useVis(ref){var[v,setV]=useState(false);useEffect(function(){var o=null,mo=null;function connect(){if(!ref.current)return false;o=new IntersectionObserver(function(e){if(e[0].isIntersecting)setV(true)},{threshold:0.08});o.observe(ref.current);if(mo)mo.disconnect();return true}if(!connect()){mo=new MutationObserver(connect);mo.observe(document.body,{childList:true,subtree:true})}return function(){if(mo)mo.disconnect();if(o)o.disconnect()}},[]);return v}
-
-var courseCol=function(c){return c==="Starter"?"#60A5FA":c==="Dessert"?"#F472B6":C.s3};
-function dateFromToday(offset){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);return d.toISOString().split("T")[0]}
-function titleFromSlug(value){return (value||"").split("-").filter(Boolean).map(function(s){return s.charAt(0).toUpperCase()+s.slice(1)}).join(" ")}
+var GUESTS = ["1","2","3","4","5","6","7","8+"];
+function openRows(r){
+  var week = [r.hours_dinner, r.opening_hours].filter(function(t){ return / · |\n/.test(t || ""); })[0];
+  if(week) return hoursRows(week);
+  var meals = [["Lunch", r.hours_lunch], ["Dinner", r.hours_dinner]].filter(function(x){ return x[1]; }).map(function(x){ var h = hoursRows(x[1])[0]; return h && [x[0], h[1]]; }).filter(Boolean);
+  if(meals.length && r.hours_closed && !/^(none|open)/i.test(r.hours_closed)) meals.push(["Closed", r.hours_closed.replace(/([a-z])-([A-Z])/g, "$1 to $2")]);
+  return meals.length ? meals : hoursRows(r.opening_hours);
+}
 
 export default function DiningDetailPage(){
-  var {slug}=useParams();
-  var [idx,setIdx]=useState(0);
-  var [lightbox,setLightbox]=useState(false);
-  var [loaded,setLoaded]=useState(false);
-  var [scrollY,setScrollY]=useState(0);
-  var [guests,setGuests]=useState("2");
-  var [touched,setTouched]=useState(false);
-  var [date,setDate]=useState(function(){return dateFromToday(2)});
-  var [time,setTime]=useState("20:00");
-  var [dbRestaurant,setDbRestaurant]=useState(null);
-  var [dbLoading,setDbLoading]=useState(true);
-
-  var noteRef=useRef(null);var noteVis=useVis(noteRef);
-  var factsRef=useRef(null);var factsVis=useVis(factsRef);
-  var dishRef=useRef(null);var dishVis=useVis(dishRef);
-  var atmoRef=useRef(null);var atmoVis=useVis(atmoRef);
-  var hoursRef=useRef(null);var hoursVis=useVis(hoursRef);
-  var ctaRef=useRef(null);var ctaVis=useVis(ctaRef);
-
-  useEffect(function(){setTimeout(function(){setLoaded(true)},200)},[]);
-  useEffect(function(){var h=function(){setScrollY(window.scrollY)};window.addEventListener("scroll",h,{passive:true});return function(){window.removeEventListener("scroll",h)}},[]);
-
-  /* Fetch from Supabase if sessionStorage is empty — needed for Google indexing */
-  useEffect(function(){
-    var hasSess=false;
-    try{hasSess=!!JSON.parse(sessionStorage.getItem("alfred_restaurant_"+slug))}catch(e){}
-    if(hasSess)return;
-    var cancelled=false;
-    var timer=setTimeout(function(){if(!cancelled)setDbLoading(false)},10000);
-    setDbLoading(true);
-    supabase.from("restaurants").select("*").eq("slug",slug).limit(1).maybeSingle().then(function(res){
-      if(cancelled)return;
-      clearTimeout(timer);
-      if(res.data){
-        var r=res.data;
-        var pl=r.price_level||0;
-        setDbRestaurant({
-          name:r.name||"",cuisine:r.cuisine||"",
-          price:pl===1?"$":pl===2?"$$":pl===3?"$$$":pl===4?"$$$$":"$$$$",
-          loc:r.city||r.location||r.loc||"",
-          vibe:r.vibe||"",rating:r.rating||0,reviews:r.review_count||r.reviews||0,
-          michelin:r.michelin_stars||r.michelin||0,
-          img:r.hero_image_url||r.image_url||r.img||"",description:r.description||"",walkIn:r.booking_platform==="walk_in"&&!r.reservation_required,
-          slug:r.slug||(r.id?String(r.id):""),
-          imgs:r.photos_order||r.gallery_photos||[r.hero_image_url||r.image_url||r.img].filter(Boolean),
-          crops:r.image_crops||{},
-          available:r.available!==false,avg:r.avg_spend||r.avg||"",
-          chefName:r.chef_name||"",chefTitle:r.chef_title||"",chefNote:r.chef_note||"",
-          wineNote:r.wine_note||"",alfredNote:r.alfred_note||"",alfredTip:r.alfred_tip||"",
-          address:r.address||r.city||"",dressCode:r.dress_code||"",
-          hoursLunch:r.hours_lunch||"",hoursDinner:r.hours_dinner||"",hoursClosed:r.hours_closed||"",
-          atmNoise:r.atm_noise||0,atmIntimacy:r.atm_intimacy||0,atmFormality:r.atm_formality||0,atmScene:r.atm_scene||0,
-          bestFor:r.best_for||[],
-        });
-      }
-      setDbLoading(false);
-    }).catch(function(){if(!cancelled){clearTimeout(timer);setDbLoading(false)}});
-    return function(){cancelled=true;clearTimeout(timer)};
-  },[slug]);
-
-  var _sess=null;try{_sess=JSON.parse(sessionStorage.getItem("alfred_restaurant_"+slug))}catch(e){}
-  var _src=_sess||dbRestaurant;
-  var imageCount=_src&&(_src.imgs||[_src.img].filter(Boolean)).length||0;
-  useEffect(function(){if(imageCount<=1)return;var t=setInterval(function(){setIdx(function(c){return(c+1)%imageCount})},5000);return function(){clearInterval(t)}},[slug,imageCount]);
-
-  /* Show loading state while Supabase fetches (only when sessionStorage empty) */
-  if(dbLoading&&!_src){
-    return(<div style={{width:"100%",minHeight:"100vh",background:"#0A0A0B",display:"flex",alignItems:"center",justifyContent:"center"}}>
-      <span style={{color:"#71717A",fontFamily:"system-ui",fontSize:14}}>Loading…</span>
-    </div>);
-  }
-
-  if(!_src){
-    return(<div style={{width:"100%",minHeight:"100vh",background:C.bg,display:"flex",alignItems:"center",justifyContent:"center",flexDirection:"column",gap:20,padding:24,textAlign:"center"}}>
-      <SEOHead title="Restaurant Not Found | Alfred Concierge" description="This restaurant is not currently listed. Browse Alfred's curated dining catalog." path={"/catalog/dining/"+slug} noindex/>
-      <h1 style={{...sf(28,700),color:C.s1}}>{titleFromSlug(slug)} is not currently listed</h1>
-      <p style={{...sf(14),color:C.s5,maxWidth:520,lineHeight:1.6}}>Browse the dining catalog or ask Alfred to source this restaurant directly.</p>
-      <a href="/catalog/dining" style={{...sf(14,600),color:C.s1}}>← Browse restaurants</a>
-    </div>);
-  }
-
-  var walkIn=!!_src.walkIn;
-  var V={
-    name:_src.name,
-    // tagline, chef, wine and best_for in the database are unverified: never show them.
-    tagline:[_src.cuisine,_src.loc].filter(Boolean).join(" · "),
-    description:_src.description||_src.alfredNote||"",
-    cuisine:_src.cuisine,
-    address:_src.address||_src.loc,
-    city:_src.loc||"",
-    rating:_src.rating,
-    reviewCount:_src.reviews,
-    priceLevel:_src.price,
-    avgSpend:_src.avg,
-    imgs:_src.imgs||[_src.img].filter(Boolean),
-    crops:_src.crops||_src.image_crops||{},
-    hours:{lunch:_src.hoursLunch||"Check availability",dinner:_src.hoursDinner||"Check availability",closed:_src.hoursClosed||"Check availability"},
-    dressCode:_src.dressCode==="formal"?"Smart Elegant":_src.dressCode==="smart casual"?"Smart Casual":_src.dressCode||"Check with concierge",
-    michelin:_src.michelin||0,
-    alfredNote:_src.alfredNote||("Contact Alfred to arrange your table at "+_src.name+". We handle the reservation, seating preference, and any special occasions."),
-    alfredTip:_src.alfredTip||"Share your preferred time, party size, dietary needs and seating preference when you request the table.",
-    chef:null,
-    dishes:[],
-    wineNote:"",
-    atmosphere:[
-      _src.atmNoise?{label:"Noise",value:_src.atmNoise}:null,
-      _src.atmIntimacy?{label:"Intimacy",value:_src.atmIntimacy}:null,
-      _src.atmFormality?{label:"Formality",value:_src.atmFormality}:null,
-      _src.atmScene?{label:"Scene",value:_src.atmScene}:null,
-    ].filter(Boolean),
-    bestFor:[],
-    reviews:[],
-    facts:[
-      _src.avg?{icon:"💰",label:"Avg. spend",value:_src.avg+" / person"}:null,
-      _src.hoursDinner?{icon:"🕐",label:"Dinner",value:_src.hoursDinner}:null,
-      _src.dressCode?{icon:"👔",label:"Dress code",value:_src.dressCode==="formal"?"Smart Elegant":_src.dressCode}:null,
-      {icon:"👥",label:"Party size",value:"Confirm with concierge"},
-    ].filter(Boolean),
-  };
-
-  // Only send date, time and guests when the visitor picked them: the defaults are not a choice.
-  var waText=walkIn
-    ?"Hi Alfred, I'd like to go to "+V.name+(V.city?" ("+V.city+")":"")+". When is the best time?"
-    :"Hi Alfred, I'd like to arrange a table at "+V.name+(touched?" on "+date+" at "+time+" for "+guests+" guests":"")+". Could you help with availability?";
-  var waHref="https://wa.me/33743713649?text="+encodeURIComponent(waText);
-
-  var heroY=scrollY*0.25;var heroScale=1+scrollY*0.0003;
-  var secDiv=<div style={{height:1,background:"linear-gradient(90deg,transparent,"+C.bd+" 20%,"+C.bd+" 80%,transparent)"}}/>;
-
-  return(
-    <div style={{width:"100%",minHeight:"100vh",background:C.bg,...sf(15),color:C.s1,overflowX:"hidden"}}>
-      <SEOHead
-        title={V.name+" "+(V.city||"")+(walkIn?" — Hours & Walk-in Tips | Alfred":" — Reservations & Hours | Alfred")}
-        description={walkIn?V.name+(V.city?" in "+V.city:"")+": opening hours, address and the best time to walk in. Tips from Alfred Concierge.":"Request a table at "+V.name+(V.city?" in "+V.city:"")+" through Alfred Concierge. View cuisine, location and venue details, then confirm date, time and party size."}
-        image={V.imgs&&V.imgs[0]?V.imgs[0]:undefined}
-        path={"/catalog/dining/"+slug}
-        jsonLd={restaurantJsonLd({
-          name: V.name,
-          walk_in: walkIn,
-          description: V.description || (V.name+(V.city?" in "+V.city:"")),
-          cuisine: V.cuisine,
-          street_address: V.address && V.address.split(",")[0],
-          city: V.city || undefined,
-          region: (V.city||"").toLowerCase().includes("miami") ? "FL" : undefined,
-          country: (V.city||"").toLowerCase().includes("paris") ? "FR" : (V.city||"").toLowerCase().includes("miami") ? "US" : undefined,
-          rating: V.rating,
-          review_count: V.reviewCount,
-          price_level: V.priceLevel ? V.priceLevel.length : 4,
-          hero_image_url: V.imgs && V.imgs[0],
-          photos_order: V.imgs
-        }, slug)}
-      />
-      <style>{`
-*{margin:0;padding:0;box-sizing:border-box}::selection{background:${C.s7};color:${C.s1}}a{color:inherit;text-decoration:none}body::-webkit-scrollbar{width:0}
-@keyframes grain{0%,100%{transform:translate(0,0)}25%{transform:translate(-2%,-3%)}50%{transform:translate(3%,2%)}75%{transform:translate(-1%,3%)}}
-.page-wrap{max-width:1060px;margin:0 auto;padding:0 40px}
-.two-col{display:flex;gap:40px;align-items:flex-start}
-.left-col{flex:1;min-width:0}
-.right-col{width:300px;flex-shrink:0;position:sticky;top:80px;overflow:hidden}
-.dish-row{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
-.dish-row::-webkit-scrollbar{display:none}
-.rev-row{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
-.rev-row::-webkit-scrollbar{display:none}
-@media(max-width:900px){
-  .two-col{flex-direction:column!important}
-  .right-col{width:100%!important;position:relative!important;top:auto!important;overflow:hidden!important}
-}
-@media(max-width:768px){
-  .page-wrap{padding:0 24px!important}
-  .dd-hero{height:380px!important}
-  .dd-name{font-size:30px!important}
-  .facts-g{grid-template-columns:1fr 1fr!important}
-}
-@media(max-width:390px){.dd-hero{height:320px!important}.dd-name{font-size:26px!important}.facts-g{grid-template-columns:1fr 1fr!important}}
-      `}</style>
-
-      <div style={{position:"fixed",inset:0,pointerEvents:"none",zIndex:9999,opacity:0.1,mixBlendMode:"overlay",backgroundImage:"url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E\")",backgroundSize:"180px",animation:"grain 4s steps(5) infinite"}}/>
-
-      <SiteHeader mode="photo" back={{href:"/catalog/dining",label:"All restaurants"}} ask={"Hi Alfred, I'd like to ask about "+V.name+"."}/>
-
-      {/* Fullscreen Lightbox */}
-      {lightbox&&<div style={{position:"fixed",inset:0,zIndex:200,background:"rgba(0,0,0,0.95)",display:"flex",alignItems:"center",justifyContent:"center"}} onClick={function(){setLightbox(false)}}>
-        <img src={V.imgs[idx]} alt="" style={{maxWidth:"92vw",maxHeight:"88vh",objectFit:"contain",borderRadius:8}}/>
-        <div onClick={function(e){e.stopPropagation();setLightbox(false)}} style={{position:"absolute",top:20,right:20,width:44,height:44,borderRadius:"50%",background:"rgba(255,255,255,0.1)",border:"1px solid rgba(255,255,255,0.2)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",zIndex:201}}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-        </div>
-        <div onClick={function(e){e.stopPropagation();setIdx(function(c){return c===0?V.imgs.length-1:c-1})}} style={{position:"absolute",left:16,top:"50%",transform:"translateY(-50%)",width:48,height:48,borderRadius:"50%",background:"rgba(255,255,255,0.1)",border:"1px solid rgba(255,255,255,0.15)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round"><path d="M15 18l-6-6 6-6"/></svg>
-        </div>
-        <div onClick={function(e){e.stopPropagation();setIdx(function(c){return(c+1)%V.imgs.length})}} style={{position:"absolute",right:16,top:"50%",transform:"translateY(-50%)",width:48,height:48,borderRadius:"50%",background:"rgba(255,255,255,0.1)",border:"1px solid rgba(255,255,255,0.15)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round"><path d="M9 18l6-6-6-6"/></svg>
-        </div>
-        <div style={{position:"absolute",bottom:24,left:"50%",transform:"translateX(-50%)",...sf(13,500),color:"rgba(255,255,255,0.7)"}}>{idx+1} / {V.imgs.length}</div>
-        <div style={{position:"absolute",bottom:56,left:"50%",transform:"translateX(-50%)",display:"flex",gap:5}}>
-          {V.imgs.map(function(_,i){return <div key={i} onClick={function(e){e.stopPropagation();setIdx(i)}} style={{width:i===idx?20:5,height:4,borderRadius:2,background:"rgba(255,255,255,"+(i===idx?"0.85":"0.25")+")",transition:"all 0.3s",cursor:"pointer"}}/>})}
-        </div>
-      </div>}
-
-      {/* Hero */}
-      <section className="dd-hero" style={{height:520,position:"relative",overflow:"hidden"}}>
-        <div style={{position:"absolute",inset:0,transform:"translateY("+heroY+"px) scale("+heroScale+")"}}>
-          {V.imgs.map(function(img,i){return <img key={i} src={img} alt="" onClick={function(){setLightbox(true)}} style={{position:"absolute",inset:0,width:"100%",height:"120%",objectFit:"cover",opacity:i===idx?1:0,transition:"opacity 0.8s ease",cursor:"pointer",...cropFor(V.crops,img)}}/>})}
-        </div>
-        <div style={{position:"absolute",inset:0,background:"linear-gradient(180deg,rgba(10,10,11,0.4) 0%,transparent 30%,rgba(10,10,11,0.5) 60%,#0A0A0B 100%)"}}/>
-        {/* Left/Right arrows */}
-        <div onClick={function(){setIdx(function(c){return c===0?V.imgs.length-1:c-1})}} style={{position:"absolute",left:16,top:"50%",transform:"translateY(-50%)",width:44,height:44,borderRadius:"50%",background:"rgba(0,0,0,0.5)",border:"1px solid rgba(255,255,255,0.1)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",zIndex:10,backdropFilter:"blur(8px)",transition:"background 0.3s"}} onMouseEnter={function(e){e.currentTarget.style.background="rgba(255,255,255,0.15)"}} onMouseLeave={function(e){e.currentTarget.style.background="rgba(0,0,0,0.5)"}}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round"><path d="M15 18l-6-6 6-6"/></svg>
-        </div>
-        <div onClick={function(){setIdx(function(c){return(c+1)%V.imgs.length})}} style={{position:"absolute",right:16,top:"50%",transform:"translateY(-50%)",width:44,height:44,borderRadius:"50%",background:"rgba(0,0,0,0.5)",border:"1px solid rgba(255,255,255,0.1)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",zIndex:10,backdropFilter:"blur(8px)",transition:"background 0.3s"}} onMouseEnter={function(e){e.currentTarget.style.background="rgba(255,255,255,0.15)"}} onMouseLeave={function(e){e.currentTarget.style.background="rgba(0,0,0,0.5)"}}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round"><path d="M9 18l6-6-6-6"/></svg>
-        </div>
-        {/* Image counter */}
-        <div style={{position:"absolute",top:86,right:"clamp(18px,2.4vw,40px)",zIndex:10,...sf(11,500),color:"rgba(255,255,255,0.6)",padding:"4px 10px",borderRadius:8,background:"rgba(0,0,0,0.5)",backdropFilter:"blur(8px)"}}>{idx+1} / {V.imgs.length}</div>
-        <div style={{position:"absolute",bottom:48,left:"50%",transform:"translateX(-50%)",display:"flex",gap:5,zIndex:10}}>
-          {V.imgs.map(function(_,i){return <div key={i} onClick={function(){setIdx(i)}} style={{width:i===idx?20:5,height:4,borderRadius:2,background:"rgba(255,255,255,"+(i===idx?"0.85":"0.2")+")",transition:"all 0.3s",cursor:"pointer"}}/>})}
-        </div>
-      </section>
-
-      {/* Two-column */}
-      <div className="page-wrap" style={{marginTop:-40,position:"relative",zIndex:10,opacity:loaded?1:0,transform:loaded?"translateY(0)":"translateY(12px)",transition:"all 0.9s cubic-bezier(0.16,1,0.3,1)"}}>
-        <div className="two-col">
-
-          {/* LEFT */}
-          <div className="left-col">
-            {/* Title */}
-            <div style={{marginBottom:40}}>
-              <div style={{display:"flex",gap:6,marginBottom:14}}>
-                {V.michelin>0&&<span style={{...sf(9,600),letterSpacing:0.8,color:C.s3+"D9",padding:"4px 10px",borderRadius:8,background:C.s3+"14"}}>MICHELIN {"★".repeat(V.michelin)}</span>}
-                <span style={{...sf(9,600),letterSpacing:0.8,color:C.gn+"D9",padding:"4px 10px",borderRadius:8,background:C.gn+"0F",border:"0.5px solid "+C.gn+"1A"}}>✦ ALFRED CATALOG</span>
-              </div>
-              <h1 className="dd-name" style={{...sf(38,700),letterSpacing:-1.5,marginBottom:8}}>{V.name}</h1>
-              <p style={{...sf(16,300),color:C.s5,marginBottom:16}}>{V.tagline}</p>
-              <div style={{display:"flex",alignItems:"center",gap:14,flexWrap:"wrap"}}>
-                {V.rating>0&&V.reviewCount>0&&<div style={{display:"flex",alignItems:"center",gap:5}}>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill={C.gold} stroke={C.gold} strokeWidth="1"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                  <span style={{...sf(14,600),color:C.s1}}>{V.rating}</span>
-                  <span style={{...sf(12),color:C.s6}}>({V.reviewCount})</span>
-                </div>}
-                {V.rating>0&&V.reviewCount>0&&<div style={{width:1,height:14,background:C.bd}}/>}
-                <span style={{...sf(13),color:C.s4}}>{V.cuisine}</span>
-                <div style={{width:1,height:14,background:C.bd}}/>
-                <span style={{...sf(13,500),color:C.s4}}>{V.priceLevel}</span>
-              </div>
-              <div style={{display:"flex",alignItems:"center",gap:7,marginTop:12}}>
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke={C.s6} strokeWidth="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                <span style={{...sf(12),color:C.s5}}>{V.address}</span>
-              </div>
-            </div>
-
-            {/* Alfred's Note */}
-            <div ref={noteRef} style={{paddingTop:32,marginBottom:40}}>
-              {secDiv}
-              <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32,opacity:noteVis?1:0,transition:"all 0.8s ease"}}>Alfred's Note</p>
-              <div style={{borderRadius:24,border:"1px solid "+C.bd,background:C.el,padding:"36px 32px",position:"relative",overflow:"hidden",opacity:noteVis?1:0,transform:noteVis?"translateY(0)":"translateY(24px)",transition:"all 0.9s cubic-bezier(0.16,1,0.3,1) 0.15s"}}>
-                <div style={{position:"absolute",top:0,left:0,right:0,height:1,background:"linear-gradient(90deg,transparent,rgba(244,244,245,0.06) 30%,rgba(244,244,245,0.1) 50%,rgba(244,244,245,0.06) 70%,transparent)"}}/>
-                <div style={{position:"absolute",bottom:20,right:24,opacity:0.025}}><Mark size={100} color={C.s1}/></div>
-                <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:18}}><Mark size={18} color={C.s5}/><span style={{...sf(11,500),color:C.s5,letterSpacing:1}}>From your concierge</span><div style={{marginLeft:"auto",width:6,height:6,borderRadius:"50%",background:C.gn,boxShadow:"0 0 8px rgba(52,199,89,0.4)"}}/></div>
-                <p style={{...sf(15,400),color:C.s3,lineHeight:1.8,fontStyle:"italic",marginBottom:22,position:"relative",zIndex:1}}>"{V.alfredNote}"</p>
-                <div style={{height:0.5,background:C.bd,marginBottom:18}}/>
-                <div style={{display:"flex",gap:8,alignItems:"flex-start"}}><span style={{...sf(13),color:C.s6,marginTop:1}}>✨</span><span style={{...sf(13),color:C.s5,lineHeight:1.6}}>{V.alfredTip}</span></div>
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT — Sticky Booking */}
-          <div className="right-col">
-            <div style={{borderRadius:20,background:C.el,border:"1px solid "+C.bd,overflow:"visible"}}>
-              <div style={{height:1,background:"linear-gradient(90deg,transparent,rgba(244,244,245,0.06) 30%,rgba(244,244,245,0.1) 50%,rgba(244,244,245,0.06) 70%,transparent)",borderRadius:"20px 20px 0 0"}}/>
-              <div style={{padding:"24px 22px"}}>
-                <div style={{...sf(18,700),color:C.s1,marginBottom:walkIn?10:20}}>{walkIn?"Walk-in":"Arrange a Table"}</div>
-                {walkIn&&<p style={{...sf(13),color:C.s5,lineHeight:1.6,marginBottom:18}}>{V.name} is listed as walk-in. Ask Alfred for the best time to go, or for a nearby table you can book.</p>}
-                {!walkIn&&<>
-
-                {/* Date */}
-                <div style={{marginBottom:14}}>
-                  <div style={{...sf(9,600),letterSpacing:1.5,color:C.s6,textTransform:"uppercase",marginBottom:6}}>Date</div>
-                  <DarkDatePicker value={date} onChange={function(v){setDate(v);setTouched(true)}} label="Date" align="center"/>
-                </div>
-
-                {/* Time */}
-                <div style={{marginBottom:14}}>
-                  <div style={{...sf(9,600),letterSpacing:1.5,color:C.s6,textTransform:"uppercase",marginBottom:6}}>Time</div>
-                  <div style={{display:"flex",gap:4}}>
-                    {["19:00","19:30","20:00","20:30","21:00"].map(function(t){var active=time===t;return <div key={t} onClick={function(){setTime(t);setTouched(true)}} style={{flex:1,textAlign:"center",padding:"10px 0",borderRadius:10,background:active?"rgba(244,244,245,0.06)":"transparent",border:"1px solid "+(active?"rgba(244,244,245,0.12)":C.bd),cursor:"pointer",...sf(12,active?600:400),color:active?C.s1:C.s6,transition:"all 0.2s"}}>{t}</div>})}
-                  </div>
-                </div>
-
-                {/* Guests */}
-                <div style={{marginBottom:18}}>
-                  <div style={{...sf(9,600),letterSpacing:1.5,color:C.s6,textTransform:"uppercase",marginBottom:6}}>Guests</div>
-                  <div style={{display:"flex",gap:4}}>
-                    {["2","4","6","8+"].map(function(g){var active=guests===g;return <div key={g} onClick={function(){setGuests(g);setTouched(true)}} style={{flex:1,textAlign:"center",padding:"10px 0",borderRadius:10,background:active?"rgba(244,244,245,0.06)":"transparent",border:"1px solid "+(active?"rgba(244,244,245,0.12)":C.bd),cursor:"pointer",...sf(13,active?600:400),color:active?C.s1:C.s6,transition:"all 0.2s"}}>{g}</div>})}
-                  </div>
-                </div>
-
-                </>}
-
-                {/* Book */}
-                <div onClick={function(){window.open(waHref,"_blank")}} style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:"15px 0",borderRadius:14,background:C.s1,cursor:"pointer",...sf(14,600),color:C.bg,transition:"transform 0.3s,box-shadow 0.3s"}} onMouseEnter={function(e){e.currentTarget.style.transform="translateY(-2px)";e.currentTarget.style.boxShadow="0 12px 36px rgba(244,244,245,0.12)"}} onMouseLeave={function(e){e.currentTarget.style.transform="translateY(0)";e.currentTarget.style.boxShadow="none"}}>
-                  {walkIn?"Ask Alfred":"Arrange a Table"}
-                </div>
-
-                <p style={{...sf(11),color:C.s6,textAlign:"center",lineHeight:1.5,marginTop:14}}>{walkIn?"A concierge replies on WhatsApp.":"A concierge checks with the restaurant and replies on WhatsApp."}</p>
-              </div>
-            </div>
-
-            {/* WhatsApp */}
-            <div onClick={function(){window.open(waHref,"_blank")}} style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:"13px 0",borderRadius:14,border:"1px solid "+C.bd,marginTop:10,cursor:"pointer",...sf(12,500),color:C.s4,transition:"all 0.3s"}} onMouseEnter={function(e){e.currentTarget.style.borderColor=C.s7;e.currentTarget.style.color=C.s1}} onMouseLeave={function(e){e.currentTarget.style.borderColor=C.bd;e.currentTarget.style.color=C.s4}}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/></svg>
-              Ask about this restaurant
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ═══ FULL-WIDTH SECTIONS ═══ */}
-
-      {/* At a Glance */}
-      <div ref={factsRef} className="page-wrap" style={{paddingTop:60,marginBottom:40}}>
-        {secDiv}
-        <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32,opacity:factsVis?1:0,transition:"all 0.8s ease"}}>At a Glance</p>
-        <div className="facts-g" style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr 1fr",gap:12,opacity:factsVis?1:0,transform:factsVis?"translateY(0)":"translateY(20px)",transition:"all 0.9s ease 0.15s"}}>
-          {V.facts.map(function(f,i){return(<div key={i} style={{padding:"22px 22px",borderRadius:20,background:C.el,border:"1px solid "+C.bd,transition:"border-color 0.3s"}} onMouseEnter={function(e){e.currentTarget.style.borderColor=C.s7}} onMouseLeave={function(e){e.currentTarget.style.borderColor=C.bd}}><div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}><span style={{fontSize:16}}>{f.icon}</span><span style={{...sf(12),color:C.s5}}>{f.label}</span></div><span style={{...sf(15,600),color:C.s1}}>{f.value}</span></div>)})}
-        </div>
-      </div>
-
-      {/* Signature Dishes — only show if dishes exist */}
-      {V.dishes&&V.dishes.length>0&&<div ref={dishRef} className="page-wrap" style={{paddingTop:60,marginBottom:40}}>
-        {secDiv}
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:32,marginBottom:20}}>
-          <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",opacity:dishVis?1:0,transition:"all 0.8s ease"}}>Signature Dishes</p>
-          <span style={{...sf(12),color:C.s6,opacity:dishVis?1:0}}>Full menu →</span>
-        </div>
-        <div className="dish-row" style={{opacity:dishVis?1:0,transform:dishVis?"translateY(0)":"translateY(20px)",transition:"all 0.9s ease 0.15s"}}>
-          {V.dishes.map(function(d,i){var cc=courseCol(d.course);return(
-            <div key={i} style={{width:200,flexShrink:0,borderRadius:20,background:C.el,border:"1px solid "+C.bd,overflow:"hidden",display:"flex",flexDirection:"column",transition:"all 0.4s"}} onMouseEnter={function(e){e.currentTarget.style.borderColor=C.s7;e.currentTarget.style.transform="translateY(-4px)"}} onMouseLeave={function(e){e.currentTarget.style.borderColor=C.bd;e.currentTarget.style.transform="translateY(0)"}}>
-              <div style={{height:2,background:"linear-gradient(90deg,"+cc+"4D,"+cc+"1A)"}}/>
-              <div style={{padding:"20px 18px",flex:1,display:"flex",flexDirection:"column"}}>
-                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
-                  <span style={{...sf(9,500),letterSpacing:1.5,color:cc+"8C",textTransform:"uppercase"}}>{d.course}</span>
-                  {d.popular&&<span style={{...sf(8,600),letterSpacing:0.8,color:"#FB923CCC",padding:"3px 7px",borderRadius:6,background:"#FB923C15"}}>POPULAR</span>}
-                  {d.veg&&<span style={{...sf(8,600),letterSpacing:0.8,color:C.gn+"B3",padding:"3px 7px",borderRadius:6,background:C.gn+"15"}}>VEG</span>}
-                </div>
-                <div style={{...sf(16,600),color:C.s1,lineHeight:1.3,marginBottom:6,minHeight:42}}>{d.name}</div>
-                <div style={{...sf(12),color:C.s5,lineHeight:1.5}}>{d.desc}</div>
-                <div style={{flex:1}}/>
-                <div style={{...sf(15,600),color:C.s3,marginTop:14}}>{d.price}</div>
-              </div>
-            </div>
-          )})}
-        </div>
-      </div>}
-
-      {/* Atmosphere + Wine + Chef */}
-      {(V.atmosphere.length||V.wineNote||V.chef||V.bestFor.length)&&<div ref={atmoRef} className="page-wrap" style={{paddingTop:60,marginBottom:40}}>
-        {secDiv}
-        <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32,opacity:atmoVis?1:0,transition:"all 0.8s ease"}}>The Atmosphere</p>
-        {V.atmosphere.length>0&&<div style={{borderRadius:20,background:C.el,border:"1px solid "+C.bd,padding:"28px 30px",display:"flex",flexDirection:"column",gap:22,opacity:atmoVis?1:0,transform:atmoVis?"translateY(0)":"translateY(20px)",transition:"all 0.9s ease 0.15s"}}>
-          {V.atmosphere.map(function(m,i){return(
-            <div key={i} style={{display:"flex",alignItems:"center",gap:14}}>
-              <span style={{...sf(13,400),color:C.s1,width:76,flexShrink:0}}>{m.label}</span>
-              <div style={{flex:1,height:3,borderRadius:2,background:"rgba(244,244,245,0.04)",overflow:"hidden"}}>
-                <div style={{height:"100%",width:atmoVis?m.value+"%":"0%",borderRadius:2,background:m.value>70?"linear-gradient(90deg,"+C.s4+","+C.s3+")":C.s6,transition:"width 1.2s cubic-bezier(0.16,1,0.3,1) "+(0.3+i*0.12)+"s"}}/>
-              </div>
-              <span style={{...sf(12,500),color:C.s5,width:28,textAlign:"right",flexShrink:0}}>{m.value}</span>
-            </div>
-          )})}
-        </div>}
-        {/* Wine Cellar + Chef — only show cards that have data */}
-        {(V.wineNote||V.chef)&&<div style={{display:"flex",gap:14,marginTop:14}}>
-          {V.wineNote&&<div style={{flex:1,borderRadius:20,background:C.el,border:"1px solid "+C.bd,padding:"22px 24px",opacity:atmoVis?1:0,transition:"opacity 0.8s ease 0.4s"}}>
-            <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}><span style={{fontSize:14}}>🍷</span><span style={{...sf(10,500),letterSpacing:1.5,color:"#A78BFA80",textTransform:"uppercase"}}>Wine Cellar</span></div>
-            <p style={{...sf(13),color:C.s4,lineHeight:1.7,fontStyle:"italic"}}>"{V.wineNote}"</p>
-          </div>}
-          {V.chef&&<div style={{flex:1,borderRadius:20,background:C.el,border:"1px solid "+C.bd,padding:"22px 24px",opacity:atmoVis?1:0,transition:"opacity 0.8s ease 0.5s"}}>
-            <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}><span style={{fontSize:14}}>🔥</span><span style={{...sf(10,500),letterSpacing:1.5,color:C.s6,textTransform:"uppercase"}}>The Kitchen</span></div>
-            <div style={{...sf(16,600),color:C.s1,marginBottom:4}}>{V.chef.name}</div>
-            <div style={{...sf(13),color:C.s5,marginBottom:2}}>{V.chef.title}</div>
-            <div style={{...sf(12),color:C.s6}}>{V.chef.note}</div>
-          </div>}
-        </div>}
-        <div style={{display:"flex",flexWrap:"wrap",gap:8,marginTop:16,opacity:atmoVis?1:0,transition:"opacity 0.8s ease 0.6s"}}>
-          {V.bestFor.map(function(tag,i){return <span key={i} style={{...sf(12),color:C.s4,padding:"0 16px",height:34,lineHeight:"34px",borderRadius:17,background:C.srf,border:"0.5px solid "+C.bd}}>{tag}</span>})}
-        </div>
-      </div>}
-
-      {/* Hours */}
-      <div ref={hoursRef} className="page-wrap" style={{paddingTop:60,marginBottom:40}}>
-        {secDiv}
-        <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32,opacity:hoursVis?1:0,transition:"all 0.8s ease"}}>Hours & Details</p>
-        <div style={{borderRadius:20,background:C.el,border:"1px solid "+C.bd,overflow:"hidden",opacity:hoursVis?1:0,transform:hoursVis?"translateY(0)":"translateY(20px)",transition:"all 0.9s ease 0.15s"}}>
-          {[{l:"Lunch",v:V.hours.lunch,c:C.gn},{l:"Dinner",v:V.hours.dinner,c:C.gn},{l:"Closed",v:V.hours.closed,c:C.red}].map(function(r,i){return(<div key={i}><div style={{display:"flex",alignItems:"center",gap:12,padding:"16px 24px"}}><div style={{width:7,height:7,borderRadius:"50%",background:r.c,opacity:0.55,flexShrink:0}}/><span style={{...sf(13,500),color:C.s5,width:56}}>{r.l}</span><span style={{...sf(14),color:C.s1}}>{r.v}</span></div>{i<2&&<div style={{height:0.5,background:C.bd,marginLeft:24}}/>}</div>)})}
-        </div>
-      </div>
-
-      {/* Bottom CTA */}
-      <section ref={ctaRef} style={{padding:"120px 0 100px",position:"relative"}}>
-        <div style={{position:"absolute",top:0,left:"10%",right:"10%",height:1,background:"linear-gradient(90deg,transparent,"+C.bd+",transparent)"}}/>
-        <div style={{textAlign:"center",maxWidth:500,margin:"0 auto",padding:"0 40px"}}>
-          <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",marginBottom:20,opacity:ctaVis?1:0,transition:"all 0.8s ease"}}>{walkIn?"Walk in":"Reserve"}</p>
-          <h2 style={{...sf(44,600),letterSpacing:-1.5,lineHeight:1.1,opacity:ctaVis?1:0,transform:ctaVis?"translateY(0)":"translateY(24px)",transition:"all 0.9s ease 0.15s"}}>Ready for<br/>{V.name}?</h2>
-          <p style={{...sf(15,400),color:C.s5,lineHeight:1.7,marginTop:16,marginBottom:36,opacity:ctaVis?1:0,transition:"opacity 0.8s ease 0.3s"}}>{walkIn?"No table to book here. Ask for the best time to go.":"Send your request and a concierge replies on WhatsApp."}</p>
-          <a href={waHref} target="_blank" rel="noopener noreferrer" style={{display:"inline-flex",alignItems:"center",gap:8,padding:"16px 36px",borderRadius:14,background:C.s1,cursor:"pointer",textDecoration:"none",...sf(14,600),color:C.bg,opacity:ctaVis?1:0,transform:ctaVis?"translateY(0)":"translateY(16px)",transition:"all 0.9s ease 0.4s"}} onMouseEnter={function(e){e.currentTarget.style.transform="translateY(-3px)";e.currentTarget.style.boxShadow="0 12px 40px rgba(244,244,245,0.1)"}} onMouseLeave={function(e){e.currentTarget.style.transform="translateY(0)";e.currentTarget.style.boxShadow="none"}}>Request a Table<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12H19M12 5L19 12L12 19"/></svg></a>
-        </div>
-      </section>
-
-      <footer style={{borderTop:"1px solid "+C.bd,padding:"36px 40px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-        <div style={{display:"flex",alignItems:"center",gap:10}}><Mark size={14} color={C.s7}/><span style={{...sf(10),color:C.s6,letterSpacing:4,textTransform:"uppercase"}}>Alfred ©2026</span></div>
-        <div style={{display:"flex",gap:20}}>
-          <a href="/" style={{...sf(11),color:C.s6,transition:"color 0.3s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s6}}>Home</a>
-          <a href="/catalog/dining" style={{...sf(11),color:C.s6,transition:"color 0.3s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s6}}>Dining</a>
-          <a href="/catalog" style={{...sf(11),color:C.s6,transition:"color 0.3s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s6}}>Catalog</a>
-        </div>
-      </footer>
-    </div>
-  );
+  var {slug} = useParams();
+  var [r, setR] = useState(undefined);
+  var [date, setDate] = useState(chosen("date", "")), [time, setTime] = useState(""), [guests, setGuests] = useState(chosen("guests", "", GUESTS));
+  useEffect(function(){ setR(undefined); findRow("restaurants", slug).then(setR, function(){ setR(null); }); }, [slug]);
+  var back = {href:"/catalog/dining", label:"All restaurants"};
+  if(r === undefined) return <DetailState loading/>;
+  if(!r) return <DetailState title="Restaurant not found" text="This restaurant is not in the list. Browse the others, or ask Alfred about it." back={back} seo={{title:"Restaurant Not Found | Alfred Concierge", description:"This restaurant is not currently listed. Browse Alfred's curated dining catalog.", path:"/catalog/dining/" + slug, noindex:true}}/>;
+  var walkIn = r.booking_platform === "walk_in" && !r.reservation_required, where = r.city ? " in " + r.city : "";
+  var photos = photosOf(r), hours = openRows(r);
+  var text = tidy(r.description), note = tidy(r.alfred_note);
+  if(r.city) back = {href:"/catalog/dining?city=" + encodeURIComponent(r.city), label:r.city + " restaurants"};
+  /* Only what the visitor chose goes into the message. */
+  var ask = walkIn ? "Hi Alfred, I'd like to go to " + r.name + where + ". When is the best time?"
+    : "Hi Alfred, I'd like a table at " + r.name + where + (date ? " on " + nice(date) : "") + (time ? " at " + time : "") + (guests ? " for " + guests + (guests === "1" ? " person" : " people") : "") + ". Could you check if it is possible?";
+  return <Detail name={r.name} photos={photos} crops={r.image_crops} back={back} kicker={["Restaurant", r.city].filter(Boolean).join(", ")}
+    seo={{
+      title:r.name + " " + (r.city || "") + (walkIn ? " — Hours & Walk-in Tips | Alfred" : " — Reservations & Hours | Alfred"),
+      description:walkIn ? r.name + where + ": opening hours, address and the best time to walk in. Tips from Alfred Concierge." : "Request a table at " + r.name + where + " through Alfred Concierge. View cuisine, location and venue details, then confirm date, time and party size.",
+      image:photos[0], path:"/catalog/dining/" + slug, jsonLd:restaurantJsonLd(Object.assign(schemaRow(r), {walk_in:walkIn, description:r.description || r.name + where, rating:undefined}), slug)
+    }}
+    say={text || note || "Ask Alfred for a table at " + r.name + where + "."} more={text ? note : ""}
+    request={{
+      title:walkIn ? "No booking needed" : "Request a table", href:askUrl(ask), label:walkIn ? "Ask for the best time" : "Request this table",
+      priceNote:walkIn ? "This place takes guests as they come. Alfred can tell you when it is quiet." : "",
+      fields:walkIn ? null : <>
+        <DatePair a={{label:"Date", value:date, onChange:setDate}} b={{label:"Time", type:"time", value:time, onChange:setTime}}/>
+        <Choice label="Guests" value={guests} onChange={setGuests} options={GUESTS}/>
+      </>
+    }}
+    similar={{table:"restaurants", id:r.id, city:r.city, title:"More in " + r.city, href:back.href, card:diningCard}}
+    end={walkIn ? "Ask about " + r.name : "Get a table at " + r.name}>
+    <Section title="Details"><Rows rows={[["Cuisine", r.cuisine], ["Price", priceSigns(r.price_level)], ["Address", r.address !== r.city && r.address], ["Dress code", sentence(String(r.dress_code || "").replace(/_/g, " "))], ["Kosher", r.kosher ? "Yes" : ""]]}/></Section>
+    {hours.length > 0 && <Section title="Opening hours"><Rows rows={hours}/><p className="dx-after">Hours can change with the season. Alfred checks them with your request.</p></Section>}
+  </Detail>;
 }
