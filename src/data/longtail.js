@@ -275,13 +275,13 @@ var LONGTAIL = {
       "Valentine's Day 2027 is on Sunday, February 14. Pick one of the three packages, or tell Alfred what you have in mind."
     ],
     packages: [
-      { h: "Package 1", price: "€350 to €450", ask: "Hi Alfred, I'd like Valentine's Day package 1 in Paris (€350 to €450). Our ideas: ", items: [
+      { h: "Package 1", img: "val-paris-1", pictured: "Hotel Costes", price: "€350 to €450", ask: "Hi Alfred, I'd like Valentine's Day package 1 in Paris (€350 to €450). Our ideas: ", items: [
         { label: "Restaurant table" }, { label: "Bouquet of roses" }, { label: "Champagne" }, { label: "Small personalized gift" }
       ] },
-      { h: "Package 2", price: "€600 to €750", ask: "Hi Alfred, I'd like Valentine's Day package 2 in Paris (€600 to €750). Our ideas: ", items: [
+      { h: "Package 2", img: "val-paris-2", pictured: "Lapérouse", price: "€600 to €750", ask: "Hi Alfred, I'd like Valentine's Day package 2 in Paris (€600 to €750). Our ideas: ", items: [
         { label: "Restaurant table" }, { label: "Private driver" }, { label: "XL flower bouquet" }, { label: "Champagne" }, { label: "Personalized gift" }
       ] },
-      { h: "Package 3", price: "€1,500 to €2,500", ask: "Hi Alfred, I'd like Valentine's Day package 3 in Paris (€1,500 to €2,500). Our ideas: ", items: [
+      { h: "Package 3", img: "val-paris-3", pictured: "Hôtel Plaza Athénée", price: "€1,500 to €2,500", ask: "Hi Alfred, I'd like Valentine's Day package 3 in Paris (€1,500 to €2,500). Our ideas: ", items: [
         { label: "Night in a 5 star hotel" }, { label: "Restaurant table" }, { label: "Room decoration" }, { label: "Champagne" }, { label: "XL bouquet" }, { label: "Breakfast in the room" }, { label: "Late check out" }
       ] }
     ],
@@ -322,16 +322,16 @@ var LONGTAIL = {
       "Valentine's Day 2027 falls on Sunday, February 14, and Monday is Presidents' Day, so it is a long weekend. The Miami International Boat Show also runs February 10 to 14, which makes it a busy week for yachts, hotels and restaurants. Ask early."
     ],
     packages: [
-      { h: "Package 1", price: "$350 to $500", ask: "Hi Alfred, I'd like Valentine's Day package 1 in Miami ($350 to $500). Our ideas: ", items: [
+      { h: "Package 1", img: "val-miami-1", pictured: "Casa Tua", price: "$350 to $500", ask: "Hi Alfred, I'd like Valentine's Day package 1 in Miami ($350 to $500). Our ideas: ", items: [
         { label: "Restaurant table" }, { label: "Premium bouquet of roses" }, { label: "Champagne" }, { label: "Private driver, round trip" }, { label: "Personalized gift" }
       ] },
-      { h: "Package 2", price: "$600 to $1,500", ask: "Hi Alfred, I'd like Valentine's Day package 2 in Miami ($600 to $1,500). Our ideas: ", items: [
+      { h: "Package 2", img: "val-miami-2", pictured: "MILA", price: "$600 to $1,500", ask: "Hi Alfred, I'd like Valentine's Day package 2 in Miami ($600 to $1,500). Our ideas: ", items: [
         { label: "VIP table at MILA or similar", href: "/catalog/dining/mila" }, { label: "Private driver" }, { label: "XXL bouquet" }, { label: "Champagne" }, { label: "Nightclub access" }, { label: "Personalized surprise" }
       ] },
-      { h: "Package 3", price: "$3,000 to $4,000", ask: "Hi Alfred, I'd like Valentine's Day package 3 in Miami ($3,000 to $4,000). Our ideas: ", items: [
+      { h: "Package 3", img: "val-miami-3", pictured: "60' Azimut", price: "$3,000 to $4,000", ask: "Hi Alfred, I'd like Valentine's Day package 3 in Miami ($3,000 to $4,000). Our ideas: ", items: [
         { label: "Private yacht at sunset" }, { label: "Dinner on board" }, { label: "Flower bouquet" }, { label: "Champagne" }
       ] },
-      { h: "Package 4", price: "$3,500 to $6,000", ask: "Hi Alfred, I'd like Valentine's Day package 4 in Miami ($3,500 to $6,000). Our ideas: ", items: [
+      { h: "Package 4", img: "val-miami-4", pictured: "The Setai", price: "$3,500 to $6,000", ask: "Hi Alfred, I'd like Valentine's Day package 4 in Miami ($3,500 to $6,000). Our ideas: ", items: [
         { label: "Suite in a 5 star hotel" }, { label: "Premium dinner" }, { label: "Flower bouquet" }, { label: "Champagne" }, { label: "Breakfast in the room" }, { label: "Private driver" }, { label: "Late check out, if available" }
       ] }
     ],

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import SEOHead from "../components/SEOHead";
@@ -171,8 +171,43 @@ function Row(props){
 }
 
 /* Blocks written in longtail.js: a heading, a line, then links or steps. */
+/* Packages with a photo: a row to swipe, with arrows on a computer. */
+function PackageRoll({blocks}){
+  var track = useRef(null);
+  var [at, setAt] = useState({left:0, seen:1});
+  function read(){
+    var t = track.current; if(!t) return;
+    setAt({left: t.scrollLeft / Math.max(1, t.scrollWidth), seen: Math.min(1, t.clientWidth / t.scrollWidth)});
+  }
+  useEffect(function(){ read(); window.addEventListener("resize", read); return function(){ window.removeEventListener("resize", read); }; }, [blocks]);
+  function go(d){
+    var t = track.current, a = t.children[0], b = t.children[1];
+    var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    t.scrollBy({left: d * (b ? b.offsetLeft - a.offsetLeft : t.clientWidth), behavior: calm ? "auto" : "smooth"});
+  }
+  var end = at.left + at.seen > .995;
+  return <section className="al-packs" aria-label="Packages">
+    <div className="al-packs-roll" ref={track} onScroll={read} tabIndex={0} role="group" aria-label="Packages, swipe to see them all">{blocks.map(function(b, k){return (
+      <article key={b.h}>
+        <figure><img src={"/img/" + b.img + ".webp"} alt="" width="1280" height="800" loading={k > 1 ? "lazy" : undefined} draggable="false"/><figcaption>Pictured: {b.pictured}</figcaption></figure>
+        <div className="al-pack">
+          <h2>{b.h}</h2><p className="price">{b.price}</p>
+          <ul>{b.items.map(function(i){ return <li key={i.label}>{i.href ? <Link to={i.href}>{i.label}</Link> : i.label}</li>; })}</ul>
+          <div className="al-root"><AskButton ask={b.ask}>Ask for this package</AskButton></div>
+        </div>
+      </article>
+    )})}</div>
+    {at.seen < .995 && <div className="al-packs-ctl">
+      <div aria-hidden="true"><span style={{width: at.seen * 100 + "%", left: at.left * 100 + "%"}}/></div>
+      {[-1, 1].map(function(d){ return <button key={d} type="button" aria-label={d < 0 ? "Previous package" : "Next package"} disabled={d < 0 ? at.left < .005 : end} onClick={function(){ go(d); }}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={d < 0 ? "M20 12H4m6-6-6 6 6 6" : "M4 12h16m-6-6 6 6-6 6"}/></svg></button>; })}
+    </div>}
+  </section>;
+}
+
 function Picks({blocks, cards}){
   if(!blocks || !blocks.length) return null;
+  if(blocks[0].img) return <PackageRoll blocks={blocks}/>;
   var list = blocks.map(function(b){return (
     <section key={b.h} style={cards ? {background:C.el, border:"1px solid "+C.bd, borderRadius:20, padding:26, display:"flex", flexDirection:"column"} : {paddingTop:24, paddingBottom:20}} className={cards ? undefined : "al-text"}>
       <h2 style={{...wide(cards?20:24), color:C.s1, margin:"0 0 10px"}}>{b.h}</h2>
@@ -189,7 +224,7 @@ function Picks({blocks, cards}){
       {b.ask && <div className="al-root" style={{marginTop:"auto", paddingTop:22, background:"none", minHeight:0}}><AskButton ask={b.ask}>Ask for this package</AskButton></div>}
     </section>
   )});
-  return cards ? <div style={{maxWidth:1200, margin:"0 auto", padding:"16px clamp(18px,4.4vw,56px) 56px", display:"grid", gap:16, gridTemplateColumns: list.length === 4 ? "repeat(auto-fit,minmax(max(270px,calc(50% - 8px)),1fr))" : "repeat(auto-fit,minmax(270px,1fr))"}}>{list}</div> : <>{list}</>;
+  return cards ? <div style={{maxWidth:1200, margin:"0 auto", padding:"16px clamp(18px,4.4vw,56px) 56px", display:"grid", gap:16, gridTemplateColumns:"repeat(auto-fit,minmax(270px,1fr))"}}>{list}</div> : <>{list}</>;
 }
 
 export default function LongTailPage(){
