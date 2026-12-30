@@ -6,8 +6,8 @@ import SEOHead from "../components/SEOHead";
 import { yachtJsonLd } from "../lib/jsonld";
 import { yachtMoney, yachtPrices, price4, price8 } from "../lib/yachtFleet.mjs";
 
-var sf=function(s,w){return{fontFamily:"-apple-system,'SF Pro Display','Helvetica Neue',sans-serif",fontSize:s,fontWeight:w||400,WebkitFontSmoothing:"antialiased"}};
-var C={bg:"#0A0A0B",el:"#18181B",srf:"#1F1F23",bd:"#2C2C31",s1:"#F4F4F5",s2:"#E4E4E7",s3:"#D4D4D8",s4:"#A1A1AA",s5:"#71717A",s6:"#52525B",s7:"#3F3F46",gn:"#34C759",red:"#FF453A",gold:"#FFD60A"};
+var sf=function(s,w){return{fontFamily:"-apple-system,'SF Pro Display','Helvetica Neue',sans-serif",fontSize:s<13?13:s,fontWeight:w||400,WebkitFontSmoothing:"antialiased"}};
+var C={bg:"#0A0A0B",el:"#18181B",srf:"#1F1F23",bd:"#2C2C31",s1:"#F4F4F5",s2:"#E4E4E7",s3:"#D4D4D8",s4:"#A1A1AA",s5:"#A1A1A8",s6:"#8E8E96",s7:"#3F3F46",gn:"#34C759",red:"#FF453A",gold:"#FFD60A"};
 
 function Mark(p){return(<svg width={p.size} height={p.size} viewBox="0 0 100 100" fill="none" style={{display:"block"}}><text x="50" y="80" textAnchor="middle" fontFamily="'Times New Roman','Didot','Bodoni 72',Georgia,serif" fontSize="92" fontStyle="italic" fontWeight="500" fill={p.color||C.s1}>A</text></svg>)}
 function useVis(ref){var[v,setV]=useState(false);useEffect(function(){var o=null,mo=null;function connect(){if(!ref.current)return false;o=new IntersectionObserver(function(e){if(e[0].isIntersecting)setV(true)},{threshold:0.08});o.observe(ref.current);if(mo)mo.disconnect();return true}if(!connect()){mo=new MutationObserver(connect);mo.observe(document.body,{childList:true,subtree:true})}return function(){if(mo)mo.disconnect();if(o)o.disconnect()}},[]);return v}
@@ -266,7 +266,7 @@ input[type="date"]{-webkit-appearance:none;appearance:none}
             {/* Alfred's Note */}
             <div ref={noteRef} style={{paddingTop:32,marginBottom:40}}>
               {secDiv}
-              <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32}}>Alfred's Note</p>
+              <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32}}>Alfred's Note</p>
               <div style={{borderRadius:24,border:"1px solid "+C.bd,background:C.el,padding:"clamp(20px,4vw,36px) clamp(16px,3vw,32px)",position:"relative",overflow:"hidden",wordBreak:"break-word"}}>
                 <div style={{position:"absolute",top:0,left:0,right:0,height:1,background:"linear-gradient(90deg,transparent,rgba(244,244,245,0.06) 30%,rgba(244,244,245,0.1) 50%,rgba(244,244,245,0.06) 70%,transparent)"}}/>
                 <div style={{position:"absolute",bottom:20,right:24,opacity:0.025}}><Mark size={100} color={C.s1}/></div>
@@ -292,12 +292,12 @@ input[type="date"]{-webkit-appearance:none;appearance:none}
                 {/* Dates */}
                 <div style={{display:"flex",gap:8,marginBottom:16}}>
                   <div style={{flex:1}}>
-                    <div style={{...sf(9,600),letterSpacing:1.5,color:C.s7,textTransform:"uppercase",marginBottom:6}}>Charter Date</div>
+                    <div style={{...sf(9,600),letterSpacing:1.5,color:C.s6,textTransform:"uppercase",marginBottom:6}}>Charter Date</div>
                     <DarkDatePicker value={pickup} onChange={pickPickup} label="Charter Date"/>
                   </div>
                   <div style={{display:"flex",alignItems:"flex-end",paddingBottom:12}}><div style={{width:10,height:1,background:"rgba(244,244,245,0.08)"}}/></div>
                   <div style={{flex:1}}>
-                    <div style={{...sf(9,600),letterSpacing:1.5,color:C.s7,textTransform:"uppercase",marginBottom:6}}>Return</div>
+                    <div style={{...sf(9,600),letterSpacing:1.5,color:C.s6,textTransform:"uppercase",marginBottom:6}}>Return</div>
                     <DarkDatePicker value={returnD} onChange={pickReturn} label="Return" align="right"/>
                   </div>
                 </div>
@@ -347,11 +347,11 @@ input[type="date"]{-webkit-appearance:none;appearance:none}
             <div style={{...sf(11),color:C.s6,marginBottom:16}}>{byHour?hours+"-hour charter":"Alfred confirms the price for your dates"}</div>
             <div style={{display:"flex",gap:8,marginBottom:14}}>
               <div style={{flex:1}}>
-                <div style={{...sf(9,600),letterSpacing:1.5,color:C.s7,textTransform:"uppercase",marginBottom:6}}>Charter Date</div>
+                <div style={{...sf(9,600),letterSpacing:1.5,color:C.s6,textTransform:"uppercase",marginBottom:6}}>Charter Date</div>
                 <DarkDatePicker value={pickup} onChange={pickPickup} label="Charter Date"/>
               </div>
               <div style={{flex:1}}>
-                <div style={{...sf(9,600),letterSpacing:1.5,color:C.s7,textTransform:"uppercase",marginBottom:6}}>Return</div>
+                <div style={{...sf(9,600),letterSpacing:1.5,color:C.s6,textTransform:"uppercase",marginBottom:6}}>Return</div>
                 <DarkDatePicker value={returnD} onChange={pickReturn} label="Return" align="right"/>
               </div>
             </div>
@@ -371,7 +371,7 @@ input[type="date"]{-webkit-appearance:none;appearance:none}
       {/* Specifications */}
       <div ref={specsRef} className="page-wrap" style={{paddingTop:60,marginBottom:40}}>
         {secDiv}
-        <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32}}>Specifications</p>
+        <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32}}>Specifications</p>
         <div className="spec-grid" style={{marginBottom:14}}>
           {[{emoji:"📏",value:YACHT.sizeFt?YACHT.sizeFt+" ft":"—",label:"Length"},{emoji:"👥",value:YACHT.maxPassengers||"—",label:"Max Guests"},{emoji:"⚓",value:YACHT.brand,label:"Brand"}].map(function(s,i){
             return(<div key={i} style={{padding:"18px 10px",borderRadius:16,background:C.el,border:"1px solid "+C.bd,textAlign:"center",transition:"border-color 0.3s",overflow:"hidden"}} onMouseEnter={function(e){e.currentTarget.style.borderColor=C.s7}} onMouseLeave={function(e){e.currentTarget.style.borderColor=C.bd}}><div style={{fontSize:18,marginBottom:8}}>{s.emoji}</div><div style={{display:"flex",alignItems:"baseline",justifyContent:"center",gap:2}}><span style={{...sf(24,700),color:C.s1}}>{s.value}</span></div><div style={{...sf(9,500),color:C.s5,letterSpacing:0.5,textTransform:"uppercase",marginTop:5}}>{s.label}</div></div>);
@@ -393,7 +393,7 @@ input[type="date"]{-webkit-appearance:none;appearance:none}
       {/* Pricing Table */}
       <div ref={priceRef} className="page-wrap" style={{paddingTop:60,marginBottom:40}}>
         {secDiv}
-        <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32}}>Pricing</p>
+        <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32}}>Pricing</p>
         <div style={{borderRadius:20,background:C.el,border:"1px solid "+C.bd,padding:"0 20px"}}>
           {priceRows.map(function(row,i){
             return(<div key={i} style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"14px 4px",borderBottom:i<priceRows.length-1?"1px solid "+C.bd:"none"}}>
@@ -416,7 +416,7 @@ input[type="date"]{-webkit-appearance:none;appearance:none}
       {/* What's Included */}
       {YACHT.features.length>0&&<div ref={inclRef} className="page-wrap" style={{paddingTop:60,marginBottom:40}}>
         {secDiv}
-        <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32}}>What's Included</p>
+        <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32}}>What's Included</p>
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
           {YACHT.features.map(function(item,i){return(
             <div key={i} style={{display:"flex",alignItems:"flex-start",gap:10,padding:"12px 14px",borderRadius:12,background:C.srf,border:"0.5px solid "+C.bd}}>
@@ -432,7 +432,7 @@ input[type="date"]{-webkit-appearance:none;appearance:none}
       {/* Not Included */}
       {YACHT.notIncluded.length>0&&<div className="page-wrap" style={{paddingTop:60,marginBottom:40}}>
         {secDiv}
-        <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32}}>Not Included</p>
+        <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32}}>Not Included</p>
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
           {YACHT.notIncluded.map(function(item,i){return(
             <div key={i} style={{display:"flex",alignItems:"flex-start",gap:10,padding:"12px 14px",borderRadius:12,background:C.srf,border:"0.5px solid "+C.bd}}>
@@ -449,7 +449,7 @@ input[type="date"]{-webkit-appearance:none;appearance:none}
       {/* Notes */}
       {YACHT.notes&&<div className="page-wrap" style={{paddingTop:60,marginBottom:40}}>
         {secDiv}
-        <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32}}>Notes</p>
+        <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32}}>Notes</p>
         <div style={{padding:"16px 18px",borderRadius:14,background:C.el,border:"1px solid "+C.bd,borderLeft:"3px solid "+C.s7}}>
           <p style={{...sf(14,400),color:C.s4,lineHeight:1.7}}>{YACHT.notes}</p>
         </div>
@@ -459,7 +459,7 @@ input[type="date"]{-webkit-appearance:none;appearance:none}
       <section ref={ctaRef} style={{padding:"120px 0 100px",position:"relative"}}>
         <div style={{position:"absolute",top:0,left:"10%",right:"10%",height:1,background:"linear-gradient(90deg,transparent,"+C.bd+",transparent)"}}/>
         <div style={{textAlign:"center",maxWidth:500,margin:"0 auto",padding:"0 40px"}}>
-          <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:20}}>Reserve</p>
+          <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",marginBottom:20}}>Reserve</p>
           <h2 style={{...sf(44,600),letterSpacing:-1.5,lineHeight:1.1}}>Ready to charter<br/>the {YACHT.name}?</h2>
           <p style={{...sf(15,400),color:C.s5,lineHeight:1.7,marginTop:16,marginBottom:36}}>Tell Alfred your dates and we'll arrange everything. Captain, crew, and open water.</p>
           <a href={requestUrl} target="_blank" rel="noopener noreferrer" style={{display:"inline-flex",alignItems:"center",gap:8,padding:"16px 36px",borderRadius:14,background:C.s1,cursor:"pointer",textDecoration:"none",...sf(14,600),color:C.bg}} onMouseEnter={function(e){e.currentTarget.style.transform="translateY(-3px)";e.currentTarget.style.boxShadow="0 12px 40px rgba(244,244,245,0.1)"}} onMouseLeave={function(e){e.currentTarget.style.transform="translateY(0)";e.currentTarget.style.boxShadow="none"}}>Request this yacht{byHour&&slotPrice?" · about "+money(slotPrice):""}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12H19M12 5L19 12L12 19"/></svg></a>
@@ -468,7 +468,7 @@ input[type="date"]{-webkit-appearance:none;appearance:none}
       </section>
 
       <footer style={{borderTop:"1px solid "+C.bd,padding:"36px clamp(16px,4vw,40px)",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-        <div style={{display:"flex",alignItems:"center",gap:10}}><Mark size={14} color={C.s7}/><span style={{...sf(10),color:C.s7,letterSpacing:4,textTransform:"uppercase"}}>Alfred ©2026</span></div>
+        <div style={{display:"flex",alignItems:"center",gap:10}}><Mark size={14} color={C.s7}/><span style={{...sf(10),color:C.s6,letterSpacing:4,textTransform:"uppercase"}}>Alfred ©2026</span></div>
         <div style={{display:"flex",gap:20}}>
           <a href="/" style={{...sf(11),color:C.s6,transition:"color 0.3s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s6}}>Home</a>
           <a href="/catalog/yachts" style={{...sf(11),color:C.s6,transition:"color 0.3s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s6}}>Yachts</a>

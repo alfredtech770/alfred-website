@@ -104,8 +104,8 @@ if (/Under (?:5|15) minutes|24\/7|Replies within four business hours/i.test(cont
 if (locs.some((url) => /\/(?:events|blog)(?:\/|$)/.test(url))) failures.push("unverified event or editorial URLs remain in the sitemap");
 if (/X-Robots-Tag[\s\S]{0,120}index, follow/.test(vercel)) failures.push("Vercel forces index headers across noindex pages");
 if (!/X-Robots-Tag[\s\S]{0,80}noindex, nofollow/.test(vercel)) failures.push("private routes need an HTTP noindex header");
-for (const [name,source] of [["dining",dining],["nightlife",nightlife],["wellness",wellness],["yachts",yachts]]) {
-  if (!new RegExp(`<a href=\\{\\"/catalog/${name === "yachts" ? "yachts" : name}/`).test(source)) failures.push(`${name} cards are not crawlable anchors`);
+for (const [name,source] of [["dining",dining],["nightlife",nightlife],["wellness",wellness],["yachts",read("src/components/YachtFleet.jsx")]]) {
+  if (!new RegExp(`<(?:a href|Link to)=\\{\\"/catalog/${name === "yachts" ? "yachts" : name}/`).test(source)) failures.push(`${name} cards are not crawlable anchors`);
 }
 for (const [name, source] of [["dining", dining], ["hotels", hotels], ["nightlife", nightlife], ["wellness", wellness], ["exotic cars", exoticCars]]) {
   if (!/searchParams\.get\(["']city["']\)/.test(source)) failures.push(`${name} does not support city-filtered deep links`);

@@ -6,6 +6,7 @@ import {
   BrandNav, SectionHeader, GlassCard, PrimaryCTA, GhostCTA,
   Eyebrow, useMobile
 } from "../components/brand";
+import { SiteHeader, SiteFooter, PhotoHero, AskButton, MessageBar } from "../components/Site";
 import CITY_GUIDES from "../data/cities";
 import { appStoreUrl } from "../lib/appStore";
 
@@ -23,13 +24,13 @@ var DESTINATIONS = [
 ];
 
 var CATEGORY_LINKS = [
-  {label:"Restaurants", slug:"restaurants", note:"Dining and table requests"},
-  {label:"Hotels", slug:"hotels", note:"Stays and room requests"},
-  {label:"Cars", slug:"exotic-cars", note:"Driver and vehicle requests"},
-  {label:"Nightlife", slug:"nightlife", note:"Tables and access requests"},
-  {label:"Yachts", slug:"yachts", note:"Day boats and charters"},
+  {label:"Restaurants", slug:"restaurants", img:"svc-dining", note:"Dining and table requests"},
+  {label:"Hotels", slug:"hotels", img:"svc-hotels", note:"Stays and room requests"},
+  {label:"Cars", slug:"exotic-cars", img:"svc-cars", note:"Driver and vehicle requests"},
+  {label:"Nightlife", slug:"nightlife", img:"svc-nightlife", note:"Tables and access requests"},
+  {label:"Yachts", slug:"yachts", img:"svc-yachts", note:"Day boats and charters"},
   {label:"Private aviation", slug:"jets", note:"Aircraft and route requests"},
-  {label:"Wellness", slug:"wellness", note:"Treatments and appointment requests"}
+  {label:"Wellness", slug:"wellness", img:"svc-wellness", note:"Treatments and appointment requests"}
 ];
 
 function requestUrl(cityName, detail){
@@ -89,6 +90,7 @@ export default function CityPage(){
 
   var seoTitle = "Concierge Requests in "+city.name+" — Restaurants, Hotels & More | Alfred";
   var seoDesc = "Browse restaurants, hotels, cars and experiences in "+city.name+", then ask Alfred to check current availability, pricing and terms.";
+  var ask = "Hi Alfred, I'd like help with a restaurant, hotel, car or experience in "+city.name+".";
   var cityRequest = requestUrl(city.name, "a restaurant, hotel, car or experience");
 
   return (
@@ -101,47 +103,23 @@ export default function CityPage(){
         jsonLd={siteSchema(city, slug)}
       />
 
-      <BrandNav mobile={mobile} links={[
-        {label:"Catalog",href:"/catalog"},
-        {label:"Destinations",href:"/#destinations"},
-        {label:"Contact",href:"/contact"}
-      ]}/>
-
-      <header style={{
-        position:"relative",overflow:"hidden",borderBottom:`0.5px solid ${T.border}`,
-        background:T.heroGlow
-      }}>
-        <div style={{
-          minHeight:mobile?560:700,maxWidth:1280,margin:"0 auto",
-          padding:mobile?"84px 22px 64px":"126px 56px 88px",
-          display:"flex",flexDirection:"column",justifyContent:"space-between"
-        }}>
-          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:20}}>
-            <Eyebrow>Destination / {city.name}</Eyebrow>
-            <span style={{...type.kicker(),color:T.textDim}}>Requests checked by Alfred</span>
-          </div>
-          <div>
-            <h1 style={{
-              ...(mobile?type.heroSerifMobile():type.heroSerif()),
-              fontSize:mobile?64:"clamp(84px, 12vw, 164px)",
-              letterSpacing:mobile?-3:-8,lineHeight:0.82,textTransform:"uppercase",
-              color:T.text,margin:"0 0 30px"
-            }}>{city.name}</h1>
-            <div style={{display:"grid",gridTemplateColumns:mobile?"1fr":"minmax(240px, 0.7fr) minmax(360px, 1fr)",gap:mobile?18:72,alignItems:"start"}}>
-              <p style={{...type.kickerLg(),color:T.silver,letterSpacing:1.7,lineHeight:1.7}}>{city.tagline}</p>
-              <div>
-                <p style={{...type.bodyLg(),color:T.textMid,maxWidth:650,marginBottom:26}}>{city.heroDescription}</p>
-                <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
-                  <PrimaryCTA href={APP_STORE}>Download Alfred</PrimaryCTA>
-                  <GhostCTA href={cityRequest}>Request in {city.name}</GhostCTA>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
+      <SiteHeader mode="photo" ask={ask}/>
+      <PhotoHero photo={slug} title={city.name} lead={city.heroDescription} crumbs={[{label:"Home",href:"/"},{label:"Cities",href:"/#destinations"},{label:city.name}]}>
+        <AskButton ask={ask}/>
+        <a className="al-btn glass" href="#browse">Browse {city.name}</a>
+      </PhotoHero>
 
       <main>
+        <section id="browse" style={{scrollMarginTop:20,borderBottom:`0.5px solid ${T.border}`}}>
+          <div style={{padding:mobile?"72px 22px":"120px 56px",maxWidth:1200,margin:"0 auto"}}>
+            <h2 className="al-h2" style={{marginBottom:28,color:T.text}}>What do you need in {city.name}?</h2>
+            <div className="al-root al-services">{CATEGORY_LINKS.filter(function(c){return c.img}).map(function(c){
+              return <a key={c.slug} className="al-tile" href={"/city/"+slug+"/"+c.slug}><img src={"/img/"+c.img+".webp"} alt="" loading="lazy"/><div><b>{c.label}</b></div></a>;
+            })}</div>
+            <a href={"/city/"+slug+"/jets"} style={{display:"inline-block",marginTop:26,color:T.text,fontSize:16,fontWeight:600,textUnderlineOffset:5}}>Flying in? Private jets for {city.name}</a>
+          </div>
+        </section>
+
         <section style={{padding:mobile?"72px 22px":"120px 56px",maxWidth:1200,margin:"0 auto"}}>
           <SectionHeader
             kicker={"Concierge in "+city.name}
@@ -155,7 +133,6 @@ export default function CityPage(){
                 borderBottom:`0.5px solid ${T.border2}`,
                 borderRight:!mobile && index%3!==2?`0.5px solid ${T.border2}`:"none"
               }}>
-                <span style={{...type.kicker(),color:T.textDim}}>{("0"+(index+1)).slice(-2)}</span>
                 <h2 style={{...type.cardSerif(20),color:T.text,margin:"18px 0 8px"}}>{service.name}</h2>
                 <p style={{...type.body(),color:T.textMid,maxWidth:290}}>{service.desc}</p>
               </div>;
@@ -163,25 +140,6 @@ export default function CityPage(){
           </div>
         </section>
 
-        <section style={{background:T.bg2,borderTop:`0.5px solid ${T.border}`,borderBottom:`0.5px solid ${T.border}`}}>
-          <div style={{padding:mobile?"72px 22px":"120px 56px",maxWidth:1200,margin:"0 auto"}}>
-            <SectionHeader kicker="Browse the catalog" title={"Explore "+city.name} subtitle="Use Alfred's live catalog as a starting point for your request."/>
-            <div style={{display:"grid",gridTemplateColumns:mobile?"1fr":"repeat(2, 1fr)",gap:12}}>
-              {CATEGORY_LINKS.map(function(category, index){
-                return <a key={category.label} href={"/city/"+slug+"/"+category.slug} style={{textDecoration:"none",color:"inherit"}}>
-                  <GlassCard style={{padding:mobile?"24px 22px":"28px 30px",display:"flex",alignItems:"center",gap:20}}>
-                    <span style={{...type.kicker(),color:T.textDim}}>{("0"+(index+1)).slice(-2)}</span>
-                    <div style={{flex:1}}>
-                      <h3 style={{...type.cardSerif(19),color:T.text,marginBottom:6}}>{category.label}</h3>
-                      <p style={{...type.bodySm(),color:T.textMid}}>{category.note}</p>
-                    </div>
-                    <span aria-hidden style={{color:T.silverDim}}>→</span>
-                  </GlassCard>
-                </a>;
-              })}
-            </div>
-          </div>
-        </section>
 
         {city.venues && city.venues.length>0 && <section style={{padding:mobile?"72px 22px":"120px 56px",maxWidth:1200,margin:"0 auto"}}>
           <SectionHeader kicker="Places to consider" title={"Featured in "+city.name} subtitle="These guide entries are starting points, not guarantees of inventory. Alfred confirms current options when you request."/>
@@ -189,7 +147,7 @@ export default function CityPage(){
             {city.venues.map(function(venue){
               return <a key={venue.name} href={venue.link} style={{textDecoration:"none",color:"inherit"}}>
                 <GlassCard style={{padding:mobile?"28px 24px":"34px 32px",height:"100%"}}>
-                  <Eyebrow>Guide entry</Eyebrow>
+                  
                   <h3 style={{...type.cardSerif(22),color:T.text,margin:"16px 0 10px"}}>{venue.name}</h3>
                   <p style={{...type.body(),color:T.textMid,marginBottom:22}}>{venue.desc}</p>
                   <span style={{...type.kickerLg(),color:T.silver}}>Explore →</span>
@@ -205,7 +163,6 @@ export default function CityPage(){
             <div style={{display:"grid",gridTemplateColumns:mobile?"1fr":"1fr 1fr",gap:12}}>
               {city.aboutSections.map(function(section, index){
                 return <GlassCard key={section.title} style={{padding:mobile?"28px 24px":"36px 34px"}}>
-                  <span style={{...type.kicker(),color:T.textDim}}>{("0"+(index+1)).slice(-2)}</span>
                   <h3 style={{...type.cardSerif(21),color:T.text,margin:"16px 0 12px"}}>{section.title}</h3>
                   <p style={{...type.body(),color:T.textMid}}>{section.body}</p>
                 </GlassCard>;
@@ -241,21 +198,8 @@ export default function CityPage(){
         </section>
       </main>
 
-      <footer style={{borderTop:`0.5px solid ${T.border}`,padding:mobile?"44px 22px":"52px 56px"}}>
-        <div style={{maxWidth:1200,margin:"0 auto",display:"flex",flexDirection:mobile?"column":"row",justifyContent:"space-between",gap:34}}>
-          <div>
-            <span style={{...type.kicker(),color:T.text,letterSpacing:3.2}}>ALFRED</span>
-            <p style={{...type.bodySm(),color:T.textDim,marginTop:12}}>Concierge requests across seven destinations.</p>
-          </div>
-          <div style={{display:"flex",gap:mobile?20:28,flexWrap:"wrap",maxWidth:720}}>
-            {DESTINATIONS.map(function(destination){
-              return <a key={destination.slug} href={"/city/"+destination.slug} style={{...type.kicker(),color:destination.slug===slug?T.text:T.textMid,textDecoration:"none"}}>{destination.name}</a>;
-            })}
-            <a href="/catalog" style={{...type.kicker(),color:T.textMid,textDecoration:"none"}}>Catalog</a>
-            <a href="/contact" style={{...type.kicker(),color:T.textMid,textDecoration:"none"}}>Contact</a>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter/>
+      <MessageBar ask={ask}/>
     </div>
   );
 }

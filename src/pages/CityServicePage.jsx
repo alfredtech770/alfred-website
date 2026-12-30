@@ -8,6 +8,8 @@ import CITY_SERVICES, { CITY_SERVICE_ORDER, catalogHref } from "../data/cityServ
 import { appStoreUrl } from "../lib/appStore";
 import { YachtPriceBands, YachtFleetTable, useCityYachts } from "../components/YachtFleet";
 import LONGTAIL from "../data/longtail";
+import { SiteHeader, SiteFooter, PhotoHero, AskButton, MessageBar } from "../components/Site";
+import { servicePhoto } from "../lib/siteMedia";
 import { fleetFaqs, priceSummary } from "../lib/yachtFleet.mjs";
 
 var APP_STORE=appStoreUrl();
@@ -71,6 +73,7 @@ export default function CityServicePage(){
   var path="/city/"+citySlug+"/"+serviceSlug;
   var catalog=catalogHref(service,city.name);
   var request=requestUrl(city,service);
+  var ask=decodeURIComponent(request.split("text=")[1]||"");
   var hasFleet=!!(yachts&&yachts.length);
   var faqs=hasFleet?fleetFaqs(yachts,city.name).concat(service.faqs(city.name).slice(2)):service.faqs(city.name);
   var title=service.label+" in "+city.name+" — Concierge Requests | Alfred";
@@ -78,26 +81,11 @@ export default function CityServicePage(){
 
   return <div style={{minHeight:"100vh",background:T.bg,color:T.text}}>
     <SEOHead title={title} description={description} keywords={service.label+" in "+city.name+", "+service.singular+" request "+city.name+", concierge "+city.name} path={path} jsonLd={schemaFor(city,citySlug,service,faqs)}/>
-    <BrandNav mobile={mobile} links={[{label:"Catalog",href:"/catalog"},{label:"Destinations",href:"/#destinations"},{label:"Contact",href:"/contact"}]}/>
-
-    <header style={{position:"relative",overflow:"hidden",background:T.heroGlow,borderBottom:`0.5px solid ${T.border}`}}>
-      <div style={{maxWidth:1200,minHeight:mobile?580:690,margin:"0 auto",padding:mobile?"52px 22px 64px":"78px 56px 84px",display:"flex",flexDirection:"column",justifyContent:"space-between",gap:56}}>
-        <nav aria-label="Breadcrumb" style={{display:"flex",alignItems:"center",gap:9,flexWrap:"wrap",...type.kicker(),color:T.textDim}}>
-          <a href="/" style={{color:T.textDim,textDecoration:"none"}}>Home</a><span>/</span>
-          <a href={"/city/"+citySlug} style={{color:T.textMid,textDecoration:"none"}}>{city.name}</a><span>/</span><span style={{color:T.text}}>{service.label}</span>
-        </nav>
-        <div>
-          <Eyebrow>{city.name} / {service.label}</Eyebrow>
-          <h1 style={{...(mobile?type.heroSerifMobile():type.heroSerif()),fontSize:mobile?"clamp(48px,14vw,68px)":"clamp(70px,8.5vw,126px)",lineHeight:0.9,letterSpacing:mobile?-2.6:-6,margin:"22px 0 28px",maxWidth:1050}}>{service.label}<br/><span style={{color:T.silverDim}}>in {city.name}</span></h1>
-          <div style={{display:"grid",gridTemplateColumns:mobile?"1fr":"minmax(240px,0.65fr) minmax(420px,1fr)",gap:mobile?20:70,alignItems:"start"}}>
-            <p style={{...type.kickerLg(),color:T.silver,lineHeight:1.8}}>Human concierge coordination<br/>Provider-confirmed terms</p>
-            <div><p style={{...type.bodyLg(),color:T.textMid,maxWidth:680,marginBottom:26}}>{service.introduction(city.name)}</p>
-              <div style={{display:"flex",gap:10,flexWrap:"wrap"}}><PrimaryCTA href={catalog}>Browse {service.label.toLowerCase()}</PrimaryCTA><GhostCTA href={request}>Request with Alfred</GhostCTA></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </header>
+    <SiteHeader mode="photo" ask={ask}/>
+    <PhotoHero photo={servicePhoto(citySlug,serviceSlug)} title={service.label+" in "+city.name} lead={service.introduction(city.name)} crumbs={[{label:"Home",href:"/"},{label:city.name,href:"/city/"+citySlug},{label:service.label}]}>
+      <AskButton ask={ask}/>
+      <a className="al-btn glass" href={catalog}>Browse {service.label.toLowerCase()}</a>
+    </PhotoHero>
 
     <main>
       {hasFleet&&<div style={{padding:mobile?"56px 22px 0":"90px 56px 0",maxWidth:1200,margin:"0 auto"}}>
@@ -109,7 +97,7 @@ export default function CityServicePage(){
       <section style={{padding:mobile?"72px 22px":"116px 56px",maxWidth:1200,margin:"0 auto"}}>
         <SectionHeader kicker="A more useful request" title={"Plan "+service.label.toLowerCase()+" in "+city.name} subtitle="These details help Alfred return relevant options while keeping availability, pricing and approval with the actual provider."/>
         <div style={{display:"grid",gridTemplateColumns:mobile?"1fr":"repeat(3,1fr)",gap:12}}>
-          {service.planning.map(function(item,index){return <GlassCard key={item.title} style={{padding:mobile?"28px 24px":"34px 30px",height:"100%"}}><span style={{...type.kicker(),color:T.textDim}}>{("0"+(index+1)).slice(-2)}</span><h2 style={{...type.cardSerif(21),margin:"17px 0 11px"}}>{item.title}</h2><p style={{...type.body(),color:T.textMid}}>{item.body}</p></GlassCard>;})}
+          {service.planning.map(function(item,index){return <GlassCard key={item.title} style={{padding:mobile?"28px 24px":"34px 30px",height:"100%"}}><h2 style={{...type.cardSerif(21),margin:"17px 0 11px"}}>{item.title}</h2><p style={{...type.body(),color:T.textMid}}>{item.body}</p></GlassCard>;})}
         </div>
       </section>
 
@@ -128,7 +116,7 @@ export default function CityServicePage(){
       <section style={{background:T.bg2,borderTop:`0.5px solid ${T.border}`,borderBottom:`0.5px solid ${T.border}`}}>
         <div style={{padding:mobile?"72px 22px":"116px 56px",maxWidth:1200,margin:"0 auto"}}>
           <SectionHeader kicker="More in this destination" title={"Explore Alfred in "+city.name} subtitle="Move between service guides without losing the local planning context."/>
-          <div style={{display:"grid",gridTemplateColumns:mobile?"1fr":"repeat(3,1fr)",gap:10}}>{CITY_SERVICE_ORDER.filter(function(slug){return slug!==serviceSlug;}).map(function(slug,index){var item=CITY_SERVICES[slug];return <a key={slug} href={"/city/"+citySlug+"/"+slug} style={{textDecoration:"none",color:"inherit"}}><GlassCard style={{padding:"24px 22px",height:"100%",display:"flex",alignItems:"center",gap:16}}><span style={{...type.kicker(),color:T.textDim}}>{("0"+(index+1)).slice(-2)}</span><h3 style={{...type.cardSerif(18),flex:1}}>{item.label}</h3><span aria-hidden style={{color:T.silverDim}}>→</span></GlassCard></a>;})}</div>
+          <div style={{display:"grid",gridTemplateColumns:mobile?"1fr":"repeat(3,1fr)",gap:10}}>{CITY_SERVICE_ORDER.filter(function(slug){return slug!==serviceSlug;}).map(function(slug,index){var item=CITY_SERVICES[slug];return <a key={slug} href={"/city/"+citySlug+"/"+slug} style={{textDecoration:"none",color:"inherit"}}><GlassCard style={{padding:"24px 22px",height:"100%",display:"flex",alignItems:"center",gap:16}}><h3 style={{...type.cardSerif(18),flex:1}}>{item.label}</h3><span aria-hidden style={{color:T.silverDim}}>→</span></GlassCard></a>;})}</div>
         </div>
       </section>
 
@@ -143,5 +131,7 @@ export default function CityServicePage(){
 
       <section style={{borderTop:`0.5px solid ${T.border}`,padding:mobile?"54px 22px":"70px 56px"}}><div style={{maxWidth:1200,margin:"0 auto"}}><p style={{...type.kicker(),color:T.textDim,marginBottom:20}}>{service.label} by destination</p><div style={{display:"flex",gap:mobile?18:26,flexWrap:"wrap"}}>{CITY_ORDER.map(function(slug){return <a key={slug} href={"/city/"+slug+"/"+serviceSlug} style={{...type.kickerLg(),color:slug===citySlug?T.text:T.textMid,textDecoration:"none"}}>{CITY_GUIDES[slug].name}</a>;})}</div></div></section>
     </main>
+    <SiteFooter/>
+    <MessageBar ask={ask}/>
   </div>;
 }

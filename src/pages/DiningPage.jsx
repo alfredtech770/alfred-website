@@ -6,9 +6,10 @@ import SEOHead, { SEO } from "../components/SEOHead";
 import CatalogSeoBody from "../components/CatalogSeoBody";
 import { CatalogBrandNav } from "../components/brand";
 import { cropFor } from "../lib/imageCrop";
+import { smallImage } from "../lib/siteMedia";
 
-var sf=function(s,w){return{fontFamily:"-apple-system,'SF Pro Display','Helvetica Neue',sans-serif",fontSize:s,fontWeight:w||400,WebkitFontSmoothing:"antialiased"}};
-var C={bg:"#0A0A0B",el:"#18181B",srf:"#1F1F23",bd:"#2C2C31",s1:"#F4F4F5",s2:"#E4E4E7",s3:"#D4D4D8",s4:"#A1A1AA",s5:"#71717A",s6:"#52525B",s7:"#3F3F46",gn:"#34C759",gold:"#FFD60A"};
+var sf=function(s,w){return{fontFamily:"-apple-system,'SF Pro Display','Helvetica Neue',sans-serif",fontSize:s<13?13:s,fontWeight:w||400,WebkitFontSmoothing:"antialiased"}};
+var C={bg:"#0A0A0B",el:"#18181B",srf:"#1F1F23",bd:"#2C2C31",s1:"#F4F4F5",s2:"#E4E4E7",s3:"#D4D4D8",s4:"#A1A1AA",s5:"#A1A1A8",s6:"#8E8E96",s7:"#3F3F46",gn:"#34C759",gold:"#FFD60A"};
 
 function Mark(p){return(<svg width={p.size} height={p.size} viewBox="0 0 100 100" fill="none" style={{display:"block"}}><text x="50" y="80" textAnchor="middle" fontFamily="'Times New Roman','Didot','Bodoni 72',Georgia,serif" fontSize="92" fontStyle="italic" fontWeight="500" fill={p.color||C.s1}>A</text></svg>)}
 function useVis(ref){var[v,setV]=useState(false);useEffect(function(){if(!ref.current)return;var o=new IntersectionObserver(function(e){if(e[0].isIntersecting)setV(true)},{threshold:0.08});o.observe(ref.current);return function(){o.disconnect()}},[]);return v}
@@ -64,7 +65,7 @@ function RestCard(p){
     <a href={"/catalog/dining/"+r.slug} onClick={function(){try{sessionStorage.setItem("alfred_restaurant_"+r.slug,JSON.stringify(r))}catch(e){}}} style={{display:"block",textDecoration:"none",borderRadius:24,background:C.el,border:"1px solid "+(hover?C.s7:C.bd),overflow:"hidden",cursor:"pointer",transform:hover?"translateY(-6px)":"translateY(0)",boxShadow:hover?"0 20px 60px rgba(0,0,0,0.4)":"0 4px 20px rgba(0,0,0,0.15)",transition:"all 0.5s cubic-bezier(0.16,1,0.3,1)",opacity:1,animation:"fadeIn 0.6s ease "+(0.1+Math.min(p.i,8)*0.08)+"s both",touchAction:"manipulation",WebkitTapHighlightColor:"transparent"}} onPointerEnter={function(e){if(e.pointerType==="mouse")setHover(true)}} onPointerLeave={function(e){if(e.pointerType==="mouse")setHover(false)}}>
 
       <div style={{height:200,position:"relative",overflow:"hidden"}}>
-        <img src={r.img} alt={r.name} loading="lazy" style={{width:"100%",height:"100%",objectFit:"cover",transition:"transform 0.6s ease",filter:r.available?"none":"brightness(0.5)",...cropFor(r.crops,r.img,hover?1.05:1)}}/>
+        <img src={smallImage(r.img,760)} alt={r.name} loading="lazy" style={{width:"100%",height:"100%",objectFit:"cover",transition:"transform 0.6s ease",filter:r.available?"none":"brightness(0.5)",...cropFor(r.crops,r.img,hover?1.05:1)}}/>
         <div style={{position:"absolute",inset:0,background:"linear-gradient(180deg,transparent 30%,rgba(10,10,11,0.85) 100%)"}}/>
         {/* Michelin */}
         {r.michelin>0&&<div style={{position:"absolute",top:16,left:16}}>
@@ -80,9 +81,9 @@ function RestCard(p){
         {/* Bottom info on image */}
         <div style={{position:"absolute",bottom:14,left:16,right:16}}>
           <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:4}}>
-            <span style={{...sf(9,500),color:"rgba(255,255,255,0.5)",letterSpacing:1.5,textTransform:"uppercase"}}>{r.cuisine}</span>
-            <span style={{...sf(9),color:"rgba(255,255,255,0.25)"}}>·</span>
-            <span style={{...sf(9,500),color:"rgba(255,255,255,0.5)"}}>{r.price}</span>
+            <span style={{...sf(9,500),color:"rgba(255,255,255,0.85)",letterSpacing:0,textTransform:"none"}}>{r.cuisine}</span>
+            <span style={{...sf(9),color:"rgba(255,255,255,0.85)"}}>·</span>
+            <span style={{...sf(9,500),color:"rgba(255,255,255,0.85)"}}>{r.price}</span>
           </div>
         </div>
       </div>
@@ -261,7 +262,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(0.6);cursor:
 
       {/* Header */}
       <div style={{paddingTop:100,paddingBottom:40,textAlign:"center",opacity:loaded?1:0,transform:loaded?"translateY(0)":"translateY(16px)",transition:"all 1s cubic-bezier(0.16,1,0.3,1)"}}>
-        <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:16}}>Alfred Concierge</p>
+        <p style={{...sf(10,500),color:C.s7,letterSpacing:0,textTransform:"none",marginBottom:16}}>Alfred Concierge</p>
         <h1 className="d-title" style={{...sf(48,700),letterSpacing:-2,lineHeight:1.06,marginBottom:12}}>Dining</h1>
         <p style={{...sf(16,400),color:C.s5}}>Restaurants by city, cuisine and occasion.</p>
       </div>
@@ -272,21 +273,21 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(0.6);cursor:
           <div style={{height:1,background:"linear-gradient(90deg,transparent,rgba(244,244,245,0.06) 30%,rgba(244,244,245,0.1) 50%,rgba(244,244,245,0.06) 70%,transparent)",marginTop:-24,marginLeft:-28,marginRight:-28,marginBottom:20}}/>
           <div className="search-bar">
             <div>
-              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:1.5,textTransform:"uppercase",marginBottom:8}}>Location</label>
+              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:0,textTransform:"none",marginBottom:8}}>Location</label>
               <FilterDrop value={city} options={cities} onChange={setCity} icon={<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={C.s4} strokeWidth="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>}/>
             </div>
             <div>
-              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:1.5,textTransform:"uppercase",marginBottom:8}}>Date</label>
+              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:0,textTransform:"none",marginBottom:8}}>Date</label>
               <DarkDatePicker value={date} onChange={function(v){setDate(v)}} label="Date"/>
             </div>
             <div>
-              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:1.5,textTransform:"uppercase",marginBottom:8}}>Guests</label>
+              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:0,textTransform:"none",marginBottom:8}}>Guests</label>
               <div style={{display:"flex",alignItems:"center",gap:0,marginTop:0,borderRadius:12,overflow:"hidden",border:"1px solid "+C.bd}}>
                 {["2","4","6","8+"].map(function(g,gi){var active=guests===g;return <div key={g} onClick={function(){setGuests(g)}} style={{padding:"11px 14px",background:active?"rgba(244,244,245,0.06)":"transparent",borderLeft:gi>0?"1px solid "+C.bd:"none",cursor:"pointer",...sf(13,active?600:400),color:active?C.s1:C.s6,transition:"all 0.2s"}}>{g}</div>})}
               </div>
             </div>
             <div>
-              <label style={{display:"block",...sf(9,600),color:"transparent",letterSpacing:1.5,textTransform:"uppercase",marginBottom:8,userSelect:"none"}}>.</label>
+              <label style={{display:"block",...sf(9,600),color:"transparent",letterSpacing:0,textTransform:"none",marginBottom:8,userSelect:"none"}}>.</label>
               <div style={{padding:"12px 24px",borderRadius:12,background:C.s1,cursor:"pointer",...sf(13,600),color:C.bg,transition:"transform 0.3s",whiteSpace:"nowrap"}} onMouseEnter={function(e){e.currentTarget.style.transform="translateY(-1px)"}} onMouseLeave={function(e){e.currentTarget.style.transform="translateY(0)"}}>
                 Search
               </div>
@@ -315,7 +316,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(0.6);cursor:
       {/* Grid */}
       <div ref={gridRef} className="d-grid" style={{paddingBottom:80}}>
         {fetching?(
-          <div style={{gridColumn:"1 / -1",textAlign:"center",padding:"60px 20px",...sf(13),color:C.s6,letterSpacing:2}}>Loading restaurants...</div>
+          <div style={{gridColumn:"1 / -1",textAlign:"center",padding:"60px 20px",...sf(13),color:C.s6,letterSpacing:0}}>Loading restaurants...</div>
         ):filtered.length===0?(
           <div style={{gridColumn:"1 / -1",textAlign:"center",padding:"60px 20px"}}>
             <div style={{fontSize:40,marginBottom:16}}>🍽</div>
@@ -337,7 +338,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(0.6);cursor:
       {/* CTA */}
       <section ref={ctaRef} style={{padding:"100px 0 120px",position:"relative"}}><div style={ecDiv}/>
         <div style={{textAlign:"center",maxWidth:500,margin:"0 auto",padding:"0 40px"}}>
-          <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:20,opacity:ctaVis?1:0,transition:"all 0.8s ease"}}>Concierge</p>
+          <p style={{...sf(10,500),color:C.s7,letterSpacing:0,textTransform:"none",marginBottom:20,opacity:ctaVis?1:0,transition:"all 0.8s ease"}}>Concierge</p>
           <h2 style={{...sf(40,600),letterSpacing:-1.5,lineHeight:1.1,marginBottom:16,opacity:ctaVis?1:0,transform:ctaVis?"translateY(0)":"translateY(24px)",transition:"all 0.9s ease 0.15s"}}>Looking for<br/>something specific?</h2>
           <p style={{...sf(15,400),color:C.s5,lineHeight:1.7,marginBottom:36,opacity:ctaVis?1:0,transition:"opacity 0.8s ease 0.3s"}}>Tell Alfred what you're craving. Private rooms, chef's tables, last-minute Michelin — we make it happen.</p>
           <div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap",opacity:ctaVis?1:0,transform:ctaVis?"translateY(0)":"translateY(16px)",transition:"all 0.9s ease 0.4s"}}>
@@ -348,7 +349,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(0.6);cursor:
       </section>
 
       <footer style={{borderTop:"1px solid "+C.bd,padding:"36px 40px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-        <div style={{display:"flex",alignItems:"center",gap:10}}><Mark size={14} color={C.s7}/><span style={{...sf(10),color:C.s7,letterSpacing:4,textTransform:"uppercase"}}>Alfred ©2026</span></div>
+        <div style={{display:"flex",alignItems:"center",gap:10}}><Mark size={14} color={C.s7}/><span style={{...sf(10),color:C.s7,letterSpacing:0,textTransform:"none"}}>Alfred ©2026</span></div>
         <div style={{display:"flex",gap:20}}>
           <a href="/" style={{...sf(11),color:C.s6,transition:"color 0.3s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s6}}>Home</a>
           <a href="/catalog" style={{...sf(11),color:C.s6,transition:"color 0.3s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s6}}>Catalog</a>

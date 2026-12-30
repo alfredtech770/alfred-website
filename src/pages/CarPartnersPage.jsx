@@ -49,7 +49,7 @@ export default function CarPartnersPage(){
       {label:"Contact",href:"/contact"}
     ]}/>
 
-    <Hero mobile={mobile} height={mobile?570:680}>
+    <Hero photo="cars" mobile={mobile} height={mobile?570:680}>
       <div style={{height:"100%",display:"flex",flexDirection:"column",justifyContent:"flex-end",padding:mobile?"0 22px 60px":"0 56px 82px",maxWidth:1200,margin:"0 auto"}}>
         <Eyebrow dot>CAR RENTAL PARTNERS</Eyebrow>
         <h1 style={{...(mobile?type.heroSerifMobile():type.heroSerif()),maxWidth:980,marginTop:18}}>

@@ -6,6 +6,7 @@ import CatalogSeoBody from "../components/CatalogSeoBody";
 import { CatalogBrandNav } from "../components/brand";
 import { supabase } from "../lib/supabase";
 import ECARS_FALLBACK from "../data/cars";
+import { smallImage } from "../lib/siteMedia";
 
 /* ═══ DB → UI row transform ═══
  * The admin dashboard + iOS app write to the public.cars Supabase table.
@@ -51,8 +52,8 @@ function dbCarToUi(c){
 }
 
 
-var sf=function(s,w){return{fontFamily:"-apple-system,'SF Pro Display','Helvetica Neue',sans-serif",fontSize:s,fontWeight:w||400,WebkitFontSmoothing:"antialiased"}};
-var C={bg:"#0A0A0B",el:"#18181B",srf:"#1F1F23",bd:"#2C2C31",s1:"#F4F4F5",s2:"#E4E4E7",s3:"#D4D4D8",s4:"#A1A1AA",s5:"#71717A",s6:"#52525B",s7:"#3F3F46",gn:"#34C759",gold:"#FFD60A"};
+var sf=function(s,w){return{fontFamily:"-apple-system,'SF Pro Display','Helvetica Neue',sans-serif",fontSize:s<13?13:s,fontWeight:w||400,WebkitFontSmoothing:"antialiased"}};
+var C={bg:"#0A0A0B",el:"#18181B",srf:"#1F1F23",bd:"#2C2C31",s1:"#F4F4F5",s2:"#E4E4E7",s3:"#D4D4D8",s4:"#A1A1AA",s5:"#A1A1A8",s6:"#8E8E96",s7:"#3F3F46",gn:"#34C759",gold:"#FFD60A"};
 
 function Mark(p){return(<svg width={p.size} height={p.size} viewBox="0 0 100 100" fill="none" style={{display:"block"}}><text x="50" y="80" textAnchor="middle" fontFamily="'Times New Roman','Didot','Bodoni 72',Georgia,serif" fontSize="92" fontStyle="italic" fontWeight="500" fill={p.color||C.s1}>A</text></svg>)}
 
@@ -101,7 +102,7 @@ function FilterDrop(p){
               {active&&<div style={{width:4,height:4,borderRadius:"50%",background:C.gn}}/>}
               {opt}
             </div>
-            {soon&&<span style={{...sf(8,600),color:"rgba(255,255,255,0.25)",letterSpacing:1,textTransform:"uppercase",padding:"2px 6px",borderRadius:4,border:"1px solid rgba(255,255,255,0.08)"}}>Soon</span>}
+            {soon&&<span style={{...sf(8,600),color:"rgba(255,255,255,0.85)",letterSpacing:0,textTransform:"none",padding:"2px 6px",borderRadius:4,border:"1px solid rgba(255,255,255,0.08)"}}>Soon</span>}
           </div>
         })}
       </div>}
@@ -133,10 +134,10 @@ function CarCard(p){
   return(
     <a href={"/catalog/exotic-cars/"+carSlug} onClick={rememberCar} style={{textDecoration:"none",borderRadius:24,background:C.el,border:"1px solid "+(hover?C.s7:C.bd),overflow:"hidden",cursor:"pointer",transform:hover?"translateY(-6px)":"translateY(0)",boxShadow:hover?"0 20px 60px rgba(0,0,0,0.4)":"0 4px 20px rgba(0,0,0,0.15)",transition:"all 0.5s cubic-bezier(0.16,1,0.3,1)",opacity:1,animation:"fadeIn 0.6s ease "+(0.1+Math.min(p.i,8)*0.08)+"s both",display:"flex",flexDirection:"column",touchAction:"manipulation",WebkitTapHighlightColor:"transparent"}} onPointerEnter={function(e){if(e.pointerType==="mouse")setHover(true)}} onPointerLeave={function(e){if(e.pointerType==="mouse")setHover(false)}}>
       <div style={{height:260,position:"relative",overflow:"hidden",flexShrink:0}}>
-        <img src={car.img} alt={car.brand+" "+car.name} style={{width:"100%",height:"100%",objectFit:"cover",objectPosition:"center 40%",transform:hover?"scale(1.05)":"scale(1)",transition:"transform 0.6s ease",filter:"brightness(1.25)"}} loading="lazy"/>
+        <img src={smallImage(car.img,760)} alt={car.brand+" "+car.name} style={{width:"100%",height:"100%",objectFit:"cover",objectPosition:"center 40%",transform:hover?"scale(1.05)":"scale(1)",transition:"transform 0.6s ease",filter:"brightness(1.25)"}} loading="lazy"/>
         <div style={{position:"absolute",inset:0,background:"linear-gradient(180deg,transparent 50%,rgba(10,10,11,0.7) 100%)"}}/>
         <div style={{position:"absolute",top:16,left:16,display:"flex",gap:6}}>
-          <span style={{...sf(9,600),letterSpacing:0.8,color:C.s3+"D9",padding:"4px 10px",borderRadius:8,background:"rgba(0,0,0,0.4)",backdropFilter:"blur(12px)",textTransform:"uppercase"}}>{car.body}</span>
+          <span style={{...sf(9,600),letterSpacing:0.8,color:C.s3+"D9",padding:"4px 10px",borderRadius:8,background:"rgba(0,0,0,0.4)",backdropFilter:"blur(12px)",textTransform:"none"}}>{car.body}</span>
           <span style={{...sf(9,500),color:C.s5,padding:"4px 8px",borderRadius:8,background:"rgba(0,0,0,0.4)",backdropFilter:"blur(12px)"}}>{car.drive}</span>
         </div>
         <div style={{position:"absolute",top:16,right:16}}>
@@ -147,7 +148,7 @@ function CarCard(p){
         </div>
         <div style={{position:"absolute",bottom:14,left:16,display:"flex",alignItems:"center",gap:6}}>
           <div style={{width:16,height:2,borderRadius:1,background:"rgba(255,255,255,0.4)"}}/>
-          <span style={{...sf(9,500),letterSpacing:2,color:"rgba(255,255,255,0.4)",textTransform:"uppercase"}}>{car.brand}</span>
+          <span style={{...sf(9,500),letterSpacing:0,color:"rgba(255,255,255,0.4)",textTransform:"none"}}>{car.brand}</span>
         </div>
       </div>
       <div style={{padding:"20px 22px 24px",display:"flex",flexDirection:"column",flex:1}}>
@@ -321,7 +322,7 @@ input[type="date"]::-webkit-inner-spin-button,input[type="date"]::-webkit-outer-
 
       {/* Header */}
       <div style={{paddingTop:100,paddingBottom:40,textAlign:"center",opacity:loaded?1:0,transform:loaded?"translateY(0)":"translateY(16px)",transition:"all 1s cubic-bezier(0.16,1,0.3,1)"}}>
-        <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:16}}>Alfred Concierge</p>
+        <p style={{...sf(10,500),color:C.s7,letterSpacing:0,textTransform:"none",marginBottom:16}}>Alfred Concierge</p>
         <h1 className="ec-title" style={{...sf(48,700),letterSpacing:-2,lineHeight:1.06,marginBottom:12}}>Exotic Cars</h1>
         <p style={{...sf(16,400),color:C.s5}}>Browse supercars, classics and chauffeured options.</p>
       </div>
@@ -332,19 +333,19 @@ input[type="date"]::-webkit-inner-spin-button,input[type="date"]::-webkit-outer-
           <div style={{height:1,background:"linear-gradient(90deg,transparent,rgba(244,244,245,0.06) 30%,rgba(244,244,245,0.1) 50%,rgba(244,244,245,0.06) 70%,transparent)",marginTop:-24,marginLeft:-28,marginRight:-28,marginBottom:20}}/>
           <div className="search-bar">
             <div>
-              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:1.5,textTransform:"uppercase",marginBottom:8}}>Location</label>
+              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:0,textTransform:"none",marginBottom:8}}>Location</label>
               <FilterDrop value={city} options={CITIES} comingSoon={COMING_SOON_CITIES} onChange={setCity} icon={<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={C.s4} strokeWidth="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>}/>
             </div>
             <div>
-              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:1.5,textTransform:"uppercase",marginBottom:8}}>Pickup</label>
+              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:0,textTransform:"none",marginBottom:8}}>Pickup</label>
               <DarkDatePicker value={pickup} onChange={function(v){setPickup(v)}} label="Pickup"/>
             </div>
             <div>
-              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:1.5,textTransform:"uppercase",marginBottom:8}}>Return</label>
+              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:0,textTransform:"none",marginBottom:8}}>Return</label>
               <DarkDatePicker value={returnD} onChange={function(v){setReturnD(v)}} label="Return" align="right"/>
             </div>
             <div>
-              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:1.5,textTransform:"uppercase",marginBottom:8}}>Duration</label>
+              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:0,textTransform:"none",marginBottom:8}}>Duration</label>
               <div style={{...inputS,display:"flex",alignItems:"center",justifyContent:"center",gap:8,background:C.gn+"0A",border:"1px solid "+C.gn+"20"}}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={C.gn} strokeWidth="1.5" strokeLinecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                 <span style={{...sf(11,600),color:C.gn}}>{days} day{days!==1?"s":""}</span>
@@ -396,7 +397,7 @@ input[type="date"]::-webkit-inner-spin-button,input[type="date"]::-webkit-outer-
       {/* CTA */}
       <section ref={ctaRef} style={{padding:"100px 0 120px",position:"relative"}}><div style={ecDiv}/>
         <div style={{textAlign:"center",maxWidth:500,margin:"0 auto",padding:"0 40px"}}>
-          <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:20,opacity:ctaVis?1:0,transition:"all 0.8s ease"}}>Concierge</p>
+          <p style={{...sf(10,500),color:C.s7,letterSpacing:0,textTransform:"none",marginBottom:20,opacity:ctaVis?1:0,transition:"all 0.8s ease"}}>Concierge</p>
           <h2 style={{...sf(40,600),letterSpacing:-1.5,lineHeight:1.1,marginBottom:16,opacity:ctaVis?1:0,transform:ctaVis?"translateY(0)":"translateY(24px)",transition:"all 0.9s ease 0.15s"}}>Can't find<br/>your dream car?</h2>
           <p style={{...sf(15,400),color:C.s5,lineHeight:1.7,marginBottom:36,opacity:ctaVis?1:0,transition:"opacity 0.8s ease 0.3s"}}>Tell Alfred what you're looking for. We check suitable supplier options for your city and dates, then confirm the vehicle and final terms.</p>
           <div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap",opacity:ctaVis?1:0,transform:ctaVis?"translateY(0)":"translateY(16px)",transition:"all 0.9s ease 0.4s"}}>
@@ -407,7 +408,7 @@ input[type="date"]::-webkit-inner-spin-button,input[type="date"]::-webkit-outer-
       </section>
 
       <footer style={{borderTop:"1px solid "+C.bd,padding:"36px 40px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-        <div style={{display:"flex",alignItems:"center",gap:10}}><Mark size={20} color={C.s7}/><span style={{...sf(10),color:C.s7,letterSpacing:4,textTransform:"uppercase"}}>Alfred ©2026</span></div>
+        <div style={{display:"flex",alignItems:"center",gap:10}}><Mark size={20} color={C.s7}/><span style={{...sf(10),color:C.s7,letterSpacing:0,textTransform:"none"}}>Alfred ©2026</span></div>
         <div style={{display:"flex",gap:20}}>
           <a href="/" style={{...sf(11),color:C.s6,transition:"color 0.3s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s6}}>Home</a>
           <a href="/catalog" style={{...sf(11),color:C.s6,transition:"color 0.3s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s6}}>Catalog</a>

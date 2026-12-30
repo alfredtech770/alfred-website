@@ -5,8 +5,8 @@ import SEOHead from "../components/SEOHead";
 import { supabase } from "../lib/supabase";
 import { hotelJsonLd } from "../lib/jsonld";
 
-var sf=function(s,w){return{fontFamily:"-apple-system,'SF Pro Display','Helvetica Neue',sans-serif",fontSize:s,fontWeight:w||400,WebkitFontSmoothing:"antialiased"}};
-var C={bg:"#0A0A0B",el:"#18181B",srf:"#1F1F23",bd:"#2C2C31",s1:"#F4F4F5",s2:"#E4E4E7",s3:"#D4D4D8",s4:"#A1A1AA",s5:"#71717A",s6:"#52525B",s7:"#3F3F46",gn:"#34C759"};
+var sf=function(s,w){return{fontFamily:"-apple-system,'SF Pro Display','Helvetica Neue',sans-serif",fontSize:s<13?13:s,fontWeight:w||400,WebkitFontSmoothing:"antialiased"}};
+var C={bg:"#0A0A0B",el:"#18181B",srf:"#1F1F23",bd:"#2C2C31",s1:"#F4F4F5",s2:"#E4E4E7",s3:"#D4D4D8",s4:"#A1A1AA",s5:"#A1A1A8",s6:"#8E8E96",s7:"#3F3F46",gn:"#34C759"};
 
 function Mark(p){return <span aria-hidden style={{width:p.size,height:p.size,border:"1px solid rgba(255,255,255,0.18)",borderRadius:"50%",display:"inline-flex",alignItems:"center",justifyContent:"center",...sf(8,500),color:p.color||C.s1}}>A</span>}
 // Callback-ref based visibility: re-attaches the observer whenever the DOM node mounts,
@@ -263,7 +263,7 @@ export default function HotelDetailPage(){
             {/* Alfred's Note (description) */}
             {V.description&&<div ref={noteRef} style={{paddingTop:32,marginBottom:40}}>
               {secDiv}
-              <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32,opacity:noteVis?1:0,transition:"all 0.8s ease"}}>From your concierge</p>
+              <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32,opacity:noteVis?1:0,transition:"all 0.8s ease"}}>From your concierge</p>
               <div style={{borderRadius:24,border:"1px solid "+C.bd,background:C.el,padding:"36px 32px",position:"relative",overflow:"hidden",opacity:noteVis?1:0,transform:noteVis?"translateY(0)":"translateY(24px)",transition:"all 0.9s cubic-bezier(0.16,1,0.3,1) 0.15s"}}>
                 <div style={{position:"absolute",top:0,left:0,right:0,height:1,background:"linear-gradient(90deg,transparent,rgba(244,244,245,0.06) 30%,rgba(244,244,245,0.1) 50%,rgba(244,244,245,0.06) 70%,transparent)"}}/>
                 <div style={{position:"absolute",bottom:20,right:24,opacity:0.025}}><Mark size={100} color={C.s1}/></div>
@@ -291,13 +291,13 @@ export default function HotelDetailPage(){
 
                 {/* Check-in */}
                 <div style={{marginBottom:14}}>
-                  <div style={{...sf(9,600),letterSpacing:1.5,color:C.s7,textTransform:"uppercase",marginBottom:6}}>Check-in</div>
+                  <div style={{...sf(9,600),letterSpacing:1.5,color:C.s6,textTransform:"uppercase",marginBottom:6}}>Check-in</div>
                   <DarkDatePicker value={date} onChange={function(v){setDate(v)}} label="Check-in" align="center"/>
                 </div>
 
                 {/* Nights */}
                 <div style={{marginBottom:14}}>
-                  <div style={{...sf(9,600),letterSpacing:1.5,color:C.s7,textTransform:"uppercase",marginBottom:6}}>Nights</div>
+                  <div style={{...sf(9,600),letterSpacing:1.5,color:C.s6,textTransform:"uppercase",marginBottom:6}}>Nights</div>
                   <div style={{display:"flex",gap:4}}>
                     {["1","2","3","5","7+"].map(function(n){var active=nights===n;return <div key={n} onClick={function(){setNights(n)}} style={{flex:1,textAlign:"center",padding:"10px 0",borderRadius:10,background:active?"rgba(244,244,245,0.06)":"transparent",border:"1px solid "+(active?"rgba(244,244,245,0.12)":C.bd),cursor:"pointer",...sf(12,active?600:400),color:active?C.s1:C.s6,transition:"all 0.2s"}}>{n}</div>})}
                   </div>
@@ -305,7 +305,7 @@ export default function HotelDetailPage(){
 
                 {/* Guests */}
                 <div style={{marginBottom:18}}>
-                  <div style={{...sf(9,600),letterSpacing:1.5,color:C.s7,textTransform:"uppercase",marginBottom:6}}>Guests</div>
+                  <div style={{...sf(9,600),letterSpacing:1.5,color:C.s6,textTransform:"uppercase",marginBottom:6}}>Guests</div>
                   <div style={{display:"flex",gap:4}}>
                     {["1","2","3","4+"].map(function(g){var active=guests===g;return <div key={g} onClick={function(){setGuests(g)}} style={{flex:1,textAlign:"center",padding:"10px 0",borderRadius:10,background:active?"rgba(244,244,245,0.06)":"transparent",border:"1px solid "+(active?"rgba(244,244,245,0.12)":C.bd),cursor:"pointer",...sf(13,active?600:400),color:active?C.s1:C.s6,transition:"all 0.2s"}}>{g}</div>})}
                   </div>
@@ -374,7 +374,7 @@ export default function HotelDetailPage(){
       {/* At a Glance */}
       <div ref={factsRef} className="page-wrap" style={{paddingTop:60,marginBottom:40}}>
         {secDiv}
-        <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32,opacity:factsVis?1:0,transition:"all 0.8s ease"}}>At a Glance</p>
+        <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32,opacity:factsVis?1:0,transition:"all 0.8s ease"}}>At a Glance</p>
         <div className="facts-g" style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr 1fr",gap:12,opacity:factsVis?1:0,transform:factsVis?"translateY(0)":"translateY(20px)",transition:"all 0.9s ease 0.15s"}}>
           {facts.map(function(f,i){return(<div key={i} style={{padding:"22px 22px",borderRadius:20,background:C.el,border:"1px solid "+C.bd,transition:"border-color 0.3s"}} onMouseEnter={function(e){e.currentTarget.style.borderColor=C.s7}} onMouseLeave={function(e){e.currentTarget.style.borderColor=C.bd}}>
             <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}><span style={{fontSize:16,color:C.s4}}>{f.icon}</span><span style={{...sf(12),color:C.s5}}>{f.label}</span></div>
@@ -387,7 +387,7 @@ export default function HotelDetailPage(){
       {V.rooms&&V.rooms.length>0&&<div ref={roomsRef} className="page-wrap" style={{paddingTop:60,marginBottom:40}}>
         {secDiv}
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:32,marginBottom:14}}>
-          <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",opacity:roomsVis?1:0,transition:"all 0.8s ease"}}>Rooms & Suites</p>
+          <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",opacity:roomsVis?1:0,transition:"all 0.8s ease"}}>Rooms & Suites</p>
           <span style={{...sf(12),color:C.s6,opacity:roomsVis?1:0}}>{V.rooms.length} categories</span>
         </div>
         <p style={{...sf(13),color:C.s5,marginBottom:18,opacity:roomsVis?1:0,transition:"all 0.8s ease 0.1s"}}>Tap any room to request the best available rate from your Alfred concierge.</p>
@@ -416,7 +416,7 @@ export default function HotelDetailPage(){
       {/* What's Included (amenities + perks combined card) */}
       {((V.amenities&&V.amenities.length>0)||(V.perks&&V.perks.length>0))&&<div ref={amenRef} className="page-wrap" style={{paddingTop:60,marginBottom:40}}>
         {secDiv}
-        <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32,opacity:amenVis?1:0,transition:"all 0.8s ease"}}>What's Included</p>
+        <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32,opacity:amenVis?1:0,transition:"all 0.8s ease"}}>What's Included</p>
         <div style={{borderRadius:20,background:C.el,border:"1px solid "+C.bd,padding:"28px 30px",opacity:amenVis?1:0,transform:amenVis?"translateY(0)":"translateY(20px)",transition:"all 0.9s ease 0.15s"}}>
           {V.amenities&&V.amenities.length>0&&<>
             <div style={{...sf(11,600),color:C.s5,letterSpacing:1.5,textTransform:"uppercase",marginBottom:12}}>Amenities</div>

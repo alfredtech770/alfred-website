@@ -155,7 +155,7 @@ export default function ContactPage(){
         {label:"Contact", href:"/contact", active:true}
       ]}/>
 
-      <Hero mobile={mobile} height={mobile ? 460 : 580}>
+      <Hero photo="sunset" mobile={mobile} height={mobile ? 460 : 580}>
         <div style={{
           height:"100%", display:"flex", flexDirection:"column", justifyContent:"flex-end",
           padding: mobile ? "0 22px 56px" : "0 56px 80px", maxWidth:1200, margin:"0 auto"

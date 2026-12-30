@@ -5,6 +5,7 @@ import SEOHead from "../components/SEOHead";
 import CatalogSeoBody from "../components/CatalogSeoBody";
 import { T, type } from "../lib/brand";
 import { BrandNav, Eyebrow, GlassCard, useMobile } from "../components/brand";
+import { smallImage } from "../lib/siteMedia";
 
 var DESTINATIONS = ["Miami","Paris","Ibiza","Saint-Tropez","Mykonos","Dubai","London"];
 
@@ -56,7 +57,7 @@ function HotelCard({hotel, rate, ratePending, checkin, checkout, adults}){
       style={{display:"flex",flexDirection:"column",textDecoration:"none",borderRadius:18,overflow:"hidden",background:T.surf1,border:`0.5px solid ${hover?T.border2:T.border}`,cursor:"pointer",transition:"transform 260ms ease, border-color 260ms ease",transform:hover?"translateY(-4px)":"none"}}
     >
       <div style={{position:"relative",height:220,overflow:"hidden",background:T.surf2}}>
-        <img src={hotel.hero_image_url||""} alt={hotel.name+" in "+(hotel.city||hotel.neighborhood||"Alfred's catalog")} loading="lazy" style={{width:"100%",height:"100%",objectFit:"cover",transition:"transform 500ms ease",transform:hover?"scale(1.04)":"scale(1)"}}/>
+        <img src={smallImage(hotel.hero_image_url,760)||""} alt={hotel.name+" in "+(hotel.city||hotel.neighborhood||"Alfred's catalog")} loading="lazy" style={{width:"100%",height:"100%",objectFit:"cover",transition:"transform 500ms ease",transform:hover?"scale(1.04)":"scale(1)"}}/>
         {hotel.status==="coming_soon"&&<div style={{position:"absolute",top:12,left:12,padding:"5px 10px",borderRadius:8,background:"rgba(10,10,11,0.72)",backdropFilter:"blur(10px)",...type.kicker(),color:T.text}}>Coming soon</div>}
         <div style={{position:"absolute",top:12,right:12,padding:"5px 9px",borderRadius:8,background:"rgba(10,10,11,0.72)",backdropFilter:"blur(10px)",...type.caption(),color:T.text}}>{hotel.star_rating||5} star</div>
         <div style={{position:"absolute",bottom:0,left:0,right:0,height:80,background:"linear-gradient(transparent,rgba(0,0,0,0.82))"}}/>

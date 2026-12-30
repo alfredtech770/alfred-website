@@ -9,6 +9,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { T, type } from "../lib/brand";
+import { SiteHeader } from "./Site";
 
 /* ──────────────────────────────────────────────────────────────────────
  * SerifWordmark — mirrors `SerifWordmark` in OnboardingPrimitives.swift.
@@ -48,25 +49,8 @@ export function SilverText({children, style}){
   );
 }
 
-/* ──────────────────────────────────────────────────────────────────────
- * FilmGrain — mirrors `FilmGrain` in HomeView.swift. SVG turbulence noise
- * overlaid at 0.5 opacity. Subtle analog/film texture. Use behind hero
- * sections only — too much grain on body content reduces legibility.
- * ──────────────────────────────────────────────────────────────────── */
-export function FilmGrain({opacity}){
-  var o = opacity == null ? 0.18 : opacity;
-  return (
-    <div aria-hidden style={{
-      position:"absolute", inset:0, pointerEvents:"none",
-      mixBlendMode:"overlay", opacity:o,
-      backgroundImage:`url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1   0 0 0 0 1   0 0 0 0 1   0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`,
-      backgroundSize:"260px 260px"
-    }}/>
-  );
-}
-
 /* Public-page hero using the same monochrome editorial shell as home. */
-export function Hero({children, height, scrim, mobile}){
+export function Hero({children, height, scrim, mobile, photo}){
   var h = height || (mobile ? 540 : 680);
   return (
     <div style={{
@@ -76,7 +60,11 @@ export function Hero({children, height, scrim, mobile}){
       background: T.bg
     }}>
       <div style={{position:"absolute", inset:0, background:T.heroGlow}}/>
-      <FilmGrain opacity={0.05}/>
+      {photo && <picture>
+        <source media="(max-width:700px)" srcSet={"/img/"+photo+"-m.webp"}/>
+        <img src={"/img/"+photo+".webp"} alt="" style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover"}}/>
+      </picture>}
+      {photo && <div style={{position:"absolute",inset:0,background:"linear-gradient(90deg,rgba(10,10,11,0.74),rgba(10,10,11,0.3) 60%,rgba(10,10,11,0.1))"}}/>}
       {scrim !== false && <div style={{
         position:"absolute", inset:0,
         background:"linear-gradient(180deg, rgba(10,10,11,0) 35%, rgba(10,10,11,0.46) 78%, rgba(10,10,11,0.8) 100%)"
@@ -86,66 +74,9 @@ export function Hero({children, height, scrim, mobile}){
   );
 }
 
-/* ──────────────────────────────────────────────────────────────────────
- * BrandNav — sticky top nav matching the iOS app's header pattern. Wordmark
- * left, link group right, glass background with film grain.
- * ──────────────────────────────────────────────────────────────────── */
-export function BrandNav({links, mobile}){
-  return (
-    <nav aria-label="Primary" style={{
-      position:"sticky", top:0, zIndex:50,
-      padding: mobile ? "14px 20px" : "17px 44px",
-      display:"flex", alignItems:"center", justifyContent:"space-between",
-      background:"rgba(10,10,11,0.86)",
-      backdropFilter:"saturate(140%) blur(18px)",
-      WebkitBackdropFilter:"saturate(140%) blur(18px)",
-      borderBottom:`0.5px solid ${T.border2}`
-    }}>
-      <a href="/" aria-label="Alfred Concierge home" style={{display:"flex", alignItems:"center", gap:10, textDecoration:"none"}}>
-        <span aria-hidden style={{width:22,height:22,border:"1px solid "+T.border2,borderRadius:"50%",display:"inline-flex",alignItems:"center",justifyContent:"center",...type.kicker(),color:T.text,fontSize:8}}>A</span>
-        {!mobile && <span style={{...type.kicker(), color:T.text, letterSpacing:3.2}}>ALFRED</span>}
-      </a>
-      <div style={{display:"flex", alignItems:"center", gap: mobile ? 12 : 24}}>
-        {links.map(function(l){
-          return <a key={l.href} href={l.href} style={{
-            ...type.kicker(), color: l.active ? T.text : T.textMid,
-            textDecoration:"none", letterSpacing:mobile?1.15:1.6,
-            fontSize:mobile?8:9
-          }}>{l.label}</a>;
-        })}
-      </div>
-    </nav>
-  );
-}
-
-/* Fixed catalogue navigation shared by every inventory page. It keeps the
- * catalogue shell visually aligned with the public site while leaving room
- * for the catalogue pages' existing fixed-position search experiences. */
-export function CatalogBrandNav({active}){
-  var links=[
-    {label:"Catalog",href:"/catalog"},
-    {label:"Destinations",href:"/#destinations"},
-    {label:"How it works",href:"/how-it-works",optional:true},
-    {label:"Contact",href:"/contact"}
-  ];
-  return <>
-    <style>{`@media(max-width:620px){.alfred-catalog-nav{padding:14px 18px!important}.alfred-catalog-wordmark,.alfred-catalog-optional{display:none!important}.alfred-catalog-links{gap:13px!important}.alfred-catalog-links a{font-size:8px!important;letter-spacing:1px!important}}`}</style>
-    <nav className="alfred-catalog-nav" aria-label="Primary" style={{
-      position:"fixed",top:0,left:0,right:0,zIndex:100,padding:"17px 40px",
-      display:"flex",alignItems:"center",justifyContent:"space-between",
-      background:"rgba(10,10,11,0.9)",backdropFilter:"saturate(140%) blur(18px)",
-      WebkitBackdropFilter:"saturate(140%) blur(18px)",borderBottom:`0.5px solid ${T.border2}`
-    }}>
-      <a href="/" aria-label="Alfred Concierge home" style={{display:"flex",alignItems:"center",gap:10,textDecoration:"none"}}>
-        <span aria-hidden style={{width:22,height:22,border:"1px solid "+T.border2,borderRadius:"50%",display:"inline-flex",alignItems:"center",justifyContent:"center",...type.kicker(),color:T.text,fontSize:8}}>A</span>
-        <span className="alfred-catalog-wordmark" style={{...type.kicker(),color:T.text,letterSpacing:3.2}}>ALFRED</span>
-      </a>
-      <div className="alfred-catalog-links" style={{display:"flex",alignItems:"center",gap:24}}>
-        {links.map(function(link){return <a key={link.href} className={link.optional?"alfred-catalog-optional":undefined} href={link.href} aria-current={link.label===active?"page":undefined} style={{...type.kicker(),color:link.label===active?T.text:T.textMid,textDecoration:"none",letterSpacing:1.5,fontSize:9}}>{link.label}</a>;})}
-      </div>
-    </nav>
-  </>;
-}
+/* Every public page shares one header (components/Site.jsx). */
+export function BrandNav(){ return <SiteHeader/>; }
+export function CatalogBrandNav({active}){ return <SiteHeader mode="fixed" active={active}/>; }
 
 /* ──────────────────────────────────────────────────────────────────────
  * SectionHeader — mirrors HomeView.SectionHeader. Mono kicker in dim,
@@ -177,15 +108,15 @@ export function PrimaryCTA({children, href, onClick, fullWidth, size}){
   var style = {
     display:"inline-flex", alignItems:"center", justifyContent:"center", gap:8,
     padding: pad, borderRadius:12,
-    background:T.surf1, color:T.text,
+    background:"#FFFFFF", color:"#0A0A0B",
     ...type.button(),
-    border:`0.5px solid ${T.border2}`, cursor:"pointer", textDecoration:"none",
+    border:"0", cursor:"pointer", textDecoration:"none",
     boxShadow: "none",
     transition:"transform 220ms cubic-bezier(0.16,1,0.3,1), box-shadow 220ms ease",
     width: fullWidth ? "100%" : "auto"
   };
-  var onEnter = function(e){ e.currentTarget.style.transform="translateY(-2px)"; e.currentTarget.style.background=T.surf2; };
-  var onLeave = function(e){ e.currentTarget.style.transform="translateY(0)"; e.currentTarget.style.background=T.surf1; };
+  var onEnter = function(e){ e.currentTarget.style.transform="translateY(-2px)"; e.currentTarget.style.background="#E6E6E8"; };
+  var onLeave = function(e){ e.currentTarget.style.transform="translateY(0)"; e.currentTarget.style.background="#FFFFFF"; };
   if(href){
     var external = /^https?:\/\//.test(href);
     return <a href={href} target={external?"_blank":undefined} rel={external?"noopener noreferrer":undefined} style={style} onMouseEnter={onEnter} onMouseLeave={onLeave}>{children}</a>;
@@ -280,7 +211,7 @@ export function Eyebrow({children, color, dot, accent}){
     <span style={{
       display:"inline-flex", alignItems:"center", gap:6,
       ...type.kicker(),
-      color: c, letterSpacing:1.6
+      color: c
     }}>
       {dot && <span aria-hidden style={{
         width:6, height:6, borderRadius:"50%",

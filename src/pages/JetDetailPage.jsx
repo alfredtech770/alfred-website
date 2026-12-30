@@ -3,8 +3,8 @@ import { useParams } from "react-router-dom";
 import DarkDatePicker from "../components/DarkDatePicker";
 import SEOHead from "../components/SEOHead";
 
-var sf=function(s,w){return{fontFamily:"-apple-system,'SF Pro Display','Helvetica Neue',sans-serif",fontSize:s,fontWeight:w||400,WebkitFontSmoothing:"antialiased"}};
-var C={bg:"#0A0A0B",el:"#18181B",srf:"#1F1F23",bd:"#2C2C31",s1:"#F4F4F5",s2:"#E4E4E7",s3:"#D4D4D8",s4:"#A1A1AA",s5:"#71717A",s6:"#52525B",s7:"#3F3F46",gn:"#34C759",red:"#FF453A",gold:"#FFD60A"};
+var sf=function(s,w){return{fontFamily:"-apple-system,'SF Pro Display','Helvetica Neue',sans-serif",fontSize:s<13?13:s,fontWeight:w||400,WebkitFontSmoothing:"antialiased"}};
+var C={bg:"#0A0A0B",el:"#18181B",srf:"#1F1F23",bd:"#2C2C31",s1:"#F4F4F5",s2:"#E4E4E7",s3:"#D4D4D8",s4:"#A1A1AA",s5:"#A1A1A8",s6:"#8E8E96",s7:"#3F3F46",gn:"#34C759",red:"#FF453A",gold:"#FFD60A"};
 function dateFromToday(offset){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);return d.toISOString().split("T")[0]}
 
 function Mark(p){return(<svg width={p.size} height={p.size} viewBox="0 0 100 100" fill="none" style={{display:"block"}}><text x="50" y="80" textAnchor="middle" fontFamily="'Times New Roman','Didot','Bodoni 72',Georgia,serif" fontSize="92" fontStyle="italic" fontWeight="500" fill={p.color||C.s1}>A</text></svg>)}
@@ -228,7 +228,7 @@ function AirportSearch(p){
               <div style={{...sf(13,500),color:C.s1}}>{a.city}<span style={{...sf(11,400),color:C.s5,marginLeft:6}}>({a.code})</span></div>
               <div style={{...sf(10,400),color:C.s6,marginTop:2}}>{a.name}</div>
             </div>
-            <span style={{...sf(9,400),color:C.s7,whiteSpace:"nowrap"}}>{a.country}</span>
+            <span style={{...sf(9,400),color:C.s6,whiteSpace:"nowrap"}}>{a.country}</span>
           </div>
         })}
         {q.length>0&&results.length===0&&<div style={{padding:"16px 14px",textAlign:"center",...sf(12,400),color:C.s6}}>No airports found</div>}
@@ -794,7 +794,7 @@ export default function JetDetailPage(){
             </div>
             <div ref={noteRef} style={{paddingTop:32,marginBottom:40}}>
               {secDiv}
-              <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32,opacity:noteVis?1:0,transition:"all 0.8s ease"}}>Alfred's Note</p>
+              <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32,opacity:noteVis?1:0,transition:"all 0.8s ease"}}>Alfred's Note</p>
               <div style={{borderRadius:24,border:"1px solid "+C.bd,background:C.el,padding:"36px 32px",position:"relative",overflow:"hidden",opacity:noteVis?1:0,transform:noteVis?"translateY(0)":"translateY(24px)",transition:"all 0.9s cubic-bezier(0.16,1,0.3,1) 0.15s"}}>
                 <div style={{position:"absolute",top:0,left:0,right:0,height:1,background:"linear-gradient(90deg,transparent,rgba(244,244,245,0.06) 30%,rgba(244,244,245,0.1) 50%,rgba(244,244,245,0.06) 70%,transparent)"}}/>
                 <div style={{position:"absolute",bottom:20,right:24,opacity:0.025}}><Mark size={100} color={C.s1}/></div>
@@ -816,14 +816,14 @@ export default function JetDetailPage(){
                 {/* Route */}
                 <div style={{display:"flex",gap:8,marginBottom:14,alignItems:"flex-end"}}>
                   <div style={{flex:1}}>
-                    <div style={{...sf(9,600),letterSpacing:1.5,color:C.s7,textTransform:"uppercase",marginBottom:6}}>From</div>
+                    <div style={{...sf(9,600),letterSpacing:1.5,color:C.s6,textTransform:"uppercase",marginBottom:6}}>From</div>
                     <AirportSearch value={from} onChange={setFrom} small displayShort/>
                   </div>
                   <div onClick={function(){var t=from;setFrom(to);setTo(t)}} style={{width:32,height:32,borderRadius:"50%",background:C.srf,border:"1px solid "+C.bd,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",flexShrink:0,marginBottom:4}}>
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={C.s5} strokeWidth="1.5" strokeLinecap="round"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
                   </div>
                   <div style={{flex:1}}>
-                    <div style={{...sf(9,600),letterSpacing:1.5,color:C.s7,textTransform:"uppercase",marginBottom:6}}>To</div>
+                    <div style={{...sf(9,600),letterSpacing:1.5,color:C.s6,textTransform:"uppercase",marginBottom:6}}>To</div>
                     <AirportSearch value={to} onChange={setTo} small displayShort/>
                   </div>
                 </div>
@@ -833,12 +833,12 @@ export default function JetDetailPage(){
                 </div>
                 {/* Date */}
                 <div style={{marginBottom:14}}>
-                  <div style={{...sf(9,600),letterSpacing:1.5,color:C.s7,textTransform:"uppercase",marginBottom:6}}>Departure</div>
+                  <div style={{...sf(9,600),letterSpacing:1.5,color:C.s6,textTransform:"uppercase",marginBottom:6}}>Departure</div>
                   <DarkDatePicker value={date} onChange={function(v){setDate(v)}} label="Date"/>
                 </div>
                 {/* Passengers */}
                 <div style={{marginBottom:18}}>
-                  <div style={{...sf(9,600),letterSpacing:1.5,color:C.s7,textTransform:"uppercase",marginBottom:6}}>Passengers</div>
+                  <div style={{...sf(9,600),letterSpacing:1.5,color:C.s6,textTransform:"uppercase",marginBottom:6}}>Passengers</div>
                   <div style={{display:"flex",gap:4}}>
                     {["2","4","6","10","16+"].map(function(g){var active=pax===g;return <div key={g} onClick={function(){setPax(g)}} style={{flex:1,textAlign:"center",padding:"10px 0",borderRadius:10,background:active?"rgba(244,244,245,0.06)":"transparent",border:"1px solid "+(active?"rgba(244,244,245,0.12)":C.bd),cursor:"pointer",...sf(13,active?600:400),color:active?C.s1:C.s6,transition:"all 0.2s"}}>{g}</div>})}
                   </div>
@@ -864,7 +864,7 @@ export default function JetDetailPage(){
       {/* Specs */}
       <div ref={specsRef} className="page-wrap" style={{paddingTop:60,marginBottom:40}}>
         {secDiv}
-        <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:24,marginTop:32,opacity:specsVis?1:0,transition:"all 0.8s ease"}}>Performance & Cabin</p>
+        <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",marginBottom:24,marginTop:32,opacity:specsVis?1:0,transition:"all 0.8s ease"}}>Performance & Cabin</p>
         <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10,marginBottom:14,opacity:specsVis?1:0,transform:specsVis?"translateY(0)":"translateY(20px)",transition:"all 0.9s ease 0.1s"}}>
           {[{emoji:"🌍",value:J.range.split(" ")[0],unit:"km",label:"Range"},{emoji:"⚡",value:J.speed,unit:"",label:"Max Speed"},{emoji:"☁️",value:J.ceiling.replace(" ft",""),unit:"ft",label:"Ceiling"}].map(function(s,i){
             return(<div key={i} style={{padding:"24px 16px",borderRadius:20,background:C.el,border:"1px solid "+C.bd,textAlign:"center",transition:"border-color 0.3s"}} onMouseEnter={function(e){e.currentTarget.style.borderColor=C.s7}} onMouseLeave={function(e){e.currentTarget.style.borderColor=C.bd}}><div style={{fontSize:22,marginBottom:10}}>{s.emoji}</div><div style={{display:"flex",alignItems:"baseline",justifyContent:"center",gap:3}}><span style={{...sf(28,700),color:C.s1}}>{s.value}</span>{s.unit&&<span style={{...sf(13),color:C.s4}}>{s.unit}</span>}</div><div style={{...sf(10,500),color:C.s5,letterSpacing:0.8,textTransform:"uppercase",marginTop:6}}>{s.label}</div></div>);
@@ -878,7 +878,7 @@ export default function JetDetailPage(){
       {/* Cabin Configuration */}
       <div ref={cabinRef} className="page-wrap" style={{paddingTop:60,marginBottom:40}}>
         {secDiv}
-        <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:24,marginTop:32,opacity:cabinVis?1:0,transition:"all 0.8s ease"}}>Cabin Configuration</p>
+        <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",marginBottom:24,marginTop:32,opacity:cabinVis?1:0,transition:"all 0.8s ease"}}>Cabin Configuration</p>
         <div style={{borderRadius:20,background:C.el,border:"1px solid "+C.bd,padding:"32px 24px",opacity:cabinVis?1:0,transform:cabinVis?"translateY(0)":"translateY(20px)",transition:"all 0.9s ease 0.15s",overflow:"hidden"}}>
           <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:20}}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={C.s4} strokeWidth="1.5" strokeLinecap="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
@@ -902,7 +902,7 @@ export default function JetDetailPage(){
       {/* What's Included */}
       <div ref={inclRef} className="page-wrap" style={{paddingTop:60,marginBottom:40}}>
         {secDiv}
-        <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:24,marginTop:32,opacity:inclVis?1:0,transition:"all 0.8s ease"}}>What's Included</p>
+        <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",marginBottom:24,marginTop:32,opacity:inclVis?1:0,transition:"all 0.8s ease"}}>What's Included</p>
         <div style={{borderRadius:20,background:C.el,border:"1px solid "+C.bd,padding:"18px 20px",opacity:inclVis?1:0,transform:inclVis?"translateY(0)":"translateY(20px)",transition:"all 0.9s ease 0.15s"}}>
           {J.included.map(function(item,i){return(<div key={i}>{i>0&&<div style={{height:0.5,background:C.bd}}/>}<div style={{display:"flex",alignItems:"center",gap:12,padding:"13px 4px"}}><div style={{width:24,height:24,borderRadius:8,background:C.srf,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={C.gn} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div><span style={{...sf(13,500),color:C.s1}}>{item}</span></div></div>)})}
         </div>
@@ -911,7 +911,7 @@ export default function JetDetailPage(){
       {/* Sample Routes */}
       <div ref={routesRef} className="page-wrap" style={{paddingTop:60,marginBottom:40}}>
         {secDiv}
-        <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:24,marginTop:32,opacity:routesVis?1:0,transition:"all 0.8s ease"}}>Sample Routes & Estimates</p>
+        <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",marginBottom:24,marginTop:32,opacity:routesVis?1:0,transition:"all 0.8s ease"}}>Sample Routes & Estimates</p>
         <div className="routes-grid" style={{opacity:routesVis?1:0,transform:routesVis?"translateY(0)":"translateY(20px)",transition:"all 0.9s ease 0.15s"}}>
           {J.routes.map(function(r,i){return(
             <div key={i} style={{padding:"22px 22px",borderRadius:20,background:C.el,border:"1px solid "+C.bd,transition:"border-color 0.3s",cursor:"pointer"}} onMouseEnter={function(e){e.currentTarget.style.borderColor=C.s7}} onMouseLeave={function(e){e.currentTarget.style.borderColor=C.bd}}>
@@ -934,7 +934,7 @@ export default function JetDetailPage(){
       <section ref={ctaRef} style={{padding:"120px 0 100px",position:"relative"}}>
         <div style={{position:"absolute",top:0,left:"10%",right:"10%",height:1,background:"linear-gradient(90deg,transparent,"+C.bd+",transparent)"}}/>
         <div style={{textAlign:"center",maxWidth:500,margin:"0 auto",padding:"0 40px"}}>
-          <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:20,opacity:ctaVis?1:0,transition:"all 0.8s ease"}}>Charter</p>
+          <p style={{...sf(10,500),color:C.s6,letterSpacing:5,textTransform:"uppercase",marginBottom:20,opacity:ctaVis?1:0,transition:"all 0.8s ease"}}>Charter</p>
           <h2 style={{...sf(44,600),letterSpacing:-1.5,lineHeight:1.1,opacity:ctaVis?1:0,transform:ctaVis?"translateY(0)":"translateY(24px)",transition:"all 0.9s ease 0.15s"}}>Ready to fly<br/>the Global 7500?</h2>
           <p style={{...sf(15,400),color:C.s5,lineHeight:1.7,marginTop:16,marginBottom:36,opacity:ctaVis?1:0,transition:"opacity 0.8s ease 0.3s"}}>Tell Alfred your route and dates. Quote within the hour, wheels up when you say.</p>
           <a href={requestUrl} target="_blank" rel="noopener noreferrer" style={{textDecoration:"none",display:"inline-flex",alignItems:"center",gap:8,padding:"16px 36px",borderRadius:14,background:C.s1,cursor:"pointer",...sf(14,600),color:C.bg,opacity:ctaVis?1:0,transform:ctaVis?"translateY(0)":"translateY(16px)",transition:"all 0.9s ease 0.4s"}} onMouseEnter={function(e){e.currentTarget.style.transform="translateY(-3px)";e.currentTarget.style.boxShadow="0 12px 40px rgba(244,244,245,0.1)"}} onMouseLeave={function(e){e.currentTarget.style.transform="translateY(0)";e.currentTarget.style.boxShadow="none"}}>Request Quote<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12H19M12 5L19 12L12 19"/></svg></a>
@@ -943,7 +943,7 @@ export default function JetDetailPage(){
       </section>
 
       <footer style={{borderTop:"1px solid "+C.bd,padding:"36px 40px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-        <div style={{display:"flex",alignItems:"center",gap:10}}><Mark size={20} color={C.s7}/><span style={{...sf(10),color:C.s7,letterSpacing:4,textTransform:"uppercase"}}>Alfred ©2026</span></div>
+        <div style={{display:"flex",alignItems:"center",gap:10}}><Mark size={20} color={C.s7}/><span style={{...sf(10),color:C.s6,letterSpacing:4,textTransform:"uppercase"}}>Alfred ©2026</span></div>
         <div style={{display:"flex",gap:20}}>
           <a href="/" style={{...sf(11),color:C.s6,transition:"color 0.3s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s6}}>Home</a>
           <a href="/catalog/jets" style={{...sf(11),color:C.s6,transition:"color 0.3s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s6}}>Jets</a>

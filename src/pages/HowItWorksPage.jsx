@@ -112,7 +112,7 @@ export default function HowItWorksPage(){
         {label:"Contact", href:"/contact"}
       ]}/>
 
-      <Hero mobile={mobile} height={mobile ? 480 : 620}>
+      <Hero photo="restaurants" mobile={mobile} height={mobile ? 480 : 620}>
         <div style={{
           height:"100%", display:"flex", flexDirection:"column", justifyContent:"flex-end",
           padding: mobile ? "0 22px 56px" : "0 56px 80px", maxWidth:1200, margin:"0 auto"

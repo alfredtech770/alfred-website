@@ -206,7 +206,7 @@ export default function PricingPage(){
       ]}/>
 
       {/* ─── HERO ─────────────────────────────────────────────────── */}
-      <Hero mobile={mobile} height={mobile ? 480 : 620} scrim={true}>
+      <Hero photo="yachts-big" mobile={mobile} height={mobile ? 480 : 620} scrim={true}>
         <div style={{
           height:"100%", display:"flex", flexDirection:"column", justifyContent:"flex-end",
           padding: mobile ? "0 22px 56px" : "0 56px 80px", maxWidth:1200, margin:"0 auto"

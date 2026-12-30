@@ -5,11 +5,11 @@ import DarkDatePicker from "../components/DarkDatePicker";
 import SEOHead, { SEO } from "../components/SEOHead";
 import CatalogSeoBody from "../components/CatalogSeoBody";
 import { CatalogBrandNav } from "../components/brand";
-import { yachtMoney, yachtPrices } from "../lib/yachtFleet.mjs";
+import { YachtCard } from "../components/YachtFleet";
 
 
-var sf=function(s,w){return{fontFamily:"-apple-system,'SF Pro Display','Helvetica Neue',sans-serif",fontSize:s,fontWeight:w||400,WebkitFontSmoothing:"antialiased"}};
-var C={bg:"#0A0A0B",el:"#18181B",srf:"#1F1F23",bd:"#2C2C31",s1:"#F4F4F5",s2:"#E4E4E7",s3:"#D4D4D8",s4:"#A1A1AA",s5:"#71717A",s6:"#52525B",s7:"#3F3F46",gn:"#34C759",gold:"#FFD60A"};
+var sf=function(s,w){return{fontFamily:"-apple-system,'SF Pro Display','Helvetica Neue',sans-serif",fontSize:s<13?13:s,fontWeight:w||400,WebkitFontSmoothing:"antialiased"}};
+var C={bg:"#0A0A0B",el:"#18181B",srf:"#1F1F23",bd:"#2C2C31",s1:"#F4F4F5",s2:"#E4E4E7",s3:"#D4D4D8",s4:"#A1A1AA",s5:"#A1A1A8",s6:"#8E8E96",s7:"#3F3F46",gn:"#34C759",gold:"#FFD60A"};
 function dateFromToday(offset){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);return d.toISOString().split("T")[0]}
 
 function Mark(p){return(<svg width={p.size} height={p.size} viewBox="0 0 100 100" fill="none" style={{display:"block"}}><text x="50" y="80" textAnchor="middle" fontFamily="'Times New Roman','Didot','Bodoni 72',Georgia,serif" fontSize="92" fontStyle="italic" fontWeight="500" fill={p.color||C.s1}>A</text></svg>)}
@@ -53,97 +53,11 @@ function FilterDrop(p){
               {active&&<div style={{width:4,height:4,borderRadius:"50%",background:C.gn}}/>}
               {opt}
             </div>
-            {soon&&<span style={{...sf(8,600),color:"rgba(255,255,255,0.25)",letterSpacing:1,textTransform:"uppercase",padding:"2px 6px",borderRadius:4,border:"1px solid rgba(255,255,255,0.08)"}}>Soon</span>}
+            {soon&&<span style={{...sf(8,600),color:"rgba(255,255,255,0.85)",letterSpacing:0,textTransform:"none",padding:"2px 6px",borderRadius:4,border:"1px solid rgba(255,255,255,0.08)"}}>Soon</span>}
           </div>
         })}
       </div>}
     </div>
-  );
-}
-
-function YachtCard(p){
-  var [hover,setHover]=useState(false);
-  var y=p.yacht;
-  var price=y.price_4hr||y.price_weekday_4hr||null;
-  var yp=yachtPrices(y);var other=yp.h8?[yp.h8,"8 hours"]:yp.day?[yp.day.replace(" / day",""),"per day"]:yp.week?[yp.week.replace(" per week",""),"per week"]:null;
-  var hasImg=!!y.hero_image_url;
-  return(
-    <a href={"/catalog/yachts/"+(y.slug||y.id)} style={{display:"block",textDecoration:"none",borderRadius:24,background:C.el,border:"1px solid "+(hover?C.s7:C.bd),overflow:"hidden",cursor:"pointer",transform:hover?"translateY(-6px)":"translateY(0)",boxShadow:hover?"0 20px 60px rgba(0,0,0,0.4)":"0 4px 20px rgba(0,0,0,0.15)",transition:"all 0.5s cubic-bezier(0.16,1,0.3,1)",opacity:1,animation:p.vis?"fadeIn 0.6s ease "+(0.05+p.i*0.06)+"s both":"none",touchAction:"manipulation",WebkitTapHighlightColor:"transparent"}} onPointerEnter={function(e){if(e.pointerType==="mouse")setHover(true)}} onPointerLeave={function(e){if(e.pointerType==="mouse")setHover(false)}}>
-      <div style={{height:220,position:"relative",overflow:"hidden",background:hasImg?"transparent":"linear-gradient(135deg,#0f1923,#1a2535)"}}>
-        {hasImg
-          ? <img src={y.hero_image_url} alt={y.name} loading="lazy" style={{width:"100%",height:"100%",objectFit:"cover",transform:hover?"scale(1.05)":"scale(1)",transition:"transform 0.6s ease"}}/>
-          : <div style={{width:"100%",height:"100%",display:"flex",alignItems:"center",justifyContent:"center",flexDirection:"column",gap:10}}>
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="1" strokeLinecap="round"><path d="M2 20c2-1 4-1 6 0s4 1 6 0 4-1 6 0"/><path d="M4 18l1.7-10.2a1 1 0 01.9-.8h10.8a1 1 0 01.9.8L20 18"/><path d="M12 4v4"/></svg>
-            </div>
-        }
-        <div style={{position:"absolute",inset:0,background:"linear-gradient(180deg,transparent 30%,rgba(10,10,11,0.85) 100%)"}}/>
-        <div style={{position:"absolute",top:16,left:16,display:"flex",gap:6,flexWrap:"wrap"}}>
-          {y.size_ft&&<span style={{...sf(9,600),letterSpacing:0.8,color:C.s3+"D9",padding:"4px 10px",borderRadius:8,background:"rgba(0,0,0,0.45)",backdropFilter:"blur(12px)",textTransform:"uppercase"}}>{y.size_ft} ft</span>}
-          {y.brand&&<span style={{...sf(9,500),color:C.s5,padding:"4px 8px",borderRadius:8,background:"rgba(0,0,0,0.45)",backdropFilter:"blur(12px)"}}>{y.brand}</span>}
-        </div>
-        <div style={{position:"absolute",top:16,right:16}}>
-          <div style={{display:"flex",alignItems:"center",gap:5,padding:"4px 10px",borderRadius:8,background:"rgba(0,0,0,0.45)",backdropFilter:"blur(12px)"}}>
-            <div style={{width:5,height:5,borderRadius:"50%",background:y.available!==false?C.gn:"#FF453A"}}/>
-            <span style={{...sf(9,500),color:y.available!==false?C.gn:"#FF453A"}}>{y.available!==false?"Request":"On Request"}</span>
-          </div>
-        </div>
-        <div style={{position:"absolute",bottom:14,left:16,display:"flex",alignItems:"center",gap:6}}>
-          <div style={{width:16,height:2,borderRadius:1,background:"rgba(255,255,255,0.35)"}}/>
-          <span style={{...sf(9,500),letterSpacing:2,color:"rgba(255,255,255,0.35)",textTransform:"uppercase"}}>{y.city||y.location||"Charter"}</span>
-        </div>
-      </div>
-
-      <div style={{padding:"20px 22px 24px"}}>
-        <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",marginBottom:6}}>
-          <div style={{flex:1,minWidth:0}}>
-            <h3 style={{...sf(19,600),color:C.s1,marginBottom:4,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{y.name}</h3>
-            <div style={{display:"flex",alignItems:"center",gap:5}}>
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke={C.s6} strokeWidth="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              <span style={{...sf(12),color:C.s5}}>{y.city||y.location||"—"}</span>
-            </div>
-          </div>
-          <div style={{textAlign:"right",flexShrink:0,marginLeft:12}}>
-            {price
-              ? <><div style={{...sf(21,700),color:C.s1}}>{yachtMoney(price,y.city)}</div><div style={{...sf(10),color:C.s6}}>from / 4hr</div></>
-              : other?<><div style={{...sf(15,700),color:C.s1}}>{other[0]}</div><div style={{...sf(10),color:C.s6}}>{other[1]}</div></>:<div style={{...sf(13,500),color:C.s5}}>On request</div>
-            }
-          </div>
-        </div>
-
-        {/* Stat pills */}
-        <div style={{display:"flex",gap:6,marginTop:12}}>
-          {[
-            {v:y.size_ft?y.size_ft+" ft":"—",icon:"📏"},
-            {v:y.max_passengers?y.max_passengers+" pax":"—",icon:"👥"},
-            {v:y.tags&&y.tags.length>0?y.tags[0]:"Charter",icon:"⚓"}
-          ].map(function(s,si){
-            return(
-              <div key={si} style={{flex:1,padding:"9px 0",borderRadius:12,background:C.srf,border:"0.5px solid "+C.bd,textAlign:"center"}}>
-                <div style={{fontSize:11,marginBottom:3}}>{s.icon}</div>
-                <div style={{...sf(11,600),color:C.s1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",padding:"0 4px"}}>{s.v}</div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Tags row */}
-        {y.tags&&y.tags.length>0&&
-          <div style={{display:"flex",gap:5,marginTop:12,flexWrap:"wrap"}}>
-            {y.tags.slice(0,3).map(function(t){
-              return <span key={t} style={{...sf(9,500),color:C.s5,padding:"3px 8px",borderRadius:6,background:C.srf,border:"0.5px solid "+C.bd}}>{t}</span>;
-            })}
-            {y.tags.length>3&&<span style={{...sf(9,400),color:C.s7,padding:"3px 8px"}}>+{y.tags.length-3}</span>}
-          </div>
-        }
-
-        <div style={{marginTop:14,display:"flex",gap:8}}>
-          <div style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:6,padding:"12px 0",borderRadius:12,background:hover?C.s1:"transparent",border:"1px solid "+(hover?C.s1:C.bd),...sf(13,600),color:hover?C.bg:C.s4,transition:"all 0.4s"}}>
-            View Details
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12H19M12 5L19 12L12 19"/></svg>
-          </div>
-        </div>
-      </div>
-    </a>
   );
 }
 
@@ -301,7 +215,7 @@ body::-webkit-scrollbar{width:0}
 
       {/* Header */}
       <div style={{paddingTop:100,paddingBottom:40,textAlign:"center",opacity:loaded?1:0,transform:loaded?"translateY(0)":"translateY(16px)",transition:"all 1s cubic-bezier(0.16,1,0.3,1)"}}>
-        <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:16}}>Alfred Concierge</p>
+        <p style={{...sf(10,500),color:C.s7,letterSpacing:0,textTransform:"none",marginBottom:16}}>Alfred Concierge</p>
         <h1 className="yc-title" style={{...sf(48,700),letterSpacing:-2,lineHeight:1.06,marginBottom:12}}>Yachts</h1>
         <p style={{...sf(16,400),color:C.s5}}>Browse vessels for day and multi-day charter requests.</p>
       </div>
@@ -312,19 +226,19 @@ body::-webkit-scrollbar{width:0}
           <div style={{height:1,background:"linear-gradient(90deg,transparent,rgba(244,244,245,0.06) 30%,rgba(244,244,245,0.1) 50%,rgba(244,244,245,0.06) 70%,transparent)",marginTop:-24,marginLeft:-28,marginRight:-28,marginBottom:20}}/>
           <div className="search-bar">
             <div>
-              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:1.5,textTransform:"uppercase",marginBottom:8}}>Location</label>
+              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:0,textTransform:"none",marginBottom:8}}>Location</label>
               <FilterDrop value={location} options={locations} comingSoon={comingSoonCities} onChange={setLocation} icon={<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={C.s4} strokeWidth="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>}/>
             </div>
             <div>
-              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:1.5,textTransform:"uppercase",marginBottom:8}}>Charter Date</label>
+              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:0,textTransform:"none",marginBottom:8}}>Charter Date</label>
               <DarkDatePicker value={charter} onChange={function(v){setCharter(v)}} label="Charter Date"/>
             </div>
             <div>
-              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:1.5,textTransform:"uppercase",marginBottom:8}}>Return</label>
+              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:0,textTransform:"none",marginBottom:8}}>Return</label>
               <DarkDatePicker value={returnD} onChange={function(v){setReturnD(v)}} label="Return" align="right"/>
             </div>
             <div>
-              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:1.5,textTransform:"uppercase",marginBottom:8}}>Duration</label>
+              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:0,textTransform:"none",marginBottom:8}}>Duration</label>
               <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:"0 16px",height:40,borderRadius:12,background:C.gn+"0A",border:"1px solid "+C.gn+"20",boxSizing:"border-box"}}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={C.gn} strokeWidth="1.5" strokeLinecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                 <span style={{...sf(11,600),color:C.gn}}>{days} day{days!==1?"s":""}</span>
@@ -362,7 +276,7 @@ body::-webkit-scrollbar{width:0}
         }
 
         {!error&&fetching&&
-          <div className="yc-grid">
+          <div className="al-root al-yachts">
             {[0,1,2,3,4,5].map(function(i){return <SkeletonCard key={i}/>})}
           </div>
         }
@@ -378,7 +292,7 @@ body::-webkit-scrollbar{width:0}
         {!error&&!fetching&&filtered.length>0&&
           <div className="yc-grid">
             {filtered.map(function(y,i){
-              return <YachtCard key={y.id} yacht={y} i={i} vis={gridVis}/>;
+              return <YachtCard key={y.id} yacht={y} showCity/>;
             })}
           </div>
         }
@@ -393,7 +307,7 @@ body::-webkit-scrollbar{width:0}
       <footer style={{padding:"40px",display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:16}}>
         <div style={{display:"flex",alignItems:"center",gap:10}}>
           <Mark size={14} color={C.s7}/>
-          <span style={{...sf(10,400),color:C.s7,letterSpacing:4,textTransform:"uppercase"}}>Alfred ©2026</span>
+          <span style={{...sf(10,400),color:C.s7,letterSpacing:0,textTransform:"none"}}>Alfred ©2026</span>
         </div>
         <div style={{display:"flex",gap:24}}>
           <a href="/" style={{...sf(11,400),color:C.s6,transition:"color 0.3s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s6}}>Home</a>

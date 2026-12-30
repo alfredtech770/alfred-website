@@ -10,13 +10,13 @@ export var T = {
 
   /* ─── Text hierarchy (alpha overlays on bg) ──────────────────────── */
   text: "#FAFAFA",
-  textMid: "rgba(250,250,250,0.62)",
-  textDim: "rgba(250,250,250,0.38)",
+  textMid: "rgba(250,250,250,0.74)",
+  textDim: "rgba(250,250,250,0.6)",
   textFaint: "rgba(250,250,250,0.22)",
 
   /* ─── Accents ───────────────────────────────────────────────────── */
   silver: "#DCDCE0",
-  silverDim: "#868689",
+  silverDim: "#A1A1A6",
   gold: "#DCDCE0",
   warm: "#DCDCE0",
   warmDim: "#868689",
@@ -79,23 +79,23 @@ export var type = {
   heroSerif: function(){ return {fontFamily:SANS, fontSize:64, fontWeight:600, letterSpacing:-3.2, lineHeight:0.98, WebkitFontSmoothing:"antialiased"}; },
   heroSerifMobile: function(){ return {fontFamily:SANS, fontSize:40, fontWeight:600, letterSpacing:-1.9, lineHeight:1, WebkitFontSmoothing:"antialiased"}; },
   pageSerif: function(){ return {fontFamily:SANS, fontSize:40, fontWeight:600, letterSpacing:-1.5, lineHeight:1.05, WebkitFontSmoothing:"antialiased"}; },
-  sectionSerif: function(){ return {fontFamily:SANS, fontSize:28, fontWeight:600, letterSpacing:-0.9, lineHeight:1.12, WebkitFontSmoothing:"antialiased"}; },
+  sectionSerif: function(){ return {fontFamily:SANS, fontSize:"clamp(28px,3.4vw,42px)", fontWeight:600, letterSpacing:-0.9, lineHeight:1.12, WebkitFontSmoothing:"antialiased"}; },
   cardSerif: function(size){ return {fontFamily:SANS, fontSize:size||19, fontWeight:600, letterSpacing:-0.45, lineHeight:1.2, WebkitFontSmoothing:"antialiased"}; },
   italicSerif: function(size){ return {fontFamily:SANS, fontSize:size||28, fontWeight:600, fontStyle:"normal", letterSpacing:-0.7, WebkitFontSmoothing:"antialiased"}; },
 
   // Body
-  body: function(){ return {fontFamily:SANS, fontSize:13, fontWeight:400, letterSpacing:-0.05, lineHeight:1.7, WebkitFontSmoothing:"antialiased"}; },
-  bodyLg: function(){ return {fontFamily:SANS, fontSize:15, fontWeight:400, letterSpacing:-0.05, lineHeight:1.75, WebkitFontSmoothing:"antialiased"}; },
-  bodySm: function(){ return {fontFamily:SANS, fontSize:12, fontWeight:400, letterSpacing:0, lineHeight:1.55, WebkitFontSmoothing:"antialiased"}; },
+  body: function(){ return {fontFamily:SANS, fontSize:16, fontWeight:400, letterSpacing:-0.05, lineHeight:1.6, WebkitFontSmoothing:"antialiased"}; },
+  bodyLg: function(){ return {fontFamily:SANS, fontSize:17, fontWeight:400, letterSpacing:-0.05, lineHeight:1.6, WebkitFontSmoothing:"antialiased"}; },
+  bodySm: function(){ return {fontFamily:SANS, fontSize:15, fontWeight:400, letterSpacing:0, lineHeight:1.5, WebkitFontSmoothing:"antialiased"}; },
 
   // CTA / button
   button: function(){ return {fontFamily:SANS, fontSize:14, fontWeight:600, letterSpacing:-0.1, WebkitFontSmoothing:"antialiased"}; },
   buttonSm: function(){ return {fontFamily:SANS, fontSize:13, fontWeight:500, letterSpacing:-0.1, WebkitFontSmoothing:"antialiased"}; },
 
-  // Kicker / eyebrow / metadata (mono, uppercase, wide tracking)
-  kicker: function(){ return {fontFamily:MONO, fontSize:9, fontWeight:400, letterSpacing:1.5, textTransform:"uppercase", WebkitFontSmoothing:"antialiased"}; },
-  kickerLg: function(){ return {fontFamily:MONO, fontSize:10, fontWeight:400, letterSpacing:1.4, textTransform:"uppercase", WebkitFontSmoothing:"antialiased"}; },
-  caption: function(){ return {fontFamily:MONO, fontSize:9, fontWeight:400, letterSpacing:0.8, WebkitFontSmoothing:"antialiased"}; }
+  // Kicker / eyebrow / metadata (quiet sans labels)
+  kicker: function(){ return {fontFamily:SANS, fontSize:14, fontWeight:500, letterSpacing:0, WebkitFontSmoothing:"antialiased"}; },
+  kickerLg: function(){ return {fontFamily:SANS, fontSize:15, fontWeight:500, letterSpacing:0, WebkitFontSmoothing:"antialiased"}; },
+  caption: function(){ return {fontFamily:SANS, fontSize:13, fontWeight:400, letterSpacing:0, WebkitFontSmoothing:"antialiased"}; }
 };
 
 export var fonts = {SERIF, SANS, MONO};
