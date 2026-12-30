@@ -43,6 +43,8 @@ Alfred provides a browsable catalog and concierge request service. A visitor can
 - Best restaurants in Miami: https://alfredconcierge.app/best/best-restaurants-miami
 - Best steakhouses in Miami: https://alfredconcierge.app/best/steakhouses-miami
 - Best sushi and Japanese restaurants in Miami: https://alfredconcierge.app/best/sushi-restaurants-miami
+- Yacht rental prices in Miami, by size and hours: https://alfredconcierge.app/best/yacht-rental-miami-prices
+- Yacht charter in Miami, full list: https://alfredconcierge.app/city/miami/yachts
 - Hard-to-book restaurants in Paris, ranked by real concierge requests: https://alfredconcierge.app/best/hard-to-book-restaurants-paris
 - Best restaurants in Paris: https://alfredconcierge.app/best/best-restaurants-paris
 - Exotic car rental in Miami: https://alfredconcierge.app/best/exotic-car-rental-miami

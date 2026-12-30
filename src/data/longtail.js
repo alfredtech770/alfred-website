@@ -70,6 +70,7 @@ var LONGTAIL = {
       }
     ],
     related: [
+      { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" },
       { label: "Best Restaurants in Miami", href: "/best/best-restaurants-miami" },
       { label: "Best Steakhouses in Miami", href: "/best/steakhouses-miami" },
       { label: "Best Sushi in Miami", href: "/best/sushi-restaurants-miami" },
@@ -101,6 +102,7 @@ var LONGTAIL = {
       { q: "Can Alfred help with a same-night reservation in Miami?", a: "Yes, you can send a same-day request. Confirmation depends on current venue availability, party size and flexibility on time or neighborhood." }
     ],
     related: [
+      { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" },
       { label: "Best Steakhouses in Miami", href: "/best/steakhouses-miami" },
       { label: "Best Sushi in Miami", href: "/best/sushi-restaurants-miami" },
       { label: "Best Italian Restaurants in Miami", href: "/best/italian-restaurants-miami" },
@@ -131,6 +133,7 @@ var LONGTAIL = {
       { q: "Which Miami steakhouse has a Michelin star?", a: "Michelin distinctions can change. Check the current Michelin Guide for the official status, then use Alfred to request an available seating option." }
     ],
     related: [
+      { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" },
       { label: "Best Restaurants in Miami", href: "/best/best-restaurants-miami" },
       { label: "Best Italian Restaurants in Miami", href: "/best/italian-restaurants-miami" },
       { label: "Exotic Car Rental in Miami", href: "/best/exotic-car-rental-miami" }
@@ -161,6 +164,7 @@ var LONGTAIL = {
       { q: "Can I request Nobu or Zuma Miami through Alfred?", a: "You can send Alfred a request for any venue listed in the catalog. The concierge confirms current availability and, if needed, proposes comparable alternatives." }
     ],
     related: [
+      { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" },
       { label: "Best Restaurants in Miami", href: "/best/best-restaurants-miami" },
       { label: "Best Steakhouses in Miami", href: "/best/steakhouses-miami" },
       { label: "Best Italian Restaurants in Miami", href: "/best/italian-restaurants-miami" }
@@ -224,6 +228,34 @@ var LONGTAIL = {
     ]
   },
 
+  "yacht-rental-miami-prices": {
+    table: "yachts",
+    city: "Miami",
+    h1: "How Much Does It Cost to Rent a Yacht in Miami?",
+    title: "Yacht Rental Miami Prices by Size and Hours | Alfred",
+    description: "What a yacht really costs in Miami: prices for 4 and 8 hours by boat size, what is included, what is extra, and every yacht you can request with Alfred.",
+    keywords: "yacht rental miami price, how much to rent a yacht in miami, miami yacht charter cost, boat rental miami with captain, yacht for a day miami",
+    intro: [],
+    sections: [
+      { h: "What changes the price", p: "Size matters most, then hours, then the model. Newer designs and power catamarans cost more than older flybridge yachts of the same length. Longer charters cost less per hour: 8 hours is cheaper than booking 4 hours twice." },
+      { h: "What to budget on top", p: "Food and alcoholic drinks are not included. Many Miami operators suggest a crew tip of 15 to 20 percent. Ask Alfred to confirm on your quote whether tax is included and whether a refundable deposit applies." },
+      { h: "Which size to choose", p: "Under 40 ft suits a small group that wants to swim and move fast. From 50 to 60 ft you get a cabin, shade and an upper deck on flybridge models. Above 60 ft there is more space to eat and relax. Guest limits are often the same on a 50 ft and a 100 ft yacht, so the extra money buys space and toys, not more people." },
+      { h: "Where you can go", p: "Popular stops are the Star Island homes, the Miami skyline and the sandbars at Haulover and off Key Biscayne. Sandbar water is shallow, so larger yachts anchor in deeper water nearby. The captain decides the route on the day, based on weather and tide." }
+    ],
+    filter: function(r){
+      return !!r && r.is_active!==false && r.city==="Miami" && !!r.slug;
+    },
+    faqs: [
+      { q: "Do I need a boating licence to rent a yacht in Miami?", a: "Not for the yachts in this list: every one comes with a captain and crew." },
+      { q: "Is it cheaper to book more hours?", a: "Per hour, yes. The 8 hour price in the table is lower than two separate 4 hour charters on the same yacht." }
+    ],
+    related: [
+      { label: "All yachts in Miami", href: "/city/miami/yachts" },
+      { label: "Exotic Car Rental in Miami", href: "/best/exotic-car-rental-miami" },
+      { label: "Best Restaurants in Miami", href: "/best/best-restaurants-miami" }
+    ]
+  },
+
   "exotic-car-rental-miami": {
     table: "cars",
     city: "Miami",
@@ -247,6 +279,7 @@ var LONGTAIL = {
       { q: "Can I request a Lamborghini or Ferrari in Miami for a day?", a: "Yes. Send the date, preferred model and delivery location. Alfred checks current one-day options and returns the supplier's full terms." }
     ],
     related: [
+      { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" },
       { label: "Rent a Lamborghini in Miami", href: "/best/lamborghini-rental-miami" },
       { label: "Rent a Ferrari in Miami", href: "/best/ferrari-rental-miami" },
       { label: "Rent a Rolls-Royce in Miami", href: "/best/rolls-royce-rental-miami" },
@@ -277,6 +310,7 @@ var LONGTAIL = {
       { q: "Do I need a deposit to rent a Lamborghini in Miami?", a: "Deposit and eligibility requirements vary by vehicle and supplier. Alfred confirms the amount, payment method, insurance and licence requirements before booking." }
     ],
     related: [
+      { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" },
       { label: "Exotic Car Rental in Miami", href: "/best/exotic-car-rental-miami" },
       { label: "Rent a Ferrari in Miami", href: "/best/ferrari-rental-miami" },
       { label: "Rent a Rolls-Royce in Miami", href: "/best/rolls-royce-rental-miami" }
@@ -306,6 +340,7 @@ var LONGTAIL = {
       { q: "What are the requirements to rent a Ferrari in Miami?", a: "Age, licence, insurance, deposit and payment requirements vary by vehicle and supplier. Alfred confirms the exact terms before booking." }
     ],
     related: [
+      { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" },
       { label: "Exotic Car Rental in Miami", href: "/best/exotic-car-rental-miami" },
       { label: "Rent a Lamborghini in Miami", href: "/best/lamborghini-rental-miami" },
       { label: "Rent a Rolls-Royce in Miami", href: "/best/rolls-royce-rental-miami" }
@@ -335,6 +370,7 @@ var LONGTAIL = {
       { q: "Can I request a Rolls-Royce for a Miami wedding?", a: "Yes. Send the date, venues, schedule, vehicle count, color preference and chauffeur requirements. Alfred returns available options and the supplier's terms." }
     ],
     related: [
+      { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" },
       { label: "Exotic Car Rental in Miami", href: "/best/exotic-car-rental-miami" },
       { label: "Rent a Lamborghini in Miami", href: "/best/lamborghini-rental-miami" },
       { label: "Rent a Ferrari in Miami", href: "/best/ferrari-rental-miami" }

@@ -49,6 +49,7 @@ async function fetchAll(url, key, table, select) {
   return rows;
 }
 
+let fleet = null; // src/lib/yachtFleet.mjs, shared with the React pages
 async function loadCatalog() {
   const env = { ...readEnvFiles(), ...process.env };
   const url = (env.VITE_SUPABASE_URL || "").replace(/\/$/, "");
@@ -63,6 +64,7 @@ async function loadCatalog() {
     fetchAll(url, key, "wellness", "*")
   ]);
   const live = (rows) => rows.filter((r) => r.is_active !== false);
+  fleet = await import(require("url").pathToFileURL(path.join(ROOT, "src", "lib", "yachtFleet.mjs")).href);
   const data = { restaurants: new Map(), cars: new Map(), hotels: new Map(), clubs: new Map(), yachts: new Map(), wellness: new Map(), lists: { restaurants: live(restaurants), cars: live(cars), hotels: live(hotels), clubs: live(clubs), yachts: live(yachts).filter((y) => y.slug), wellness: live(wellness).filter((w) => w.slug) } };
   for (const r of restaurants) if (r.slug) data.restaurants.set(r.slug, r);
   for (const c of live(cars)) {
@@ -437,14 +439,18 @@ function yachtPage(y, slug, data) {
   const n = String(y.name || "").replace(/\s+/g, " ").trim(), city = y.city || "Miami";
   const where = y.location && !String(y.location).toLowerCase().includes(city.toLowerCase()) ? `${y.location}, ${city}` : (y.location || city);
   const guests = y.max_passengers || y.capacity;
-  const durations = [["4 hours", y.price_4hr || y.price_weekday_4hr], ["6 hours", y.price_6hr || y.price_weekday_6hr], ["8 hours", y.price_8hr || y.price_weekday_8hr], ["12 hours", y.price_12hr], ["24 hours", y.price_24hr], ["Full day", y.price_per_day], ["Week", y.price_per_week]].filter(([, v]) => v);
-  const fromN = durations.length ? Math.min(...durations.map(([, v]) => Number(v)).filter(Boolean)) : null;
-  const from = fromN ? money(fromN, city) : null;
+  const durations = [["4 hours", y.price_4hr || y.price_weekday_4hr], ["6 hours", y.price_6hr || y.price_weekday_6hr], ["8 hours", y.price_8hr || y.price_weekday_8hr], ["12 hours", y.price_12hr], ["24 hours", y.price_per_day ? null : y.price_24hr], ["Full day", fleet.yachtPrices(y).day], ["Week", fleet.yachtPrices(y).week]].filter(([, v]) => v);
+  const nums = durations.map(([, v]) => Number(v)).filter(Boolean);
+  const fromN = nums.length ? Math.min(...nums) : null;
+  // Day and week prices are text ("From €85,000 per week"): keep the first amount.
+  const longP = fromN ? null : (fleet.yachtPrices(y).day || fleet.yachtPrices(y).week || "").match(/[€$][\d,]+/);
+  const longUnit = fleet.yachtPrices(y).day ? "day" : "week";
+  const from = fromN ? money(fromN, city) : longP ? `${longP[0]} per ${longUnit}` : null;
   const included = items(y.whats_included || y.includes), excluded = items(y.not_included), amenities = items(y.amenities);
   const length = y.size_ft ? `${y.size_ft} ft` : (y.length_meters ? `${y.length_meters} m` : null);
 
   const faqs = [];
-  if (from) faqs.push({ q: `How much does it cost to charter the ${n} in ${city}?`, a: `Charters of the ${n} start from about ${from}${durations[0] ? ` for ${durations.find(([, v]) => Number(v) === fromN)[0]}` : ""}. The final price depends on the date, duration and extras, and Alfred confirms it before you pay.` });
+  if (from) faqs.push({ q: `How much does it cost to charter the ${n} in ${city}?`, a: `Charters of the ${n} start from about ${from}${fromN ? ` for ${durations.find(([, v]) => Number(v) === fromN)[0]}` : ""}. The final price depends on the date, duration and extras, and Alfred confirms it before you pay.` });
   if (guests) faqs.push({ q: `How many guests can the ${n} take?`, a: `Up to ${guests} guests.` });
   if (included.length) faqs.push({ q: `What is included in the ${n} charter?`, a: included.slice(0, 10).join(", ") + "." });
   if (y.security_deposit) faqs.push({ q: `Is there a security deposit?`, a: `Yes, a refundable security deposit of about ${money(y.security_deposit, city)}.` });
@@ -462,7 +468,7 @@ function yachtPage(y, slug, data) {
   ]);
   const description = trimSentence(`Charter the ${n}${length ? `, a ${length} ${y.yacht_type || "yacht"}` : ""} in ${city}${guests ? ` for up to ${guests} guests` : ""}.${from ? ` From ${from}.` : ""} Prices, inclusions and booking through Alfred Concierge on WhatsApp.`);
 
-  const priceTable = durations.length ? `<h2>${esc(n)} charter prices</h2><table><thead><tr><th>Duration</th><th>Price</th></tr></thead><tbody>${durations.map(([d, v]) => `<tr><td>${esc(d)}</td><td>${esc(money(v, city))}</td></tr>`).join("")}</tbody></table><p>Guide prices. Alfred confirms the live rate, fuel, crew and extras before you pay.</p>` : "";
+  const priceTable = durations.length ? `<h2>${esc(n)} charter prices</h2><table><thead><tr><th>Duration</th><th>Price</th></tr></thead><tbody>${durations.map(([d, v]) => `<tr><td>${esc(d)}</td><td>${esc(Number(v) ? money(v, city) : v)}</td></tr>`).join("")}</tbody></table><p>Guide prices. Alfred confirms the live rate, fuel, crew and extras before you pay.</p>` : "";
   const body = `
 <nav><a href="/" style="${S.a}">Alfred</a> › <a href="/catalog/yachts" style="${S.a}">Yacht charters</a> › <a href="/city/${slugify(city)}/yachts" style="${S.a}">${esc(city)}</a></nav>
 <h1>${esc(n)} yacht charter in ${esc(city)}</h1>
@@ -476,7 +482,7 @@ ${excluded.length ? `<h2>Not included</h2><ul>${excluded.map((x) => `<li>${esc(x
 ${amenities.length ? `<h2>On board</h2><p>${esc(amenities.join(", "))}</p>` : ""}
 ${ctaBlock(`Book the ${n}`, `Send Alfred your date, duration and number of guests. We confirm with the captain and send you the final quote.`, `Hi Alfred, I'd like to charter the ${n} in ${city}. Date: , hours: , guests: `)}
 ${faqBlock(faqs)}
-${related(`More yachts to charter in ${city}`, links)}`;
+${related(`More yachts to charter in ${city}`, [[`All yachts in ${city}`, `/city/${slugify(city)}/yachts`]].concat(yachtGuides(city, data), links))}`;
 
   const prices = durations.map(([, v]) => Number(v)).filter(Boolean);
   const ld = [
@@ -559,6 +565,58 @@ function carRows(cars, data) {
   }
   return out;
 }
+function yachtBandTable(rows, city) {
+  if (!fleet.hasHourlyPrices(rows)) return "";
+  const m = (n) => (n ? fleet.yachtMoney(n, city) : "On request");
+  return `<h2>${esc(city)} yacht prices by size</h2><p>Taken from the yachts in Alfred's catalog. Alfred confirms the final price for your date.</p><table><thead><tr><th>Size</th><th>Yachts</th><th>4 hours from</th><th>4 hours, typical</th><th>8 hours from</th></tr></thead><tbody>${fleet.priceBands(rows).map((b) => `<tr><td>${esc(b.label)}</td><td>${b.count}</td><td>${esc(m(b.from4))}</td><td>${esc(m(b.typical4))}</td><td>${esc(m(b.from8))}</td></tr>`).join("")}</tbody></table>`;
+}
+function yachtTable(rows, city) {
+  const cols = fleet.yachtColumns(rows);
+  return `<h2>${rows.length} yachts to charter in ${esc(city)}</h2><table><thead><tr><th>Yacht</th><th>Length</th><th>Guests</th>${cols.map((c) => `<th>${esc(c[1])}</th>`).join("")}<th>Departs from</th></tr></thead><tbody>${rows.map((y) => {
+    const p = fleet.yachtPrices(y);
+    return `<tr><td><a href="/catalog/yachts/${esc(y.slug)}" style="${S.a}">${esc(y.name)}</a></td><td>${esc(fleet.yachtLength(y) || "Ask")}</td><td>${esc(fleet.yachtGuests(y) || "Ask")}</td>${cols.map((c) => `<td>${esc(p[c[0]] || "On request")}</td>`).join("")}<td>${esc(y.location || city)}</td></tr>`;
+  }).join("")}</tbody></table>`;
+}
+const cityYachts = (city, data) => fleet.sortFleet(data.lists.yachts.filter((y) => y.city === city));
+function yachtGuides(city, data) {
+  return Object.entries(data.longtail).filter(([, g]) => g.table === "yachts" && g.city === city).map(([s, g]) => [g.h1, `/best/${s}`]);
+}
+
+function yachtCityPage(city, data) {
+  const rows = cityYachts(city, data);
+  if (!rows.length) return null;
+  const url = `/city/${slugify(city)}/yachts`, h1 = `Yacht charter in ${city}`;
+  const faqs = fleet.fleetFaqs(rows, city), sum = fleet.priceSummary(rows, city);
+  const start = fleet.startingPrice(rows, city), from = start ? start.low : null;
+  const body = `
+<nav><a href="/" style="${S.a}">Alfred</a> › <a href="/catalog/yachts" style="${S.a}">Yacht charters</a> › ${esc(city)}</nav>
+<h1>${esc(h1)}</h1>
+<p>${esc(sum || `${rows.length} yachts to charter in ${city}. Alfred confirms the yacht, date and final price before you pay.`)}</p>
+${related("Guides", yachtGuides(city, data))}
+${yachtBandTable(rows, city)}
+${yachtTable(rows, city)}
+${ctaBlock("Request a yacht", "Tell Alfred your date, number of hours and number of guests. A concierge checks which yachts are free and sends the final quote.", `Hi Alfred, I'd like to charter a yacht in ${city}. Date: , hours: , guests: `)}
+${faqBlock(faqs)}
+${related("More in " + city, [[`Restaurants in ${city}`, `/city/${slugify(city)}/restaurants`], [`Nightlife in ${city}`, `/city/${slugify(city)}/nightlife`], [`Hotels in ${city}`, `/city/${slugify(city)}/hotels`]])}`;
+  const ld = [itemListLd(h1, url, rows.map((y) => [y.name, `/catalog/yachts/${y.slug}`])), crumbs([["Home", "/"], ["Yacht charters", "/catalog/yachts"], [city, url]]), faqLd(faqs)].filter(Boolean);
+  return { meta: { title: `Yacht Charter ${city}: ${rows.length} Yachts${from ? ` from ${from}` : ""} | Alfred`, description: trimSentence(`Compare ${rows.length} yachts to charter in ${city}, with length, guests, ${from ? `prices from ${from} ${start.unit}` : "prices"} and departure point. Request yours on WhatsApp with Alfred Concierge.`), h1 }, body, ld };
+}
+
+function yachtCatalogPage(data) {
+  const cities = [...new Set(data.lists.yachts.map((y) => y.city).filter(Boolean))].map((c) => [c, cityYachts(c, data)]).sort((a, b) => b[1].length - a[1].length);
+  if (!cities.length) return null;
+  const total = cities.reduce((n, c) => n + c[1].length, 0), h1 = "Yacht charters", url = "/catalog/yachts";
+  const body = `
+<nav><a href="/" style="${S.a}">Alfred</a> › Yacht charters</nav>
+<h1>${esc(h1)}</h1>
+<p>${esc(`${total} yachts to charter in ${cities.map((c) => c[0]).join(", ")}. Pick a city to compare size, guests and price, then send Alfred your date.`)}</p>
+${cities.map(([c, rows]) => `<h2><a href="/city/${slugify(c)}/yachts" style="${S.a}">Yacht charter in ${esc(c)}</a></h2><p>${esc(fleet.priceSummary(rows, c) || `${rows.length} yachts.`)}</p><ul>${rows.map((y) => `<li><a href="/catalog/yachts/${esc(y.slug)}" style="${S.a}">${esc(y.name)}</a> (${esc([fleet.yachtLength(y), fleet.yachtGuests(y) ? fleet.yachtGuests(y) + " guests" : ""].filter(Boolean).join(", "))})</li>`).join("")}</ul>`).join("")}
+${related("Guides", cities.flatMap(([c]) => yachtGuides(c, data)))}
+${ctaBlock("Request a yacht", "Tell Alfred the city, date, number of hours and number of guests.", "Hi Alfred, I'd like to charter a yacht. City: , date: , guests: ")}`;
+  const ld = [itemListLd(h1, url, cities.map(([c]) => [`Yacht charter in ${c}`, `/city/${slugify(c)}/yachts`])), crumbs([["Home", "/"], ["Yacht charters", url]])];
+  return { meta: { title: `Yacht Charter: ${total} Yachts in ${cities.map((c) => c[0]).slice(0, 3).join(", ")} | Alfred`, description: `Compare ${total} yachts to charter in ${cities.map((c) => c[0]).join(", ")}, with size, guests and price. Send your date to Alfred Concierge on WhatsApp.`, h1 }, body, ld };
+}
+
 function carTable(rows) {
   if (!rows.length) return "";
   return `<table><thead><tr><th>Car</th><th>From / day</th><th>Week</th><th>Deposit</th><th>Power</th></tr></thead><tbody>${rows.map(({ c, slug, name }) =>
@@ -580,6 +638,7 @@ function itemListLd(name, url, links) {
 
 const GUIDE_TABLES = {
   cars: { list: "cars" },
+  yachts: { list: "yachts" },
   restaurants: { list: "restaurants", href: (r) => `/catalog/dining/${r.slug}`, note: (r) => [r.cuisine, r.neighborhood, r.avg_spend].filter(Boolean).join(", ") },
   accommodations: { list: "hotels", href: (r) => `/catalog/hotels/${r.slug}`, note: (r) => [r.neighborhood, r.star_rating ? `${r.star_rating}★` : null].filter(Boolean).join(", ") }
 };
@@ -600,6 +659,12 @@ function guidePage(slug, data) {
     listHtml = `<h2>${esc(rows.length)} cars to rent${city ? ` in ${esc(city)}` : ""}</h2>${carTable(rows)}`;
     const facts = priceFacts(rows, city || "Miami", cfg.h1.replace(/ Rental in .*$/, "").replace(/^Exotic & Luxury Car$/, "Exotic car"));
     if (facts && faqs.length) faqs[0] = { q: faqs[0].q, a: facts };
+  } else if (cfg.table === "yachts") {
+    const rows = fleet.sortFleet(pool);
+    if (!rows.length) return null;
+    links = rows.map((y) => [y.name, `/catalog/yachts/${y.slug}`]);
+    listHtml = `<p>${esc(fleet.priceSummary(rows, city))}</p>${yachtBandTable(rows, city)}${yachtTable(rows, city)}`;
+    faqs = fleet.fleetFaqs(rows, city).concat(faqs);
   } else {
     const rank = (r) => (cfg.order || []).indexOf(r.slug);
     const rows = pool.filter((r) => r.slug).sort((a, b) => (cfg.order ? rank(a) - rank(b) : (b.rating || 0) - (a.rating || 0))).slice(0, cfg.maxItems || 20);
@@ -613,6 +678,7 @@ function guidePage(slug, data) {
 <h1>${esc(cfg.h1)}</h1>
 ${(cfg.intro || []).map((p) => `<p>${esc(p)}</p>`).join("")}
 ${listHtml}
+${(cfg.sections || []).map((x) => `<h2>${esc(x.h)}</h2><p>${esc(x.p)}</p>`).join("")}
 ${ctaBlock(`Request on WhatsApp`, `Send Alfred your dates and what you are looking for. A concierge confirms availability and the full terms.`, `Hi Alfred, I'm looking at ${cfg.h1}. Dates: `)}
 ${faqBlock(faqs)}
 ${related("Related guides", (cfg.related || []).map((r) => [r.label, r.href]))}`;
@@ -659,6 +725,9 @@ function renderRoute(route, data) {
   const cityCars = route.match(/^\/city\/([^/]+)\/exotic-cars\/?$/);
   if (cityCars) return CITY_NAMES[cityCars[1]] ? carListPage(CITY_NAMES[cityCars[1]], data) : null;
   if (route === "/catalog/exotic-cars") return carListPage(null, data);
+  const cityBoats = route.match(/^\/city\/([^/]+)\/yachts\/?$/);
+  if (cityBoats) return CITY_NAMES[cityBoats[1]] ? yachtCityPage(CITY_NAMES[cityBoats[1]], data) : null;
+  if (route === "/catalog/yachts") return yachtCatalogPage(data);
   const m = route.match(/^\/catalog\/(dining|exotic-cars|hotels|nightlife|yachts|wellness)\/([^/]+)\/?$/);
   if (!m) return null;
   const slug = decodeURIComponent(m[2]);

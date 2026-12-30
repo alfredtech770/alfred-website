@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabase";
 import DarkDatePicker from "../components/DarkDatePicker";
 import SEOHead from "../components/SEOHead";
 import { yachtJsonLd } from "../lib/jsonld";
+import { yachtMoney, yachtPrices, price4, price8 } from "../lib/yachtFleet.mjs";
 
 var sf=function(s,w){return{fontFamily:"-apple-system,'SF Pro Display','Helvetica Neue',sans-serif",fontSize:s,fontWeight:w||400,WebkitFontSmoothing:"antialiased"}};
 var C={bg:"#0A0A0B",el:"#18181B",srf:"#1F1F23",bd:"#2C2C31",s1:"#F4F4F5",s2:"#E4E4E7",s3:"#D4D4D8",s4:"#A1A1AA",s5:"#71717A",s6:"#52525B",s7:"#3F3F46",gn:"#34C759",red:"#FF453A",gold:"#FFD60A"};
@@ -14,7 +15,6 @@ function useVis(ref){var[v,setV]=useState(false);useEffect(function(){var o=null
 
 var TIERS=[{label:"4 hours",hours:4,field:"price_4hr",wkField:"price_weekday_4hr"},{label:"6 hours",hours:6,field:"price_6hr",wkField:"price_weekday_6hr"},{label:"8 hours",hours:8,field:"price_8hr",wkField:"price_weekday_8hr"}];
 function getTier(h){return TIERS.find(function(t){return t.hours===h})||TIERS[0]}
-function getPrice(yacht,tier){return yacht[tier.field]||yacht[tier.wkField]||yacht.price_4hr||yacht.price_weekday_4hr||0}
 
 function dateFromToday(offset){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);return d.toISOString().split("T")[0]}
 
@@ -27,6 +27,8 @@ export default function YachtDetailPage(){
   var [scrollY,setScrollY]=useState(0);
   var [hours,setHours]=useState(4);
   var [pickup,setPickup]=useState(function(){return dateFromToday(2)});
+  /* Only send a date the visitor chose, never the default one. */
+  var [picked,setPicked]=useState(false);
   var [returnD,setReturnD]=useState(function(){return dateFromToday(2)});
   var [lightbox,setLightbox]=useState(false);
   var touchStartX=useRef(0);
@@ -61,8 +63,8 @@ export default function YachtDetailPage(){
   useEffect(function(){if(!yacht) return;var imgs=[];if(yacht.hero_image_url) imgs.push(yacht.hero_image_url);if(yacht.photos_order&&Array.isArray(yacht.photos_order)) yacht.photos_order.forEach(function(u){if(u&&u!==yacht.hero_image_url)imgs.push(u)});if(imgs.length<=1) return;var t=setInterval(function(){setIdx(function(c){return(c+1)%imgs.length})},5000);return function(){clearInterval(t)}},[yacht]);
 
   function pickHours(h){setHours(h)}
-  function pickPickup(v){setPickup(v);setReturnD(v)}
-  function pickReturn(v){setReturnD(v)}
+  function pickPickup(v){setPickup(v);setReturnD(v);setPicked(true)}
+  function pickReturn(v){setReturnD(v);setPicked(true)}
 
   /* Touch/swipe handlers for carousel */
   function handleTouchStart(e){touchStartX.current=e.touches[0].clientX}
@@ -105,7 +107,6 @@ export default function YachtDetailPage(){
     maxPassengers: yacht.max_passengers,
     pricePerDay: yacht.price_4hr || yacht.price_weekday_4hr,
     imgs: yachtImgs.length > 0 ? yachtImgs : [],
-    available: yacht.available !== false,
     isFeatured: yacht.is_featured,
     city: yacht.city,
     location: yacht.location || yacht.city || "Charter",
@@ -126,8 +127,16 @@ export default function YachtDetailPage(){
     alfredTip: "Share your date, duration, group size and preferred route so Alfred can confirm live availability and final terms.",
   };
 
-  var tier=getTier(hours);var total=getPrice(yacht,tier);
-  var requestUrl="https://wa.me/33743713649?text="+encodeURIComponent("Hi Alfred, I'd like to request the "+YACHT.name+" on "+pickup+" for "+hours+" hours. Please confirm availability, inclusions and final pricing.");
+  var tier=getTier(hours);
+  var money=function(n){return yachtMoney(n,yacht.city)};
+  var prices=yachtPrices(yacht);
+  var longPrice=prices.week||prices.day;
+  /* Some cities sell by the day or week, not in 4, 6 and 8 hour slots. */
+  var byHour=!!(price4(yacht)||price8(yacht)||!longPrice);
+  var priceRows=[{label:"4 hr",price:YACHT.price4hr&&money(YACHT.price4hr)},{label:"6 hr",price:YACHT.price6hr&&money(YACHT.price6hr)},{label:"8 hr",price:YACHT.price8hr&&money(YACHT.price8hr)}];
+  if(!byHour)priceRows=[{label:"Full day",price:prices.day},{label:"Week",price:prices.week}].filter(function(x){return x.price});
+  var slotPrice=yacht[tier.field]||yacht[tier.wkField]||0;
+  var requestUrl="https://wa.me/33743713649?text="+encodeURIComponent("Hi Alfred, I'd like to request the "+YACHT.name+(YACHT.city?" in "+YACHT.city:"")+(picked?" on "+pickup:"")+(byHour?" for "+hours+" hours":picked&&returnD!==pickup?" until "+returnD:"")+". Please confirm availability, inclusions and final pricing.");
 
   var navOp=Math.min(scrollY/250,1);var heroY=scrollY*0.25;var heroScale=1+scrollY*0.0003;
   var inputS={padding:"14px 16px",borderRadius:14,background:C.bg,border:"1px solid "+C.bd,color:C.s1,...sf(14,500),outline:"none",width:"100%",colorScheme:"dark",WebkitAppearance:"none",appearance:"none"};
@@ -178,7 +187,7 @@ input[type="date"]{-webkit-appearance:none;appearance:none}
       <nav style={{position:"fixed",top:0,left:0,right:0,zIndex:100,padding:"16px clamp(16px,4vw,40px)",display:"flex",justifyContent:"space-between",alignItems:"center",background:"rgba(10,10,11,"+Math.max(navOp*0.95,0.55)+")",backdropFilter:"blur(24px) saturate(1.3)",borderBottom:"1px solid rgba(44,44,49,"+Math.max(navOp*0.8,0.3)+")"}}>
         <a href="/" style={{display:"flex",alignItems:"center",gap:10}}><Mark size={20} color={C.s1}/><span style={{...sf(11,400),color:C.s4,letterSpacing:6,textTransform:"uppercase"}}>Alfred</span></a>
         <div style={{display:"flex",alignItems:"center",gap:16}}>
-          <a href="/catalog/yachts" style={{...sf(11),color:C.s5,transition:"color 0.3s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s5}}>← All Yachts</a>
+          <a href={yacht.city?"/city/"+yacht.city.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"/yachts":"/catalog/yachts"} style={{...sf(11),color:C.s5,transition:"color 0.3s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s5}}>← All {yacht.city||""} yachts</a>
           <div style={{...sf(12,500),color:C.s1,opacity:Math.min(navOp*2,1),transition:"opacity 0.3s"}}>{YACHT.name}</div>
         </div>
       </nav>
@@ -223,7 +232,6 @@ input[type="date"]{-webkit-appearance:none;appearance:none}
         {/* Tags — top left below nav */}
         <div style={{position:"absolute",top:64,left:16,display:"flex",gap:6,zIndex:10,flexWrap:"wrap"}}>
           <span style={{...sf(9,600),letterSpacing:0.8,color:C.s3+"D9",padding:"4px 10px",borderRadius:8,background:"rgba(0,0,0,0.5)",backdropFilter:"blur(12px)",textTransform:"uppercase"}}>{YACHT.body}</span>
-          {YACHT.available&&<span style={{display:"flex",alignItems:"center",gap:4,...sf(9,500),color:C.gn,padding:"4px 8px",borderRadius:8,background:"rgba(0,0,0,0.5)",backdropFilter:"blur(12px)"}}><div style={{width:5,height:5,borderRadius:"50%",background:C.gn}}/>Available</span>}
         </div>
         {YACHT.imgs.length>1&&<div style={{position:"absolute",bottom:48,left:"50%",transform:"translateX(-50%)",display:"flex",gap:5,zIndex:10}}>
           {YACHT.imgs.map(function(_,i){return <div key={i} onClick={function(){setIdx(i)}} style={{width:i===idx?20:5,height:4,borderRadius:2,background:"rgba(255,255,255,"+(i===idx?"0.85":"0.2")+")",transition:"all 0.3s",cursor:"pointer"}}/>})}
@@ -241,7 +249,6 @@ input[type="date"]{-webkit-appearance:none;appearance:none}
               <div style={{display:"flex",gap:6,marginBottom:14}}>
                 <span style={{...sf(9,600),letterSpacing:0.8,color:C.gn+"D9",padding:"4px 10px",borderRadius:8,background:C.gn+"0F",border:"0.5px solid "+C.gn+"1A"}}>✦ ALFRED CATALOG</span>
                 {YACHT.isFeatured&&<span style={{...sf(9,600),letterSpacing:0.8,color:C.gold+"D9",padding:"4px 10px",borderRadius:8,background:C.gold+"0F",border:"0.5px solid "+C.gold+"1A"}}>★ FEATURED</span>}
-                {YACHT.available&&<span style={{display:"flex",alignItems:"center",gap:5,...sf(9,600),letterSpacing:0.8,color:C.gn+"D9",padding:"4px 10px",borderRadius:8,background:C.gn+"0F"}}><div style={{width:5,height:5,borderRadius:"50%",background:C.gn}}/>AVAILABLE</span>}
               </div>
               <h1 className="cd-name" style={{...sf(38,700),letterSpacing:-1.5,marginBottom:6}}>{YACHT.name}</h1>
               <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:14,flexWrap:"wrap"}}>
@@ -250,10 +257,10 @@ input[type="date"]{-webkit-appearance:none;appearance:none}
                 <div style={{display:"flex",alignItems:"center",gap:5}}><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke={C.s6} strokeWidth="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><span style={{...sf(12),color:C.s5}}>{YACHT.city||YACHT.location}</span></div>
                 {YACHT.maxPassengers&&<><div style={{width:1,height:12,background:C.bd}}/><span style={{...sf(12),color:C.s5}}>{YACHT.maxPassengers} passengers max</span></>}
               </div>
-              {YACHT.pricePerDay&&<div style={{display:"flex",alignItems:"baseline",gap:6}}>
-                <span style={{...sf(34,700),color:C.s1}}>${YACHT.pricePerDay.toLocaleString()}</span>
+              {YACHT.pricePerDay?<div style={{display:"flex",alignItems:"baseline",gap:6}}>
+                <span style={{...sf(34,700),color:C.s1}}>{money(YACHT.pricePerDay)}</span>
                 <span style={{...sf(14),color:C.s6}}>starting price / 4hr</span>
-              </div>}
+              </div>:longPrice?<div style={{...sf(24,700),color:C.s1}}>{longPrice}</div>:null}
             </div>
 
             {/* Alfred's Note */}
@@ -278,9 +285,9 @@ input[type="date"]{-webkit-appearance:none;appearance:none}
               <div style={{padding:"24px 22px"}}>
                 {/* Total */}
                 <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",marginBottom:4}}>
-                  <span style={{...sf(26,700),color:C.s1}}>${total.toLocaleString()}</span>
+                  <span style={{...sf(26,700),color:C.s1}}>{byHour?(slotPrice?money(slotPrice):"Price on request"):longPrice}</span>
                 </div>
-                <div style={{...sf(11),color:C.s6,marginBottom:20}}>{hours}-hour charter</div>
+                <div style={{...sf(11),color:C.s6,marginBottom:20}}>{byHour?hours+"-hour charter":"Alfred confirms the price for your dates"}</div>
 
                 {/* Dates */}
                 <div style={{display:"flex",gap:8,marginBottom:16}}>
@@ -297,7 +304,7 @@ input[type="date"]{-webkit-appearance:none;appearance:none}
 
                 {/* Duration pills */}
                 <div style={{display:"flex",gap:4,marginBottom:18}}>
-                  {[4,6,8].map(function(h){var active=hours===h;return <div key={h} onClick={function(){pickHours(h)}} style={{flex:1,textAlign:"center",padding:"8px 0",borderRadius:10,background:active?"rgba(244,244,245,0.06)":"transparent",border:"1px solid "+(active?"rgba(244,244,245,0.12)":C.bd),cursor:"pointer",transition:"all 0.2s"}}><div style={{...sf(14,active?600:400),color:active?C.s1:C.s6}}>{h}</div><div style={{...sf(9),color:active?C.s4:C.s7}}>hrs</div></div>})}
+                  {byHour&&[4,6,8].map(function(h){var active=hours===h;return <div key={h} onClick={function(){pickHours(h)}} style={{flex:1,textAlign:"center",padding:"8px 0",borderRadius:10,background:active?"rgba(244,244,245,0.06)":"transparent",border:"1px solid "+(active?"rgba(244,244,245,0.12)":C.bd),cursor:"pointer",transition:"all 0.2s"}}><div style={{...sf(14,active?600:400),color:active?C.s1:C.s6}}>{h}</div><div style={{...sf(9),color:active?C.s4:C.s7}}>hrs</div></div>})}
                 </div>
 
                 {/* Book */}
@@ -307,7 +314,7 @@ input[type="date"]{-webkit-appearance:none;appearance:none}
 
                 {/* Sub-info */}
                 <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:12,marginTop:14}}>
-                  {["Live availability","Final terms confirmed","Concierge request"].map(function(t,i){return <span key={i} style={{...sf(10),color:C.s6}}>{t}</span>})}
+                  {["Alfred checks your date","Final terms confirmed","Concierge request"].map(function(t,i){return <span key={i} style={{...sf(10),color:C.s6}}>{t}</span>})}
                 </div>
               </div>
             </div>
@@ -335,9 +342,9 @@ input[type="date"]{-webkit-appearance:none;appearance:none}
         <div style={{borderRadius:20,background:C.el,border:"1px solid "+C.bd,overflow:"hidden"}}>
           <div style={{padding:"20px 18px"}}>
             <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",marginBottom:4}}>
-              <span style={{...sf(24,700),color:C.s1}}>${total.toLocaleString()}</span>
+              <span style={{...sf(24,700),color:C.s1}}>{byHour?(slotPrice?money(slotPrice):"Price on request"):longPrice}</span>
             </div>
-            <div style={{...sf(11),color:C.s6,marginBottom:16}}>{hours}-hour charter</div>
+            <div style={{...sf(11),color:C.s6,marginBottom:16}}>{byHour?hours+"-hour charter":"Alfred confirms the price for your dates"}</div>
             <div style={{display:"flex",gap:8,marginBottom:14}}>
               <div style={{flex:1}}>
                 <div style={{...sf(9,600),letterSpacing:1.5,color:C.s7,textTransform:"uppercase",marginBottom:6}}>Charter Date</div>
@@ -349,11 +356,11 @@ input[type="date"]{-webkit-appearance:none;appearance:none}
               </div>
             </div>
             <div style={{display:"flex",gap:4,marginBottom:16}}>
-              {[4,6,8].map(function(h){var active=hours===h;return <div key={h} onClick={function(){pickHours(h)}} style={{flex:1,textAlign:"center",padding:"8px 0",borderRadius:10,background:active?"rgba(244,244,245,0.06)":"transparent",border:"1px solid "+(active?"rgba(244,244,245,0.12)":C.bd),cursor:"pointer"}}><div style={{...sf(14,active?600:400),color:active?C.s1:C.s6}}>{h}</div><div style={{...sf(9),color:active?C.s4:C.s7}}>hrs</div></div>})}
+              {byHour&&[4,6,8].map(function(h){var active=hours===h;return <div key={h} onClick={function(){pickHours(h)}} style={{flex:1,textAlign:"center",padding:"8px 0",borderRadius:10,background:active?"rgba(244,244,245,0.06)":"transparent",border:"1px solid "+(active?"rgba(244,244,245,0.12)":C.bd),cursor:"pointer"}}><div style={{...sf(14,active?600:400),color:active?C.s1:C.s6}}>{h}</div><div style={{...sf(9),color:active?C.s4:C.s7}}>hrs</div></div>})}
             </div>
             <a href={requestUrl} target="_blank" rel="noopener noreferrer" style={{textDecoration:"none",display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:"14px 0",borderRadius:14,background:C.s1,cursor:"pointer",...sf(14,600),color:C.bg}}>Request this yacht</a>
             <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:12,marginTop:12}}>
-              {["Live availability","Final terms confirmed","Concierge request"].map(function(t,i){return <span key={i} style={{...sf(10),color:C.s6}}>{t}</span>})}
+              {["Alfred checks your date","Final terms confirmed","Concierge request"].map(function(t,i){return <span key={i} style={{...sf(10),color:C.s6}}>{t}</span>})}
             </div>
           </div>
         </div>
@@ -388,20 +395,16 @@ input[type="date"]{-webkit-appearance:none;appearance:none}
         {secDiv}
         <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:20,marginTop:32}}>Pricing</p>
         <div style={{borderRadius:20,background:C.el,border:"1px solid "+C.bd,padding:"0 20px"}}>
-          {[
-            {label:"4 hr",price:YACHT.price4hr},
-            {label:"6 hr",price:YACHT.price6hr},
-            {label:"8 hr",price:YACHT.price8hr},
-          ].map(function(row,i){
-            return(<div key={i} style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"14px 4px",borderBottom:i<2?"1px solid "+C.bd:"none"}}>
+          {priceRows.map(function(row,i){
+            return(<div key={i} style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"14px 4px",borderBottom:i<priceRows.length-1?"1px solid "+C.bd:"none"}}>
               <span style={{...sf(13,500),color:C.s5}}>{row.label}</span>
-              {row.price?<span style={{...sf(16,600),color:C.s1}}>${row.price.toLocaleString()}</span>:<span style={{...sf(13),color:C.s6}}>On demand</span>}
+              {row.price?<span style={{...sf(16,600),color:C.s1}}>{row.price}</span>:<span style={{...sf(13),color:C.s6}}>On demand</span>}
             </div>);
           })}
         </div>
         {YACHT.deposit>0&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"14px 18px",borderRadius:16,background:"rgba(244,244,245,0.03)",border:"1px solid "+C.bd,marginTop:12}}>
           <div><div style={{...sf(13,500),color:C.s1}}>Security deposit</div><div style={{...sf(11),color:C.s6}}>Pre-authorised · fully refundable</div></div>
-          <div style={{...sf(20,700),color:C.s1}}>${YACHT.deposit.toLocaleString()}</div>
+          <div style={{...sf(20,700),color:C.s1}}>{money(YACHT.deposit)}</div>
         </div>}
         <a href={requestUrl} target="_blank" rel="noopener noreferrer" style={{display:"flex",alignItems:"center",gap:14,padding:"16px clamp(14px,3vw,22px)",borderRadius:20,background:"rgba(244,244,245,0.03)",border:"1px solid "+C.bd,cursor:"pointer",marginTop:12,textDecoration:"none",transition:"border-color 0.3s"}} onMouseEnter={function(e){e.currentTarget.style.borderColor=C.s7}} onMouseLeave={function(e){e.currentTarget.style.borderColor=C.bd}}>
           <span style={{...sf(20),color:C.s4}}>✦</span>
@@ -459,7 +462,7 @@ input[type="date"]{-webkit-appearance:none;appearance:none}
           <p style={{...sf(10,500),color:C.s7,letterSpacing:5,textTransform:"uppercase",marginBottom:20}}>Reserve</p>
           <h2 style={{...sf(44,600),letterSpacing:-1.5,lineHeight:1.1}}>Ready to charter<br/>the {YACHT.name}?</h2>
           <p style={{...sf(15,400),color:C.s5,lineHeight:1.7,marginTop:16,marginBottom:36}}>Tell Alfred your dates and we'll arrange everything. Captain, crew, and open water.</p>
-          <a href={requestUrl} target="_blank" rel="noopener noreferrer" style={{display:"inline-flex",alignItems:"center",gap:8,padding:"16px 36px",borderRadius:14,background:C.s1,cursor:"pointer",textDecoration:"none",...sf(14,600),color:C.bg}} onMouseEnter={function(e){e.currentTarget.style.transform="translateY(-3px)";e.currentTarget.style.boxShadow="0 12px 40px rgba(244,244,245,0.1)"}} onMouseLeave={function(e){e.currentTarget.style.transform="translateY(0)";e.currentTarget.style.boxShadow="none"}}>Request charter · estimated ${total.toLocaleString()}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12H19M12 5L19 12L12 19"/></svg></a>
+          <a href={requestUrl} target="_blank" rel="noopener noreferrer" style={{display:"inline-flex",alignItems:"center",gap:8,padding:"16px 36px",borderRadius:14,background:C.s1,cursor:"pointer",textDecoration:"none",...sf(14,600),color:C.bg}} onMouseEnter={function(e){e.currentTarget.style.transform="translateY(-3px)";e.currentTarget.style.boxShadow="0 12px 40px rgba(244,244,245,0.1)"}} onMouseLeave={function(e){e.currentTarget.style.transform="translateY(0)";e.currentTarget.style.boxShadow="none"}}>Request this yacht{byHour&&slotPrice?" · about "+money(slotPrice):""}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12H19M12 5L19 12L12 19"/></svg></a>
           <p style={{...sf(12),color:C.s6,marginTop:20}}>Final availability, inclusions, taxes, fees and gratuity are confirmed before booking.</p>
         </div>
       </section>

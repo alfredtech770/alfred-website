@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import SEOHead from "../components/SEOHead";
+import { YachtPriceBands, YachtFleetTable } from "../components/YachtFleet";
+import { fleetFaqs, priceSummary, sortFleet, yachtLength } from "../lib/yachtFleet.mjs";
 import LONGTAIL from "../data/longtail";
 
 var sf=function(s,w){return{fontFamily:"-apple-system,'SF Pro Display','Helvetica Neue',sans-serif",fontSize:s,fontWeight:w||400,WebkitFontSmoothing:"antialiased"}};
@@ -39,6 +41,14 @@ var VERTICALS = {
     displayName:function(r){return carFullName(r)},
     subtitle:function(r){return [r.category||r.type, r.hp?r.hp+" hp":null, r.price_1_day?"$"+r.price_1_day+"/day":null].filter(Boolean).join(" · ")},
   },
+  yachts: {
+    type:"Product", listNoun:"yachts", cta:"a yacht", plainList:true,
+    crumb:{label:"Yachts", href:"/catalog/yachts"},
+    browse:{label:"yachts", href:"/catalog/yachts"},
+    detailUrl:function(r){return "/catalog/yachts/"+r.slug},
+    displayName:function(r){return r.name},
+    subtitle:function(r){return [yachtLength(r), r.location].filter(Boolean).join(" · ")},
+  },
   accommodations: {
     type:"Hotel", listNoun:"hotels", cta:"this stay",
     crumb:{label:"Hotels", href:"/catalog/hotels"},
@@ -61,6 +71,7 @@ function buildJsonLd(slug, cfg, vert, rows){
     "itemListOrder":"https://schema.org/ItemListOrderAscending",
     "itemListElement": rows.map(function(r, i){
       var url = BASE + vert.detailUrl(r);
+      if(vert.plainList) return {"@type":"ListItem","position": i+1, "name": vert.displayName(r), "url": url};
       var item = {
         "@type": vert.type,
         "@id": url,
@@ -177,6 +188,7 @@ export default function LongTailPage(){
       if(!alive) return;
       var all = resp.data || [];
       var filtered = all.filter(cfg.filter);
+      if(cfg.table==="yachts"){ setRows(sortFleet(filtered)); setLoading(false); return; }
       // Stable sort: highest rating, then most reviews, then name
       filtered.sort(function(a,b){
         if(cfg.order) return cfg.order.indexOf(a.slug)-cfg.order.indexOf(b.slug);
@@ -205,7 +217,9 @@ export default function LongTailPage(){
     );
   }
 
-  var jsonLd = buildJsonLd(slug, cfg, vert, rows);
+  var isYachts = cfg.table==="yachts";
+  var faqs = isYachts ? fleetFaqs(rows, cfg.city).concat(cfg.faqs) : cfg.faqs;
+  var jsonLd = buildJsonLd(slug, {...cfg, faqs: faqs}, vert, rows);
 
   return (
     <div style={{minHeight:"100vh", background: C.bg, color: C.s1}}>
@@ -247,7 +261,7 @@ export default function LongTailPage(){
         <h1 style={{...sf("clamp(36px,6vw,60px)",700), color: C.s1, letterSpacing:"-0.02em", lineHeight: 1.05, marginBottom: 28}}>
           {cfg.h1}
         </h1>
-        {cfg.intro.map(function(p, i){
+        {(isYachts && rows.length ? [priceSummary(rows, cfg.city)] : []).concat(cfg.intro).map(function(p, i){
           return (
             <p key={i} style={{...sf(17,400), color: C.s3, lineHeight: 1.65, marginBottom: 18}}>
               {p}
@@ -256,8 +270,19 @@ export default function LongTailPage(){
         })}
       </section>
 
+      {isYachts && <div style={{maxWidth:1080, margin:"0 auto", padding:"24px 24px 40px", minHeight: loading ? 600 : 0}}>
+        <YachtPriceBands rows={rows} city={cfg.city}/>
+        <YachtFleetTable rows={rows} city={cfg.city}/>
+      </div>}
+      {(cfg.sections||[]).map(function(x){return (
+        <section key={x.h} style={{maxWidth:880, margin:"0 auto", padding:"16px 24px 20px"}}>
+          <h2 style={{...sf(24,600), color: C.s1, marginBottom: 10}}>{x.h}</h2>
+          <p style={{...sf(16), color: C.s3, lineHeight: 1.65}}>{x.p}</p>
+        </section>
+      )})}
+
       {/* List */}
-      <section style={{maxWidth:880, margin:"0 auto", padding:"24px 24px 60px"}}>
+      {!isYachts && <section style={{maxWidth:880, margin:"0 auto", padding:"24px 24px 60px"}}>
         <div style={{display:"flex", alignItems:"baseline", justifyContent:"space-between", padding:"0 24px", marginBottom: 12}}>
           <h2 style={{...sf(13,600), color: C.s4, letterSpacing: 3, textTransform:"uppercase", margin: 0}}>
             The list {rows.length ? "· "+rows.length+" "+vert.listNoun : ""}
@@ -277,7 +302,7 @@ export default function LongTailPage(){
             rows.map(function(r, i){ return <Row key={r.id || r.slug || i} row={r} index={i} vert={vert}/>; })
           )}
         </div>
-      </section>
+      </section>}
 
       {/* Trust block */}
       <section style={{maxWidth:880, margin:"0 auto", padding:"40px 24px 60px"}}>
@@ -303,7 +328,7 @@ export default function LongTailPage(){
         <h2 style={{...sf(28,700), color: C.s1, marginTop: 0, marginBottom: 24}}>
           Frequently asked
         </h2>
-        {cfg.faqs.map(function(f, i){
+        {faqs.map(function(f, i){
           return (
             <details key={i} style={{borderBottom:"1px solid "+C.bd, padding:"20px 0"}}>
               <summary style={{...sf(16,600), color: C.s1, cursor:"pointer", listStyle:"none"}}>{f.q}</summary>

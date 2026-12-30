@@ -428,7 +428,7 @@ function NotFoundPage(){
           {label:"Italian Restaurants in Miami",href:"/best/italian-restaurants-miami"},
           {label:"Exotic Car Rental Miami",href:"/catalog/exotic-cars"},
           {label:"VIP Nightlife Miami",href:"/catalog/nightlife"},
-          {label:"Yacht Charter Miami",href:"/catalog/yachts"}
+          {label:"Yacht Charter Miami",href:"/city/miami/yachts"}
         ].map(function(l){return <a key={l.href} href={l.href} style={{...sf(14,400),color:C.s5,display:"block",marginBottom:10,textDecoration:"none",transition:"color 0.2s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s5}}>{l.label}</a>})}
       </div>
     </div>

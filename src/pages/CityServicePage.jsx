@@ -6,6 +6,8 @@ import { BrandNav, SectionHeader, GlassCard, PrimaryCTA, GhostCTA, Eyebrow, useM
 import CITY_GUIDES from "../data/cities";
 import CITY_SERVICES, { CITY_SERVICE_ORDER, catalogHref } from "../data/cityServices";
 import { appStoreUrl } from "../lib/appStore";
+import { YachtPriceBands, YachtFleetTable, useCityYachts } from "../components/YachtFleet";
+import { fleetFaqs, priceSummary } from "../lib/yachtFleet.mjs";
 
 var APP_STORE=appStoreUrl();
 var WHATSAPP="https://wa.me/33743713649";
@@ -15,10 +17,9 @@ function requestUrl(city,service){
   return WHATSAPP+"?text="+encodeURIComponent("Hi Alfred, I'd like help with a "+service.singular+" request in "+city.name+". Please confirm current availability, pricing and terms.");
 }
 
-function schemaFor(city,citySlug,service){
+function schemaFor(city,citySlug,service,faqs){
   var path="/city/"+citySlug+"/"+service.slug;
   var canonical="https://alfredconcierge.app"+path;
-  var faqs=service.faqs(city.name);
   return [
     {
       "@context":"https://schema.org","@type":"Service",
@@ -61,6 +62,7 @@ export default function CityServicePage(){
   var city=CITY_GUIDES[citySlug];
   var service=CITY_SERVICES[serviceSlug];
   var mobile=useMobile();
+  var yachts=useCityYachts(serviceSlug==="yachts"&&city?city.name:null);
 
   useEffect(function(){window.scrollTo(0,0);},[citySlug,serviceSlug]);
   if(!city||!service)return <NotFound/>;
@@ -68,12 +70,13 @@ export default function CityServicePage(){
   var path="/city/"+citySlug+"/"+serviceSlug;
   var catalog=catalogHref(service,city.name);
   var request=requestUrl(city,service);
-  var faqs=service.faqs(city.name);
+  var hasFleet=!!(yachts&&yachts.length);
+  var faqs=hasFleet?fleetFaqs(yachts,city.name).concat(service.faqs(city.name).slice(2)):service.faqs(city.name);
   var title=service.label+" in "+city.name+" — Concierge Requests | Alfred";
   var description="Browse "+service.label.toLowerCase()+" in "+city.name+" and ask Alfred to confirm current availability, pricing and provider terms for your dates.";
 
   return <div style={{minHeight:"100vh",background:T.bg,color:T.text}}>
-    <SEOHead title={title} description={description} keywords={service.label+" in "+city.name+", "+service.singular+" request "+city.name+", concierge "+city.name} path={path} jsonLd={schemaFor(city,citySlug,service)}/>
+    <SEOHead title={title} description={description} keywords={service.label+" in "+city.name+", "+service.singular+" request "+city.name+", concierge "+city.name} path={path} jsonLd={schemaFor(city,citySlug,service,faqs)}/>
     <BrandNav mobile={mobile} links={[{label:"Catalog",href:"/catalog"},{label:"Destinations",href:"/#destinations"},{label:"Contact",href:"/contact"}]}/>
 
     <header style={{position:"relative",overflow:"hidden",background:T.heroGlow,borderBottom:`0.5px solid ${T.border}`}}>
@@ -96,6 +99,11 @@ export default function CityServicePage(){
     </header>
 
     <main>
+      {hasFleet&&<div style={{padding:mobile?"56px 22px 0":"90px 56px 0",maxWidth:1200,margin:"0 auto"}}>
+        {priceSummary(yachts,city.name)&&<p style={{...type.bodyLg(),color:T.textMid,maxWidth:820,marginBottom:44}}>{priceSummary(yachts,city.name)}{citySlug==="miami"&&<> <a href="/best/yacht-rental-miami-prices" style={{color:T.text}}>See the full Miami price guide</a>.</>}</p>}
+        <YachtPriceBands rows={yachts} city={city.name}/>
+        <YachtFleetTable rows={yachts} city={city.name}/>
+      </div>}
       <section style={{padding:mobile?"72px 22px":"116px 56px",maxWidth:1200,margin:"0 auto"}}>
         <SectionHeader kicker="A more useful request" title={"Plan "+service.label.toLowerCase()+" in "+city.name} subtitle="These details help Alfred return relevant options while keeping availability, pricing and approval with the actual provider."/>
         <div style={{display:"grid",gridTemplateColumns:mobile?"1fr":"repeat(3,1fr)",gap:12}}>
