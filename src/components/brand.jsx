@@ -76,7 +76,7 @@ export function Hero({children, height, scrim, mobile, photo}){
 
 /* Every public page shares one header (components/Site.jsx). */
 export function BrandNav(){ return <SiteHeader/>; }
-export function CatalogBrandNav({active}){ return <SiteHeader mode="fixed" active={active}/>; }
+export function CatalogBrandNav({active, ask}){ return <SiteHeader mode="fixed" active={active} ask={ask}/>; }
 
 /* ──────────────────────────────────────────────────────────────────────
  * SectionHeader — mirrors HomeView.SectionHeader. Mono kicker in dim,

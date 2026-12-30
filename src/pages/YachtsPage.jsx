@@ -1,320 +1,53 @@
-import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
-import { supabase } from "../lib/supabase";
-import DarkDatePicker from "../components/DarkDatePicker";
 import SEOHead, { SEO } from "../components/SEOHead";
-import CatalogSeoBody from "../components/CatalogSeoBody";
 import { CatalogBrandNav } from "../components/brand";
-import { YachtCard } from "../components/YachtFleet";
+import CatalogFrame, { useRows, dayFrom, shortDay } from "../components/CatalogFrame";
+import { YachtTile } from "../components/YachtFleet";
+import { price4, startingPrice, yachtPrices } from "../lib/yachtFleet.mjs";
 
+var COLUMNS = "id,slug,name,brand,size_ft,max_passengers,capacity,location,city,price_4hr,price_6hr,price_8hr,price_weekday_4hr,price_weekday_6hr,price_weekday_8hr,price_24hr,price_per_day,price_per_week,length_meters,hero_image_url,image_crops,is_featured";
+var feet = function(y){ return Number(y.size_ft) || Math.round((Number(y.length_meters) || 0) * 3.281) || 0; };
+/* The same builder is written in two ways in the list. */
+var BUILDER = {"San Lorenzo":"Sanlorenzo", "Vandutch":"VanDutch"};
+var builder = function(b){ return BUILDER[b] || b; };
+var priced = function(y){ var p = yachtPrices(y); return p.h4 || p.h8 || p.day || p.week ? 1 : 0; };
+var SIZES = {"Under 40 ft":[1,39.99], "40–60 ft":[40,60], "60–80 ft":[60,80], "80 ft+":[80,9999]};
+var PRICES = {"Under $1,000":[1,999.99], "$1,000–$3,000":[1000,3000], "$3,000–$6,000":[3000,6000], "$6,000+":[6000,1e9]};
+var within = function(n, r){ return !!r && n >= r[0] && n <= r[1]; };
+var plainRange = function(v){ return v.replace("–", " to "); };
 
-var sf=function(s,w){return{fontFamily:"-apple-system,'SF Pro Display','Helvetica Neue',sans-serif",fontSize:s<13?13:s,fontWeight:w||400,WebkitFontSmoothing:"antialiased"}};
-var C={bg:"#0A0A0B",el:"#18181B",srf:"#1F1F23",bd:"#2C2C31",s1:"#F4F4F5",s2:"#E4E4E7",s3:"#D4D4D8",s4:"#A1A1AA",s5:"#A1A1A8",s6:"#8E8E96",s7:"#3F3F46",gn:"#34C759",gold:"#FFD60A"};
-function dateFromToday(offset){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);return d.toISOString().split("T")[0]}
-
-function Mark(p){return(<svg width={p.size} height={p.size} viewBox="0 0 100 100" fill="none" style={{display:"block"}}><text x="50" y="80" textAnchor="middle" fontFamily="'Times New Roman','Didot','Bodoni 72',Georgia,serif" fontSize="92" fontStyle="italic" fontWeight="500" fill={p.color||C.s1}>A</text></svg>)}
-
-function useVis(ref){var[v,setV]=useState(false);useEffect(function(){if(!ref.current)return;var o=new IntersectionObserver(function(e){if(e[0].isIntersecting)setV(true)},{threshold:0.05});o.observe(ref.current);return function(){o.disconnect()}},[]);return v}
-function FilterDrop(p){
-  var [open,setOpen]=useState(false);
-  var [pos,setPos]=useState(null);
-  var ref=useRef(null);
-  var btnRef=useRef(null);
-  var openRef=useRef(false);
-  var isMobile=typeof window!=="undefined"&&window.innerWidth<=768;
-  useEffect(function(){openRef.current=open},[open]);
-  useEffect(function(){
-    if(!open) return;
-    if(isMobile&&btnRef.current){var r=btnRef.current.getBoundingClientRect();setPos({top:r.bottom+6,left:Math.max(8,Math.min(r.left,window.innerWidth-220))})}
-    var timer=setTimeout(function(){
-      function h(e){if(!openRef.current)return;if(ref.current&&!ref.current.contains(e.target))setOpen(false)}
-      document.addEventListener("mousedown",h);
-      document.addEventListener("touchend",h,{passive:true});
-      ref.current._cleanup=function(){document.removeEventListener("mousedown",h);document.removeEventListener("touchend",h)}
-    },50);
-    return function(){clearTimeout(timer);if(ref.current&&ref.current._cleanup){ref.current._cleanup();ref.current._cleanup=null};setPos(null)}
-  },[open]);
-  var hasActive=p.value!==p.options[0];
-  var dropStyle=isMobile&&pos?{position:"fixed",top:pos.top,left:pos.left,borderRadius:14,background:"#111113",border:"1px solid rgba(255,255,255,0.12)",overflowY:"auto",overflowX:"hidden",zIndex:99999,minWidth:200,maxWidth:"calc(100vw - 16px)",maxHeight:"min(320px, calc(100vh - "+(pos.top+16)+"px))",boxShadow:"0 16px 48px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.08)",WebkitOverflowScrolling:"touch"}:{position:"absolute",top:"100%",left:0,marginTop:6,borderRadius:14,background:"#111113",border:"1px solid rgba(255,255,255,0.12)",overflowY:"auto",overflowX:"hidden",zIndex:9999,minWidth:180,maxWidth:"min(280px, calc(100vw - 32px))",maxHeight:320,boxShadow:"0 16px 48px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.08)",WebkitOverflowScrolling:"touch"};
-  function toggleDrop(e){e.preventDefault();e.stopPropagation();setOpen(function(v){return !v})}
-  return(
-    <div ref={ref} style={{position:"relative",WebkitTapHighlightColor:"transparent",flexShrink:0}} data-filter-drop="true">
-      <div ref={btnRef} onTouchEnd={toggleDrop} onClick={function(e){if(!isMobile)toggleDrop(e)}} style={{display:"flex",alignItems:"center",gap:6,padding:"0 16px",height:40,borderRadius:12,background:hasActive?"rgba(244,244,245,0.06)":"transparent",border:"1px solid "+(hasActive?"rgba(244,244,245,0.15)":open?C.s7:C.bd),cursor:"pointer",transition:"border-color 0.3s, background 0.3s",whiteSpace:"nowrap",boxSizing:"border-box",WebkitTapHighlightColor:"transparent",touchAction:"manipulation",userSelect:"none"}} onPointerEnter={function(e){if(e.pointerType==="mouse"&&!open)e.currentTarget.style.borderColor=C.s7}} onPointerLeave={function(e){if(e.pointerType==="mouse"&&!open&&!hasActive)e.currentTarget.style.borderColor=C.bd}}>
-        {p.icon}
-        <span style={{...sf(11,hasActive?600:400),color:hasActive?C.s1:C.s5}}>{p.value}</span>
-        <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke={C.s5} strokeWidth="2.5" strokeLinecap="round" style={{marginLeft:2,transform:open?"rotate(180deg)":"rotate(0)",transition:"transform 0.2s"}}><path d="M6 9l6 6 6-6"/></svg>
-      </div>
-      {open&&<div style={dropStyle}>
-        {p.options.map(function(opt){
-          var active=p.value===opt;
-          var soon=p.comingSoon&&p.comingSoon.indexOf(opt)!==-1;
-          return <div key={opt} onTouchEnd={function(e){if(soon)return;p.onChange(opt);setOpen(false)}} onClick={function(e){e.stopPropagation();if(isMobile)return;if(soon)return;p.onChange(opt);setOpen(false)}} style={{padding:"13px 16px",cursor:soon?"default":"pointer",background:active?"rgba(244,244,245,0.04)":"transparent",borderBottom:"1px solid rgba(44,44,49,0.5)",display:"flex",alignItems:"center",gap:8,...sf(13,active?600:400),color:soon?"rgba(255,255,255,0.2)":active?C.s1:C.s4,WebkitTapHighlightColor:"transparent",touchAction:"manipulation",justifyContent:"space-between",userSelect:"none"}} onPointerEnter={function(e){if(e.pointerType==="mouse"&&!soon)e.currentTarget.style.background="rgba(244,244,245,0.06)"}} onPointerLeave={function(e){if(e.pointerType==="mouse")e.currentTarget.style.background=active?"rgba(244,244,245,0.04)":"transparent"}}>
-            <div style={{display:"flex",alignItems:"center",gap:8}}>
-              {active&&<div style={{width:4,height:4,borderRadius:"50%",background:C.gn}}/>}
-              {opt}
-            </div>
-            {soon&&<span style={{...sf(8,600),color:"rgba(255,255,255,0.85)",letterSpacing:0,textTransform:"none",padding:"2px 6px",borderRadius:4,border:"1px solid rgba(255,255,255,0.08)"}}>Soon</span>}
-          </div>
-        })}
-      </div>}
-    </div>
-  );
-}
-
-function SkeletonCard(){
-  return(
-    <div style={{borderRadius:24,background:C.el,border:"1px solid "+C.bd,overflow:"hidden"}}>
-      <div style={{height:220,background:"linear-gradient(90deg,#18181B 25%,#1F1F23 50%,#18181B 75%)",backgroundSize:"200% 100%",animation:"shimmer 1.5s infinite"}}/>
-      <div style={{padding:"20px 22px 24px"}}>
-        <div style={{height:20,borderRadius:6,background:"linear-gradient(90deg,#18181B 25%,#1F1F23 50%,#18181B 75%)",backgroundSize:"200% 100%",animation:"shimmer 1.5s infinite",marginBottom:10}}/>
-        <div style={{height:14,width:"60%",borderRadius:6,background:"linear-gradient(90deg,#18181B 25%,#1F1F23 50%,#18181B 75%)",backgroundSize:"200% 100%",animation:"shimmer 1.5s infinite",marginBottom:16}}/>
-        <div style={{display:"flex",gap:6}}>
-          {[0,1,2].map(function(i){return <div key={i} style={{flex:1,height:52,borderRadius:12,background:"linear-gradient(90deg,#18181B 25%,#1F1F23 50%,#18181B 75%)",backgroundSize:"200% 100%",animation:"shimmer 1.5s infinite"}}/>})}
-        </div>
-      </div>
-    </div>
-  );
-}
+var GROUPS = [
+  {key:"brand", label:"Builder", get:function(y){ return builder(y.brand); }, byName:true, test:function(y, v){ return builder(y.brand) === builder(v); }},
+  {key:"size", label:"Size", options:Object.keys(SIZES).map(function(v){ return {v:v, l:v === "80 ft+" ? "80 ft and over" : plainRange(v)}; }), test:function(y, v){ return within(feet(y), SIZES[v]); }},
+  {key:"price", label:"Price for 4 hours", options:Object.keys(PRICES).map(function(v){ return {v:v, l:v === "$6,000+" ? "$6,000 and over" : plainRange(v)}; }), test:function(y, v){ return within(price4(y) || 0, PRICES[v]); }}
+];
+var SORTS = [
+  /* Yachts with a price come first inside the featured list, and again after it. */
+  {v:"", l:"Featured", cmp:function(a, b){ return (b.is_featured ? 1 : 0) + priced(b) * 2 - (a.is_featured ? 1 : 0) - priced(a) * 2; }},
+  {v:"Price: Low", l:"Lowest price", cmp:function(a, b){ return (price4(a) || 1e9) - (price4(b) || 1e9); }},
+  {v:"Price: High", l:"Highest price", cmp:function(a, b){ return (price4(b) || 0) - (price4(a) || 0); }},
+  {v:"Largest", l:"Largest", cmp:function(a, b){ return feet(b) - feet(a); }},
+  {v:"Most Passengers", l:"Most guests", cmp:function(a, b){ return (b.max_passengers || 0) - (a.max_passengers || 0); }}
+];
+var range = function(p){ var a = p.get("from"), b = p.get("to"); return a ? shortDay(a) + (b && b !== a ? " to " + shortDay(b) : "") : ""; };
+var WHEN = {label:"Dates", short:range, text:function(p){ return range(p) ? "for " + range(p) : ""; }, fields:[
+  {key:"from", label:"Charter date", change:function(v, p){ return p.get("to") && p.get("to") < v ? {to:v} : {}; }},
+  {key:"to", label:"Return", after:"from", afterStart:dayFrom(0)}
+]};
 
 export default function YachtsPage(){
-  var [loaded,setLoaded]=useState(false);
-  var [scrollY,setScrollY]=useState(0);
-  var [yachts,setYachts]=useState([]);
-  var [fetching,setFetching]=useState(true);
-  var [error,setError]=useState(null);
-
-  /* Filters — init from URL params */
-  var [searchParams,setSearchParams]=useSearchParams();
-  var [brand,setBrand]=useState(searchParams.get("brand")||"Brand");
-  var [sizeRange,setSizeRange]=useState(searchParams.get("size")||"Size");
-  var [priceRange,setPriceRange]=useState(searchParams.get("price")||"Price");
-  var [location,setLocation]=useState(searchParams.get("location")||"Location");
-  var [sort,setSort]=useState(searchParams.get("sort")||"Featured");
-  var [charter,setCharter]=useState(searchParams.get("from")||dateFromToday(2));
-  var [returnD,setReturnD]=useState(searchParams.get("to")||dateFromToday(3));
-  useEffect(function(){
-    var p={};
-    if(location!=="Location")p.location=location;
-    if(brand!=="Brand")p.brand=brand;
-    if(sizeRange!=="Size")p.size=sizeRange;
-    if(priceRange!=="Price")p.price=priceRange;
-    if(sort!=="Featured")p.sort=sort;
-    setSearchParams(p,{replace:true});
-  },[location,brand,sizeRange,priceRange,sort]);
-  var d1=new Date(charter);var d2=new Date(returnD);
-  var days=Math.max(1,Math.round((d2-d1)/86400000));
-
-  var gridRef=useRef(null); var gridVis=useVis(gridRef);
-  var heroRef=useRef(null);
-
-  useEffect(function(){
-    setTimeout(function(){setLoaded(true)},200);
-  },[]);
-
-  useEffect(function(){
-    var h=function(){setScrollY(window.scrollY)};
-    window.addEventListener("scroll",h,{passive:true});
-    return function(){window.removeEventListener("scroll",h)};
-  },[]);
-
-  /* Fetch yachts */
-  useEffect(function(){
-    async function fetch(){
-      try{
-        var {data,error:err}=await supabase
-          .from("yachts")
-          .select("id,slug,name,brand,size_ft,max_passengers,location,city,price_4hr,price_6hr,price_8hr,price_weekday_4hr,price_weekday_6hr,price_weekday_8hr,price_24hr,price_per_day,price_per_week,length_meters,hero_image_url,tags,available,is_featured,is_active")
-          .eq("is_active",true)
-          .order("is_featured",{ascending:false})
-          .order("name",{ascending:true});
-        if(err) throw err;
-        setYachts(data||[]);
-      }catch(e){
-        console.error("Yachts fetch error:",e);
-        setError("Could not load yachts. Please try again.");
-      }finally{
-        setFetching(false);
-      }
-    }
-    fetch();
-  },[]);
-
-  var navOp=Math.min(scrollY/250,1);
-  var heroY=scrollY*0.2;
-
-  /* Dynamic filter options from data */
-  var brands=["Brand"].concat([...new Set(yachts.map(function(y){return y.brand}).filter(Boolean))].sort());
-  var locations=["Location","Miami","Paris","Ibiza","Saint-Tropez","Mykonos","Dubai","London","Monaco","New York"];
-  var comingSoonCities=["Monaco","New York"];
-
-  /* Filter logic */
-  var filtered=yachts.filter(function(y){
-    if(brand!=="Brand"&&y.brand!==brand) return false;
-    if(location!=="Location"){
-      var yLoc=(y.city||y.location||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-      var wanted=location.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-      if(yLoc!==wanted&&yLoc.indexOf(wanted+" ")!==0&&yLoc.indexOf(" "+wanted)===-1)return false;
-    }
-    if(sizeRange==="Under 40 ft"&&(y.size_ft===null||y.size_ft>=40)) return false;
-    if(sizeRange==="40–60 ft"&&(y.size_ft===null||y.size_ft<40||y.size_ft>60)) return false;
-    if(sizeRange==="60–80 ft"&&(y.size_ft===null||y.size_ft<60||y.size_ft>80)) return false;
-    if(sizeRange==="80 ft+"&&(y.size_ft===null||y.size_ft<80)) return false;
-    var p4=y.price_4hr||y.price_weekday_4hr||null;
-    if(priceRange==="Under $1,000"&&(p4===null||p4>=1000)) return false;
-    if(priceRange==="$1,000–$3,000"&&(p4===null||p4<1000||p4>3000)) return false;
-    if(priceRange==="$3,000–$6,000"&&(p4===null||p4<3000||p4>6000)) return false;
-    if(priceRange==="$6,000+"&&(p4===null||p4<6000)) return false;
-    return true;
-  });
-
-  if(sort==="Price: Low") filtered=filtered.slice().sort(function(a,b){return (a.price_4hr||a.price_weekday_4hr||99999)-(b.price_4hr||b.price_weekday_4hr||99999)});
-  else if(sort==="Price: High") filtered=filtered.slice().sort(function(a,b){return (b.price_4hr||b.price_weekday_4hr||0)-(a.price_4hr||a.price_weekday_4hr||0)});
-  else if(sort==="Largest") filtered=filtered.slice().sort(function(a,b){return (b.size_ft||0)-(a.size_ft||0)});
-  else if(sort==="Most Passengers") filtered=filtered.slice().sort(function(a,b){return (b.max_passengers||0)-(a.max_passengers||0)});
-
-  var activeFilters=[brand!=="Brand"?brand:null,sizeRange!=="Size"?sizeRange:null,priceRange!=="Price"?priceRange:null,location!=="Location"?location:null].filter(Boolean);
-  var clearAll=function(){setBrand("Brand");setSizeRange("Size");setPriceRange("Price");setLocation("Location")};
-
-  /* Icons */
-  var iconBrand=<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={C.s5} strokeWidth="1.5" strokeLinecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>;
-  var iconSize=<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={C.s5} strokeWidth="1.5" strokeLinecap="round"><path d="M21 3L3 21M9 3H3v6M15 21h6v-6"/></svg>;
-  var iconPrice=<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={C.s5} strokeWidth="1.5" strokeLinecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>;
-  var iconLoc=<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={C.s5} strokeWidth="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>;
-
-  return(
-    <div style={{width:"100%",minHeight:"100vh",background:C.bg,...sf(15),color:C.s1,overflowX:"hidden"}}>
-      <SEOHead {...SEO.yachts} image="/og-yachts.jpg"/>
-      <style>{`
-*{margin:0;padding:0;box-sizing:border-box}
-::selection{background:${C.s7};color:${C.s1}}
-a{color:inherit;text-decoration:none}
-body::-webkit-scrollbar{width:0}
-@keyframes grain{0%,100%{transform:translate(0,0)}25%{transform:translate(-2%,-3%)}50%{transform:translate(3%,2%)}75%{transform:translate(-1%,3%)}}
-@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
-.yc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1060px;margin:0 auto;padding:0 40px}
-.filter-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex:1;min-width:0}
-.search-bar{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px}
-.yc-hero{height:460px}
-@media(max-width:1024px){.yc-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:768px){
-  .yc-grid{grid-template-columns:1fr;padding:0 24px!important;max-width:480px}
-  .yc-hero{height:320px!important}
-  .yc-title{font-size:34px!important}
-  .search-bar{grid-template-columns:1fr 1fr!important}
-  .filter-row{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:visible!important;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}
-  .filter-row::-webkit-scrollbar{display:none}
-}
-@media(max-width:390px){.yc-hero{height:260px!important}.yc-title{font-size:26px!important}.search-bar{grid-template-columns:1fr!important}}
-      `}</style>
-
-      {/* Film grain */}
-      <div style={{position:"fixed",inset:0,pointerEvents:"none",zIndex:9999,opacity:0.08,mixBlendMode:"overlay",backgroundImage:"url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E\")",backgroundSize:"180px",animation:"grain 4s steps(5) infinite"}}/>
-
-      <CatalogBrandNav active="Catalog"/>
-
-      {/* Header */}
-      <div style={{paddingTop:100,paddingBottom:40,textAlign:"center",opacity:loaded?1:0,transform:loaded?"translateY(0)":"translateY(16px)",transition:"all 1s cubic-bezier(0.16,1,0.3,1)"}}>
-        <p style={{...sf(10,500),color:C.s7,letterSpacing:0,textTransform:"none",marginBottom:16}}>Alfred Concierge</p>
-        <h1 className="yc-title" style={{...sf(48,700),letterSpacing:-2,lineHeight:1.06,marginBottom:12}}>Yachts</h1>
-        <p style={{...sf(16,400),color:C.s5}}>Browse vessels for day and multi-day charter requests.</p>
-      </div>
-
-      {/* Search Bar */}
-      <div style={{maxWidth:1060,margin:"0 auto",padding:"0 40px",position:"relative",zIndex:60}}>
-        <div style={{borderRadius:24,background:C.el,border:"1px solid "+C.bd,padding:"24px 28px"}}>
-          <div style={{height:1,background:"linear-gradient(90deg,transparent,rgba(244,244,245,0.06) 30%,rgba(244,244,245,0.1) 50%,rgba(244,244,245,0.06) 70%,transparent)",marginTop:-24,marginLeft:-28,marginRight:-28,marginBottom:20}}/>
-          <div className="search-bar">
-            <div>
-              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:0,textTransform:"none",marginBottom:8}}>Location</label>
-              <FilterDrop value={location} options={locations} comingSoon={comingSoonCities} onChange={setLocation} icon={<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={C.s4} strokeWidth="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>}/>
-            </div>
-            <div>
-              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:0,textTransform:"none",marginBottom:8}}>Charter Date</label>
-              <DarkDatePicker value={charter} onChange={function(v){setCharter(v)}} label="Charter Date"/>
-            </div>
-            <div>
-              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:0,textTransform:"none",marginBottom:8}}>Return</label>
-              <DarkDatePicker value={returnD} onChange={function(v){setReturnD(v)}} label="Return" align="right"/>
-            </div>
-            <div>
-              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:0,textTransform:"none",marginBottom:8}}>Duration</label>
-              <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8,padding:"0 16px",height:40,borderRadius:12,background:C.gn+"0A",border:"1px solid "+C.gn+"20",boxSizing:"border-box"}}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={C.gn} strokeWidth="1.5" strokeLinecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                <span style={{...sf(11,600),color:C.gn}}>{days} day{days!==1?"s":""}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Filters */}
-      <div style={{maxWidth:1060,margin:"0 auto",padding:"28px 40px 0",position:"relative",zIndex:50}}>
-        <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:24,position:"relative",zIndex:50}}>
-          <div className="filter-row">
-            <FilterDrop icon={iconBrand} value={brand} options={brands} onChange={setBrand}/>
-            <FilterDrop icon={iconSize} value={sizeRange} options={["Size","Under 40 ft","40–60 ft","60–80 ft","80 ft+"]} onChange={setSizeRange}/>
-            <FilterDrop icon={iconPrice} value={priceRange} options={["Price","Under $1,000","$1,000–$3,000","$3,000–$6,000","$6,000+"]} onChange={setPriceRange}/>
-            <FilterDrop icon={iconLoc} value={location} options={locations} comingSoon={comingSoonCities} onChange={setLocation}/>
-            <div style={{width:1,height:20,background:C.bd,flexShrink:0}}/>
-            <FilterDrop value={sort} options={["Featured","Price: Low","Price: High","Largest","Most Passengers"]} onChange={setSort} icon={<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={C.s5} strokeWidth="1.5" strokeLinecap="round"><path d="M3 6h18M6 12h12M9 18h6"/></svg>}/>
-          </div>
-        </div>
-        {activeFilters.length>0&&<div style={{display:"flex",gap:6,flexWrap:"wrap",alignItems:"center",marginBottom:24}}>
-          {activeFilters.map(function(f){return <span key={f} style={{...sf(11,500),color:C.s1,padding:"5px 12px",borderRadius:8,background:"rgba(244,244,245,0.06)",border:"1px solid rgba(244,244,245,0.1)"}}>{f}</span>})}
-          {activeFilters.length>1&&<span onClick={clearAll} style={{...sf(11,500),color:C.s5,padding:"5px 12px",borderRadius:8,cursor:"pointer",transition:"color 0.3s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s5}}>Clear all</span>}
-        </div>}
-      </div>
-
-      {/* Grid */}
-      <section ref={gridRef} style={{padding:"48px 0 120px"}}>
-        {error&&
-          <div style={{textAlign:"center",padding:"80px 40px"}}>
-            <div style={{...sf(15),color:C.s5,marginBottom:16}}>{error}</div>
-            <div onClick={function(){window.location.reload()}} style={{display:"inline-flex",alignItems:"center",gap:8,padding:"12px 24px",borderRadius:12,border:"1px solid "+C.bd,...sf(13,500),color:C.s1,cursor:"pointer"}} onMouseEnter={function(e){e.currentTarget.style.borderColor=C.s7}} onMouseLeave={function(e){e.currentTarget.style.borderColor=C.bd}}>Retry</div>
-          </div>
-        }
-
-        {!error&&fetching&&
-          <div className="al-root al-yachts">
-            {[0,1,2,3,4,5].map(function(i){return <SkeletonCard key={i}/>})}
-          </div>
-        }
-
-        {!error&&!fetching&&filtered.length===0&&
-          <div style={{textAlign:"center",padding:"80px 40px"}}>
-            <div style={{...sf(24,600),color:C.s7,marginBottom:12}}>No yachts found</div>
-            <div style={{...sf(15),color:C.s6,marginBottom:24}}>Try adjusting your filters</div>
-            <div onClick={clearAll} style={{display:"inline-flex",alignItems:"center",gap:8,padding:"12px 24px",borderRadius:12,border:"1px solid "+C.bd,...sf(13,500),color:C.s1,cursor:"pointer"}} onMouseEnter={function(e){e.currentTarget.style.borderColor=C.s7}} onMouseLeave={function(e){e.currentTarget.style.borderColor=C.bd}}>Clear filters</div>
-          </div>
-        }
-
-        {!error&&!fetching&&filtered.length>0&&
-          <div className="yc-grid">
-            {filtered.map(function(y,i){
-              return <YachtCard key={y.id} yacht={y} showCity/>;
-            })}
-          </div>
-        }
-      </section>
-
-      <CatalogSeoBody category="yachts"/>
-
-      {/* Divider */}
-      <div style={{height:1,background:"linear-gradient(90deg,transparent,"+C.bd+" 20%,"+C.bd+" 80%,transparent)",margin:"0 40px"}}/>
-
-      {/* Footer */}
-      <footer style={{padding:"40px",display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:16}}>
-        <div style={{display:"flex",alignItems:"center",gap:10}}>
-          <Mark size={14} color={C.s7}/>
-          <span style={{...sf(10,400),color:C.s7,letterSpacing:0,textTransform:"none"}}>Alfred ©2026</span>
-        </div>
-        <div style={{display:"flex",gap:24}}>
-          <a href="/" style={{...sf(11,400),color:C.s6,transition:"color 0.3s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s6}}>Home</a>
-          <a href="/catalog" style={{...sf(11,400),color:C.s6,transition:"color 0.3s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s6}}>Catalog</a>
-          <a href="/catalog/exotic-cars" style={{...sf(11,400),color:C.s6,transition:"color 0.3s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s6}}>Cars</a>
-        </div>
-      </footer>
-    </div>
-  );
+  var [searchParams] = useSearchParams();
+  var location = searchParams.get("location") || "";
+  var {rows, failed} = useRows("yachts", COLUMNS);
+  return <CatalogFrame category="yachts" one="yacht" many="yachts" rows={rows} failed={failed}
+    seo={<SEOHead {...SEO.yachts} image="/og-yachts.jpg"/>}
+    nav={<CatalogBrandNav active="Yachts" ask={"Hi Alfred, I'd like to charter a yacht" + (location ? " in " + location : "") + "."}/>}
+    hero={{word:"Yachts", ratio:4.98, photo:"yachts-day", pos:"50% 42%", lead:"Choose a yacht and a date. Alfred checks that it is free and sends you the final price."}}
+    cityKey="location" cityOf={function(y){ return y.city || y.location; }}
+    groups={GROUPS} sorts={SORTS} when={WHEN}
+    searchIn={function(y){ return [y.brand, y.location]; }}
+    priceFor={function(list, city){ var s = startingPrice(list, city); return s ? "from " + s.low + " " + s.unit : ""; }}
+    tile={function(y, big, trip){ return <YachtTile yacht={y} big={big} trip={trip} showCity={!location}/>; }}
+    ask={function(c){ return "Hi Alfred, I'm looking for a yacht" + (c.city ? " in " + c.city : "") + (c.when ? " " + c.when : "") + ". Could you help me find the right one?"; }}
+    end={{title:"Tell Alfred where to sail", text:"Send the date, the number of hours and how many you are."}}/>;
 }

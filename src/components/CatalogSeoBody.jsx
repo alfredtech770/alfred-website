@@ -3,10 +3,9 @@
  * avoids guarantees: availability, prices, inclusions and benefits change and
  * are confirmed by the concierge for each request.
  */
-import { T, type } from "../lib/brand";
-import { SectionHeader, GlassCard, SilverText, useReveal, revealStyle, useMobile } from "./brand";
+import "./home.css";
+import "./catalog.css";
 
-var T_ = T;
 var DESTINATIONS=[
   {name:"Miami",slug:"miami"},{name:"Paris",slug:"paris"},{name:"Ibiza",slug:"ibiza"},
   {name:"Saint-Tropez",slug:"saint-tropez"},{name:"Mykonos",slug:"mykonos"},
@@ -115,51 +114,25 @@ var CONTENT = {
   }
 };
 
-function FaqItem({q, a, mobile}){
-  return (
-    <details style={{borderTop:`0.5px solid ${T_.border2}`,padding:mobile?"20px 0":"24px 0"}}>
-      <summary style={{...type.body(),fontWeight:500,color:T_.text,cursor:"pointer",listStyle:"none",display:"flex",justifyContent:"space-between",alignItems:"center",gap:16}}>
-        <span>{q}</span>
-        <span aria-hidden style={{...type.kicker(),color:T_.silverDim,flexShrink:0}}>+</span>
-      </summary>
-      <p style={{...type.bodyLg(),color:T_.textMid,marginTop:14,maxWidth:680}}>{a}</p>
-    </details>
-  );
-}
-
-function Section({sec, mobile}){
-  var r=useReveal(0.05);
-  return <div ref={r.ref} style={{...revealStyle(r.visible)}}>
-    <GlassCard style={{padding:mobile?"28px 24px":"36px 36px"}}>
-      <h3 style={{...type.cardSerif(mobile?19:22),color:T_.text,marginBottom:14,letterSpacing:-0.4}}>{sec.title}</h3>
-      <p style={{...type.body(),color:T_.textMid}}>{sec.body}</p>
-    </GlassCard>
-  </div>;
-}
+function Go(){ return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>; }
+function Down(){ return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>; }
 
 export default function CatalogSeoBody({category}){
   var data=CONTENT[category];
-  var mobile=useMobile();
   if(!data)return null;
   var faqJsonLd={"@context":"https://schema.org","@type":"FAQPage","mainEntity":data.faqs.map(function(f){return{"@type":"Question","name":f.q,"acceptedAnswer":{"@type":"Answer","text":f.a}}})};
-  return <section style={{borderTop:`0.5px solid ${T_.border2}`,background:T_.bg}}>
+  return <section className="lx-paper cx-know">
     <script data-visible-faq="true" type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(faqJsonLd)}}/>
-    <div style={{padding:mobile?"60px 22px 40px":"100px 56px 60px",maxWidth:880,margin:"0 auto"}}>
-      <SectionHeader kicker="The Detail" title={<>How Alfred handles <SilverText style={{fontStyle:"italic"}}>{data.italic}</SilverText></>}/>
-      <p style={{...type.bodyLg(),color:T_.textMid}}>{data.intro}</p>
-    </div>
-    <div style={{padding:mobile?"0 22px 40px":"0 56px 60px",maxWidth:1100,margin:"0 auto"}}>
-      <div style={{display:"grid",gridTemplateColumns:mobile?"1fr":"1fr 1fr",gap:mobile?14:18}}>{data.sections.map(function(s,i){return <Section key={i} sec={s} mobile={mobile}/>})}</div>
-    </div>
-    <div style={{padding:mobile?"28px 22px 44px":"40px 56px 64px",maxWidth:1100,margin:"0 auto"}}>
-      <SectionHeader kicker="Browse by destination" title={data.italic.charAt(0).toUpperCase()+data.italic.slice(1)+" in every Alfred city"} subtitle="Open a city-specific guide for local planning notes, the information to include and direct links into the filtered catalog."/>
-      <div style={{display:"grid",gridTemplateColumns:mobile?"1fr":"repeat(3,1fr)",gap:10}}>
-        {DESTINATIONS.map(function(city){return <a key={city.slug} href={"/city/"+city.slug+"/"+SERVICE_SLUG[category]} style={{textDecoration:"none",color:"inherit"}}><GlassCard style={{padding:"21px 22px",display:"flex",alignItems:"center",gap:12,height:"100%"}}><span style={{...type.cardSerif(18),flex:1}}>{city.name}</span><span aria-hidden style={{color:T_.silverDim}}>→</span></GlassCard></a>;})}
+    <div className="lx-wrap">
+      <h2>How Alfred handles {data.italic}</h2>
+      <p className="intro">{data.intro}</p>
+      <div className="cx-three">{data.sections.map(function(s){return <div key={s.title}><h3>{s.title}</h3><p>{s.body}</p></div>})}</div>
+      <div className="cx-two"><h2>By city</h2>
+        <nav className="cx-links" aria-label="City guides">{DESTINATIONS.map(function(city){return <a key={city.slug} href={"/city/"+city.slug+"/"+SERVICE_SLUG[category]}>{city.name}<Go/></a>})}</nav>
       </div>
-    </div>
-    <div style={{padding:mobile?"40px 22px 80px":"60px 56px 120px",maxWidth:880,margin:"0 auto"}}>
-      <SectionHeader kicker="Frequently asked" title="Common questions"/>
-      <div>{data.faqs.map(function(f,i){return <FaqItem key={i} q={f.q} a={f.a} mobile={mobile}/>})}</div>
+      <div className="cx-two"><h2>Questions</h2>
+        <div className="cx-qa">{data.faqs.map(function(f){return <details key={f.q}><summary>{f.q}<Down/></summary><p>{f.a}</p></details>})}</div>
+      </div>
     </div>
   </section>;
 }

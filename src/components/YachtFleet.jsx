@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { yachtColumns, yachtPrices, yachtLength, yachtGuests, priceBands, hasHourlyPrices, sortFleet, yachtMoney, yachtExtras } from "../lib/yachtFleet.mjs";
 import { smallImage } from "../lib/siteMedia";
+import { Tile } from "./CatalogFrame";
 import "./site.css";
 
 var FONT="-apple-system,'SF Pro Display','Helvetica Neue',sans-serif";
@@ -37,6 +38,17 @@ export function YachtCard({yacht, extras, showCity}){
     <div className="m">{[showCity&&y.city,yachtLength(y),yachtGuests(y)&&"up to "+yachtGuests(y)+" guests"].filter(Boolean).join(", ")}</div>
     {extras&&<div className="m">{extras}</div>}
     <div className="p">{prices.length?prices.map(function(x,i){return <span key={i}>{i>0&&<i>, </i>}{x[0]}{x[1]&&<i> {x[1]}</i>}</span>}):"Price on request"}</div>
+  </Link>;
+}
+
+/* Large photo version, for the catalog list. */
+export function YachtTile({yacht, big, trip, showCity}){
+  var y=yacht, p=yachtPrices(y);
+  var price=[[p.h4,"for 4 hours"],[p.h8,"for 8 hours"],[p.day,""],[p.week,""]].filter(function(x){return x[0]})[0];
+  return <Link to={"/catalog/yachts/"+y.slug+(trip||"")} className="cx-tile">
+    <Tile img={y.hero_image_url} crops={y.image_crops} big={big} alt={y.name+" yacht"+(y.city?" in "+y.city:"")} name={y.name}
+      meta={[showCity&&y.city,yachtLength(y),yachtGuests(y)&&"up to "+yachtGuests(y)+" guests"].filter(Boolean).join(", ")}
+      price={price?<>{price[0]}{price[1]&&<small> {price[1]}</small>}</>:<small>Price on request</small>}/>
   </Link>;
 }
 

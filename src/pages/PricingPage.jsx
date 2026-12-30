@@ -4,7 +4,7 @@ import {
   T, type
 } from "../lib/brand";
 import {
-  Hero, BrandNav, SerifWordmark, SilverText, FilmGrain,
+  Hero, BrandNav, SerifWordmark, SilverText,
   SectionHeader, PrimaryCTA, GhostCTA, GlassCard, Eyebrow, Divider,
   useReveal, revealStyle, useMobile
 } from "../components/brand";

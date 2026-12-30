@@ -1,310 +1,46 @@
-import { useState, useEffect, useRef } from "react";
-import { useSearchParams } from "react-router-dom";
-import { supabase } from "../lib/supabase";
-import DarkDatePicker from "../components/DarkDatePicker";
+import { Link, useSearchParams } from "react-router-dom";
 import SEOHead, { SEO } from "../components/SEOHead";
-import CatalogSeoBody from "../components/CatalogSeoBody";
 import { CatalogBrandNav } from "../components/brand";
-import { smallImage } from "../lib/siteMedia";
+import CatalogFrame, { Tile, useRows, shortDay } from "../components/CatalogFrame";
 
-
-var sf=function(s,w){return{fontFamily:"-apple-system,'SF Pro Display','Helvetica Neue',sans-serif",fontSize:s<13?13:s,fontWeight:w||400,WebkitFontSmoothing:"antialiased"}};
-var C={bg:"#0A0A0B",el:"#18181B",srf:"#1F1F23",bd:"#2C2C31",s1:"#F4F4F5",s2:"#E4E4E7",s3:"#D4D4D8",s4:"#A1A1AA",s5:"#A1A1A8",s6:"#8E8E96",s7:"#3F3F46",gn:"#34C759",gold:"#FFD60A"};
-function dateFromToday(offset){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);return d.toISOString().split("T")[0]}
-
-function Mark(p){return(<svg width={p.size} height={p.size} viewBox="0 0 100 100" fill="none" style={{display:"block"}}><text x="50" y="80" textAnchor="middle" fontFamily="'Times New Roman','Didot','Bodoni 72',Georgia,serif" fontSize="92" fontStyle="italic" fontWeight="500" fill={p.color||C.s1}>A</text></svg>)}
-function useVis(ref){var[v,setV]=useState(false);useEffect(function(){if(!ref.current)return;var o=new IntersectionObserver(function(e){if(e[0].isIntersecting)setV(true)},{threshold:0.08});o.observe(ref.current);return function(){o.disconnect()}},[]);return v}
-
-// Map a Supabase `wellness` row to the card shape this page renders.
-function mapWellnessRow(row){
-  return {
-    name:row.name,
-    type:row.type||row.category||"Wellness",
-    loc:row.city||"Miami",
-    treatment:row.category||row.type||"Treatment",
-    price:new Array(Math.min(4,row.price_level||3)+1).join("€"),
-    rating:row.rating||null,
-    reviews:row.review_count||row.reviews||null,
-    from:null,
-    img:row.hero_image_url||"",
-    tagline:row.ambiance||(row.description?row.description.slice(0,64):""),
-    slug:row.slug||String(row.id),
-    available:row.is_active!==false,
-    duration:row.duration||""
-  };
+var COLUMNS = "id,slug,name,city,address,type,category,price_level,rating,hero_image_url,image_crops,is_featured";
+/* The list names the same thing in many ways: "Pilates", "Pilates Studio", "Lagree Studio". */
+var KINDS = [[/pilates|lagree/i,"Pilates"],[/yoga/i,"Yoga"],[/padel|tennis/i,"Padel"],[/fitness|gym|training|cycling|boxing/i,"Fitness"],[/spa\b|hammam|massage/i,"Spa"],[/wellness|recovery|longevity/i,"Wellness"]];
+function toRow(w){
+  var said = [w.type, w.category === "spa" ? "spa" : "", !w.type && w.name].join(" ");
+  var hit = KINDS.filter(function(k){ return k[0].test(said); })[0];
+  return {...w, slug:w.slug || String(w.id), kind:hit ? hit[1] : "", price:"$".repeat(w.price_level || 0)};
 }
-
-var CITIES=["All Cities","Miami","Paris","Ibiza","Saint-Tropez","Mykonos","Dubai","London","Monaco","New York"];
-var COMING_SOON_CITIES=["Monaco","New York"];
-var SORT_OPTIONS=["Featured","Rating","Price: Low","Price: High","Most Reviewed"];
-
-function FilterDrop(p){
-  var [open,setOpen]=useState(false);
-  var [pos,setPos]=useState(null);
-  var ref=useRef(null);
-  var btnRef=useRef(null);
-  var openRef=useRef(false);
-  var isMobile=typeof window!=="undefined"&&window.innerWidth<=768;
-  useEffect(function(){openRef.current=open},[open]);
-  useEffect(function(){
-    if(!open) return;
-    if(isMobile&&btnRef.current){var r=btnRef.current.getBoundingClientRect();setPos({top:r.bottom+6,left:Math.max(8,Math.min(r.left,window.innerWidth-220))})}
-    var timer=setTimeout(function(){
-      function h(e){if(!openRef.current)return;if(ref.current&&!ref.current.contains(e.target))setOpen(false)}
-      document.addEventListener("mousedown",h);
-      document.addEventListener("touchend",h,{passive:true});
-      ref.current._cleanup=function(){document.removeEventListener("mousedown",h);document.removeEventListener("touchend",h)}
-    },50);
-    return function(){clearTimeout(timer);if(ref.current&&ref.current._cleanup){ref.current._cleanup();ref.current._cleanup=null};setPos(null)}
-  },[open]);
-  var hasActive=p.value!==p.options[0];
-  var dropStyle=isMobile&&pos?{position:"fixed",top:pos.top,left:pos.left,borderRadius:14,background:"#111113",border:"1px solid rgba(255,255,255,0.12)",overflowY:"auto",overflowX:"hidden",zIndex:99999,minWidth:200,maxWidth:"calc(100vw - 16px)",maxHeight:"min(320px, calc(100vh - "+(pos.top+16)+"px))",boxShadow:"0 16px 48px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.08)",WebkitOverflowScrolling:"touch"}:{position:"absolute",top:"100%",left:0,marginTop:6,borderRadius:14,background:"#111113",border:"1px solid rgba(255,255,255,0.12)",overflowY:"auto",overflowX:"hidden",zIndex:9999,minWidth:180,maxWidth:"min(280px, calc(100vw - 32px))",maxHeight:320,boxShadow:"0 16px 48px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.08)",WebkitOverflowScrolling:"touch"};
-  function toggleDrop(e){e.preventDefault();e.stopPropagation();setOpen(function(v){return !v})}
-  return(
-    <div ref={ref} style={{position:"relative",WebkitTapHighlightColor:"transparent",flexShrink:0}} data-filter-drop="true">
-      <div ref={btnRef} onTouchEnd={toggleDrop} onClick={function(e){if(!isMobile)toggleDrop(e)}} style={{display:"flex",alignItems:"center",gap:6,padding:"0 16px",height:40,borderRadius:12,background:hasActive?"rgba(244,244,245,0.06)":"transparent",border:"1px solid "+(hasActive?"rgba(244,244,245,0.15)":open?C.s7:C.bd),cursor:"pointer",transition:"border-color 0.3s, background 0.3s",whiteSpace:"nowrap",boxSizing:"border-box",WebkitTapHighlightColor:"transparent",touchAction:"manipulation",userSelect:"none"}} onPointerEnter={function(e){if(e.pointerType==="mouse"&&!open)e.currentTarget.style.borderColor=C.s7}} onPointerLeave={function(e){if(e.pointerType==="mouse"&&!open&&!hasActive)e.currentTarget.style.borderColor=C.bd}}>
-        {p.icon}
-        <span style={{...sf(11,hasActive?600:400),color:hasActive?C.s1:C.s5}}>{p.value}</span>
-        <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke={C.s5} strokeWidth="2.5" strokeLinecap="round" style={{marginLeft:2,transform:open?"rotate(180deg)":"rotate(0)",transition:"transform 0.2s"}}><path d="M6 9l6 6 6-6"/></svg>
-      </div>
-      {open&&<div style={dropStyle}>
-        {p.options.map(function(opt){
-          var active=p.value===opt;
-          var soon=p.comingSoon&&p.comingSoon.indexOf(opt)!==-1;
-          return <div key={opt} onTouchEnd={function(e){if(soon)return;p.onChange(opt);setOpen(false)}} onClick={function(e){e.stopPropagation();if(isMobile)return;if(soon)return;p.onChange(opt);setOpen(false)}} style={{padding:"13px 16px",cursor:soon?"default":"pointer",background:active?"rgba(244,244,245,0.04)":"transparent",borderBottom:"1px solid rgba(44,44,49,0.5)",display:"flex",alignItems:"center",gap:8,...sf(13,active?600:400),color:soon?"rgba(255,255,255,0.2)":active?C.s1:C.s4,WebkitTapHighlightColor:"transparent",touchAction:"manipulation",justifyContent:"space-between",userSelect:"none"}} onPointerEnter={function(e){if(e.pointerType==="mouse"&&!soon)e.currentTarget.style.background="rgba(244,244,245,0.06)"}} onPointerLeave={function(e){if(e.pointerType==="mouse")e.currentTarget.style.background=active?"rgba(244,244,245,0.04)":"transparent"}}>
-            <div style={{display:"flex",alignItems:"center",gap:8}}>
-              {active&&<div style={{width:4,height:4,borderRadius:"50%",background:C.gn}}/>}
-              {opt}
-            </div>
-            {soon&&<span style={{...sf(8,600),color:"rgba(255,255,255,0.85)",letterSpacing:0,textTransform:"none",padding:"2px 6px",borderRadius:4,border:"1px solid rgba(255,255,255,0.08)"}}>Soon</span>}
-          </div>
-        })}
-      </div>}
-    </div>
-  );
-}
-
-function WellCard(p){
-  var [hover,setHover]=useState(false);
-  var v=p.v;
-  return(
-    <a href={"/catalog/wellness/"+v.slug} style={{display:"block",textDecoration:"none",borderRadius:24,background:C.el,border:"1px solid "+(hover?C.s7:C.bd),overflow:"hidden",cursor:"pointer",transform:hover?"translateY(-6px)":"translateY(0)",boxShadow:hover?"0 20px 60px rgba(0,0,0,0.4)":"0 4px 20px rgba(0,0,0,0.15)",transition:"all 0.5s cubic-bezier(0.16,1,0.3,1)",opacity:1,animation:p.vis?"fadeIn 0.6s ease "+(0.1+p.i*0.08)+"s both":"none",touchAction:"manipulation",WebkitTapHighlightColor:"transparent"}} onPointerEnter={function(e){if(e.pointerType==="mouse")setHover(true)}} onPointerLeave={function(e){if(e.pointerType==="mouse")setHover(false)}}>
-      <div style={{height:200,position:"relative",overflow:"hidden"}}>
-        <img src={smallImage(v.img,760)} alt={v.name} loading="lazy" style={{width:"100%",height:"100%",objectFit:"cover",transform:hover?"scale(1.05)":"scale(1)",transition:"transform 0.6s ease",filter:v.available?"none":"brightness(0.4)"}}/>
-        <div style={{position:"absolute",inset:0,background:"linear-gradient(180deg,transparent 30%,rgba(10,10,11,0.85) 100%)"}}/>
-        <div style={{position:"absolute",top:16,left:16}}>
-          <span style={{...sf(9,600),letterSpacing:0.8,color:C.s3+"D9",padding:"4px 10px",borderRadius:8,background:"rgba(0,0,0,0.4)",backdropFilter:"blur(12px)",textTransform:"none"}}>{v.type}</span>
-        </div>
-        <div style={{position:"absolute",top:16,right:16}}>
-          <div style={{display:"flex",alignItems:"center",gap:5,padding:"4px 10px",borderRadius:8,background:"rgba(0,0,0,0.4)",backdropFilter:"blur(12px)"}}>
-            <div style={{width:5,height:5,borderRadius:"50%",background:v.available?C.gn:"#FF453A"}}/>
-            <span style={{...sf(9,500),color:v.available?C.gn:"#FF453A"}}>{v.available?"Request":"Unavailable"}</span>
-          </div>
-        </div>
-        <div style={{position:"absolute",bottom:14,left:16}}>
-          <div style={{display:"flex",alignItems:"center",gap:6}}>
-            <span style={{...sf(9,500),color:"rgba(255,255,255,0.85)",letterSpacing:0,textTransform:"none"}}>{v.treatment}</span>
-            <span style={{...sf(9),color:"rgba(255,255,255,0.85)"}}>·</span>
-            <span style={{...sf(9,400),color:"rgba(255,255,255,0.4)"}}>{v.duration}</span>
-          </div>
-        </div>
-      </div>
-      <div style={{padding:"18px 20px 22px"}}>
-        <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",marginBottom:6}}>
-          <div style={{flex:1,minWidth:0}}>
-            <h3 style={{...sf(20,600),color:C.s1,marginBottom:4,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{v.name}</h3>
-            <p style={{...sf(12),color:C.s5,marginBottom:8,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{v.tagline}</p>
-          </div>
-          {v.rating&&v.reviews?<div style={{display:"flex",alignItems:"center",gap:4,flexShrink:0,marginLeft:12}}>
-            <svg width="11" height="11" viewBox="0 0 24 24" fill={C.gold} stroke={C.gold} strokeWidth="1"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            <span style={{...sf(13,600),color:C.s1}}>{v.rating}</span>
-            {v.reviews?<span style={{...sf(10),color:C.s6}}>({v.reviews})</span>:null}
-          </div>:null}
-        </div>
-        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-          <div style={{display:"flex",alignItems:"center",gap:12}}>
-            <div style={{display:"flex",alignItems:"center",gap:4}}>
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke={C.s6} strokeWidth="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              <span style={{...sf(11),color:C.s5}}>{v.loc}</span>
-            </div>
-            {v.from?<span style={{...sf(11,600),color:C.s4}}>From {v.from}</span>:null}
-          </div>
-          <div style={{display:"flex",alignItems:"center",gap:8}}>
-            <div style={{...sf(11,500),color:hover&&v.available?C.s1:C.s5,transition:"color 0.3s"}}>
-              {v.available?"View details →":"Unavailable"}
-            </div>
-          </div>
-        </div>
-      </div>
-    </a>
-  );
-}
+var GROUPS = [
+  {key:"type", label:"Type", get:function(w){ return w.kind; }, test:function(w, v){ var k = KINDS.filter(function(x){ return x[0].test(v); })[0]; return w.kind === (k ? k[1] : v); }},
+  {key:"price", label:"Price", options:["$","$$","$$$","$$$$"].map(function(v){ return {v:v, l:v}; }), test:function(w, v){ return w.price.length === v.length; }}
+];
+var SORTS = [
+  {v:"", l:"Featured", cmp:function(a, b){ return (b.is_featured ? 1 : 0) - (a.is_featured ? 1 : 0) || (b.rating || 0) - (a.rating || 0); }},
+  {v:"Rating", l:"Best rated", cmp:function(a, b){ return (b.rating || 0) - (a.rating || 0); }},
+  {v:"Price: Low", l:"Lowest price", cmp:function(a, b){ return (a.price_level || 9) - (b.price_level || 9); }},
+  {v:"Price: High", l:"Highest price", cmp:function(a, b){ return (b.price_level || 0) - (a.price_level || 0); }},
+  {v:"Name", l:"A to Z", cmp:function(a, b){ return a.name.localeCompare(b.name); }}
+];
+var WHEN = {label:"Date and time", short:function(p){ return [shortDay(p.get("date")), p.get("time")].filter(Boolean).join(", "); },
+  text:function(p){ return [p.get("date") && "on " + shortDay(p.get("date")), p.get("time") && "in the " + p.get("time").toLowerCase()].filter(Boolean).join(" "); },
+  fields:[{key:"date", label:"Date"}, {key:"time", label:"Time of day", options:["Morning","Afternoon","Evening"].map(function(v){ return {v:v, l:v}; })}]};
 
 export default function WellnessPage(){
-  var [loaded,setLoaded]=useState(false);
-  var [scrollY,setScrollY]=useState(0);
-  var [searchParams,setSearchParams]=useSearchParams();
-  var [city,setCity]=useState(searchParams.get("city")||"All Cities");
-  var [type,setType]=useState(searchParams.get("type")||"Type");
-  var [treatment,setTreatment]=useState(searchParams.get("treatment")||"Treatment");
-  var [price,setPrice]=useState(searchParams.get("price")||"Price");
-  var [sort,setSort]=useState(searchParams.get("sort")||"Featured");
-  var [date,setDate]=useState(function(){return dateFromToday(2)});
-  var [time,setTime]=useState(searchParams.get("time")||"Morning");
-  useEffect(function(){
-    var p={};
-    if(city!=="All Cities")p.city=city;
-    if(type!=="Type")p.type=type;
-    if(treatment!=="Treatment")p.treatment=treatment;
-    if(price!=="Price")p.price=price;
-    if(sort!=="Featured")p.sort=sort;
-    if(time!=="Morning")p.time=time;
-    setSearchParams(p,{replace:true});
-  },[city,type,treatment,price,sort,time]);
-
-  var gridRef=useRef(null);var gridVis=useVis(gridRef);
-  var ctaRef=useRef(null);var ctaVis=useVis(ctaRef);
-
-  useEffect(function(){setTimeout(function(){setLoaded(true)},200)},[]);
-  useEffect(function(){var h=function(){setScrollY(window.scrollY)};window.addEventListener("scroll",h,{passive:true});return function(){window.removeEventListener("scroll",h)}},[]);
-
-  // Live venues from Supabase (was a hardcoded list).
-  var [rows,setRows]=useState([]);
-  useEffect(function(){
-    var alive=true;
-    supabase.from("wellness").select("*").neq("is_active",false).order("is_featured",{ascending:false}).order("rating",{ascending:false}).then(function(res){
-      if(alive&&res.data)setRows(res.data.map(mapWellnessRow));
-    });
-    return function(){alive=false};
-  },[]);
-
-  var navOp=Math.min(scrollY/250,1);var heroY=scrollY*0.25;
-
-  var filtered=rows.filter(function(v){
-    if(city!=="All Cities"){
-      var vLoc=(v.loc||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-      var wanted=city.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-      if(vLoc!==wanted&&vLoc.indexOf(wanted+" ")!==0&&vLoc.indexOf(" "+wanted)===-1)return false;
-    }
-    if(type!=="Type"&&v.type!==type)return false;
-    if(treatment!=="Treatment"&&v.treatment!==treatment)return false;
-    if(price!=="Price"&&v.price!==price)return false;
-    return true;
-  });
-  if(sort==="Rating")filtered=filtered.slice().sort(function(a,b){return b.rating-a.rating});
-  else if(sort==="Most Reviewed")filtered=filtered.slice().sort(function(a,b){return b.reviews-a.reviews});
-  else if(sort==="Price: Low")filtered=filtered.slice().sort(function(a,b){return a.price.length-b.price.length});
-  else if(sort==="Price: High")filtered=filtered.slice().sort(function(a,b){return b.price.length-a.price.length});
-
-  var activeFilters=[city!=="All Cities"?city:null,type!=="Type"?type:null,treatment!=="Treatment"?treatment:null,price!=="Price"?price:null].filter(Boolean);
-  var clearAll=function(){setCity("All Cities");setType("Type");setTreatment("Treatment");setPrice("Price")};
-
-  var inputS={padding:"12px 16px",borderRadius:12,background:C.el,border:"1px solid "+C.bd,color:C.s1,...sf(14),outline:"none",width:"100%"};
-  var iconType=<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={C.s5} strokeWidth="1.5" strokeLinecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>;
-  var iconTreat=<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={C.s5} strokeWidth="1.5" strokeLinecap="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>;
-  var iconPrice=<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={C.s5} strokeWidth="1.5" strokeLinecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>;
-
-  return(
-    <div style={{width:"100%",minHeight:"100vh",background:C.bg,...sf(15),color:C.s1,overflowX:"hidden"}}>
-      <SEOHead {...SEO.wellness} image="/og-wellness.jpg"/>
-      <style>{`
-*{margin:0;padding:0;box-sizing:border-box}::selection{background:${C.s7};color:${C.s1}}a{color:inherit;text-decoration:none}body::-webkit-scrollbar{width:0}
-@keyframes grain{0%,100%{transform:translate(0,0)}25%{transform:translate(-2%,-3%)}50%{transform:translate(3%,2%)}75%{transform:translate(-1%,3%)}}
-@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(0.6);cursor:pointer}
-.w-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1060px;margin:0 auto;padding:0 40px}
-.search-bar{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px}
-.filter-row{display:flex;gap:6px;align-items:center;overflow:visible;flex-wrap:wrap;flex:1;min-width:0}
-@media(max-width:1024px){.w-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:768px){.w-grid{grid-template-columns:1fr;padding:0 24px!important;max-width:480px}.w-hero{height:340px!important}.w-title{font-size:36px!important}.search-bar{grid-template-columns:1fr 1fr!important}.filter-row{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:visible!important;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}.filter-row::-webkit-scrollbar{display:none}}
-@media(max-width:390px){.w-hero{height:280px!important}.w-title{font-size:28px!important}.search-bar{grid-template-columns:1fr!important}}
-      `}</style>
-      <div style={{position:"fixed",inset:0,pointerEvents:"none",zIndex:9999,opacity:0.1,mixBlendMode:"overlay",backgroundImage:"url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E\")",backgroundSize:"180px",animation:"grain 4s steps(5) infinite"}}/>
-
-      <CatalogBrandNav active="Catalog"/>
-
-      <div style={{paddingTop:100,paddingBottom:40,textAlign:"center",opacity:loaded?1:0,transform:loaded?"translateY(0)":"translateY(16px)",transition:"all 1s cubic-bezier(0.16,1,0.3,1)"}}>
-        <p style={{...sf(10,500),color:C.s7,letterSpacing:0,textTransform:"none",marginBottom:16}}>Alfred Concierge</p>
-        <h1 className="w-title" style={{...sf(48,700),letterSpacing:-2,lineHeight:1.06,marginBottom:12}}>Wellness</h1>
-        <p style={{...sf(16,400),color:C.s5}}>Spa, fitness and beauty appointments on request.</p>
-      </div>
-
-      {/* Search Bar */}
-      <div style={{maxWidth:1060,margin:"0 auto",padding:"0 40px",position:"relative",zIndex:60}}>
-        <div style={{borderRadius:24,background:C.el,border:"1px solid "+C.bd,padding:"24px 28px"}}>
-          <div style={{height:1,background:"linear-gradient(90deg,transparent,rgba(244,244,245,0.06) 30%,rgba(244,244,245,0.1) 50%,rgba(244,244,245,0.06) 70%,transparent)",marginTop:-24,marginLeft:-28,marginRight:-28,marginBottom:20}}/>
-          <div className="search-bar">
-            <div>
-              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:0,textTransform:"none",marginBottom:8}}>Location</label>
-              <FilterDrop value={city} options={CITIES} comingSoon={COMING_SOON_CITIES} onChange={setCity} icon={<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={C.s4} strokeWidth="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>}/>
-            </div>
-            <div>
-              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:0,textTransform:"none",marginBottom:8}}>Date</label>
-              <DarkDatePicker value={date} onChange={function(v){setDate(v)}} label="Date"/>
-            </div>
-            <div>
-              <label style={{display:"block",...sf(9,600),color:C.s6,letterSpacing:0,textTransform:"none",marginBottom:8}}>Preferred Time</label>
-              <div style={{display:"flex",gap:0,borderRadius:12,overflow:"hidden",border:"1px solid "+C.bd}}>
-                {["Morning","Afternoon","Evening"].map(function(t,ti){var active=time===t;return <div key={t} onClick={function(){setTime(t)}} style={{flex:1,textAlign:"center",padding:"11px 10px",background:active?"rgba(244,244,245,0.06)":"transparent",borderLeft:ti>0?"1px solid "+C.bd:"none",cursor:"pointer",...sf(12,active?600:400),color:active?C.s1:C.s6,transition:"all 0.2s"}}>{t}</div>})}
-              </div>
-            </div>
-            <div><label style={{display:"block",fontSize:9,color:"transparent",letterSpacing:0,marginBottom:8,userSelect:"none"}}>.</label>
-              <div style={{padding:"12px 24px",borderRadius:12,background:C.s1,cursor:"pointer",...sf(13,600),color:C.bg,transition:"transform 0.3s",whiteSpace:"nowrap"}} onMouseEnter={function(e){e.currentTarget.style.transform="translateY(-1px)"}} onMouseLeave={function(e){e.currentTarget.style.transform="translateY(0)"}}>Search</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Filters */}
-      <div style={{maxWidth:1060,margin:"0 auto",padding:"28px 40px 0",position:"relative",zIndex:50}}>
-        <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:24,position:"relative",zIndex:50}}>
-          <div className="filter-row">
-            <FilterDrop value={type} options={["Type","Luxury Spa","Wellness Center","Facialist","Fitness"]} onChange={setType} icon={<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={C.s5} strokeWidth="1.5" strokeLinecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>}/>
-            <FilterDrop value={treatment} options={["Treatment","Full-Service","Facial","Training"]} onChange={setTreatment} icon={<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={C.s5} strokeWidth="1.5" strokeLinecap="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>}/>
-            <FilterDrop value={price} options={["Price","€€€","€€€€"]} onChange={setPrice} icon={<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={C.s5} strokeWidth="1.5" strokeLinecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>}/>
-            <div style={{width:1,height:20,background:C.bd,flexShrink:0}}/>
-            <FilterDrop value={sort} options={SORT_OPTIONS} onChange={setSort} icon={<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={C.s5} strokeWidth="1.5" strokeLinecap="round"><path d="M3 6h18M6 12h12M9 18h6"/></svg>}/>
-          </div>
-        </div>
-        {activeFilters.length>0&&<div style={{display:"flex",gap:6,flexWrap:"wrap",alignItems:"center",marginBottom:24}}>
-          {activeFilters.map(function(f){return <span key={f} style={{...sf(11,500),color:C.s1,padding:"5px 12px",borderRadius:8,background:"rgba(244,244,245,0.06)",border:"1px solid rgba(244,244,245,0.1)"}}>{f}</span>})}
-          {activeFilters.length>1&&<span onClick={clearAll} style={{...sf(11,500),color:C.s5,padding:"5px 12px",borderRadius:8,cursor:"pointer",transition:"color 0.3s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s5}}>Clear all</span>}
-        </div>}
-      </div>
-
-      <div ref={gridRef} className="w-grid" style={{paddingBottom:80}}>
-        {filtered.length===0?(
-          <div style={{gridColumn:"1 / -1",textAlign:"center",padding:"60px 20px"}}>
-            <div style={{fontSize:40,marginBottom:16}}>🧘</div>
-            <h3 style={{...sf(20,600),color:C.s3,marginBottom:8}}>No venues match</h3>
-            <p style={{...sf(14),color:C.s5,marginBottom:24}}>Try adjusting your filters or location.</p>
-            <div onClick={clearAll} style={{display:"inline-flex",alignItems:"center",gap:6,padding:"12px 24px",borderRadius:12,border:"1px solid "+C.bd,cursor:"pointer",...sf(13,500),color:C.s4,transition:"all 0.3s"}} onMouseEnter={function(e){e.currentTarget.style.borderColor=C.s5;e.currentTarget.style.color=C.s1}} onMouseLeave={function(e){e.currentTarget.style.borderColor=C.bd;e.currentTarget.style.color=C.s4}}>Clear all filters</div>
-          </div>
-        ):filtered.map(function(v,i){return <WellCard key={v.name} v={v} i={i} vis={gridVis}/>})}
-      </div>
-
-      <CatalogSeoBody category="wellness"/>
-
-      <section ref={ctaRef} style={{padding:"100px 0 120px",position:"relative"}}><div style={{position:"absolute",top:0,left:"10%",right:"10%",height:1,background:"linear-gradient(90deg,transparent,"+C.bd+",transparent)"}}/>
-        <div style={{textAlign:"center",maxWidth:500,margin:"0 auto",padding:"0 40px"}}>
-          <p style={{...sf(10,500),color:C.s7,letterSpacing:0,textTransform:"none",marginBottom:20,opacity:ctaVis?1:0,transition:"all 0.8s ease"}}>Concierge</p>
-          <h2 style={{...sf(40,600),letterSpacing:-1.5,lineHeight:1.1,marginBottom:16,opacity:ctaVis?1:0,transform:ctaVis?"translateY(0)":"translateY(24px)",transition:"all 0.9s ease 0.15s"}}>Need something<br/>specific?</h2>
-          <p style={{...sf(15,400),color:C.s5,lineHeight:1.7,marginBottom:36,opacity:ctaVis?1:0,transition:"opacity 0.8s ease 0.3s"}}>Private treatments, in-villa sessions, IV drips, cryotherapy — whatever you need, Alfred arranges it.</p>
-          <div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap",opacity:ctaVis?1:0,transform:ctaVis?"translateY(0)":"translateY(16px)",transition:"all 0.9s ease 0.4s"}}>
-            <div onClick={function(){window.open("https://wa.me/33743713649?text="+encodeURIComponent("Hi Alfred, I'm looking for a specific wellness treatment or spa experience. Could you help arrange it?"),"_blank")}} style={{display:"inline-flex",alignItems:"center",gap:8,padding:"16px 32px",borderRadius:14,background:C.s1,...sf(14,600),color:C.bg,transition:"transform 0.3s,box-shadow 0.3s",cursor:"pointer"}} onMouseEnter={function(e){e.currentTarget.style.transform="translateY(-3px)";e.currentTarget.style.boxShadow="0 12px 40px rgba(244,244,245,0.1)"}} onMouseLeave={function(e){e.currentTarget.style.transform="translateY(0)";e.currentTarget.style.boxShadow="none"}}>Ask Alfred</div>
-            <a href="/catalog" style={{display:"inline-flex",alignItems:"center",gap:8,padding:"16px 28px",borderRadius:14,border:"1px solid "+C.bd,...sf(14,500),color:C.s4,transition:"all 0.3s",cursor:"pointer"}} onMouseEnter={function(e){e.currentTarget.style.borderColor=C.s5;e.currentTarget.style.color=C.s1}} onMouseLeave={function(e){e.currentTarget.style.borderColor=C.bd;e.currentTarget.style.color=C.s4}}>Back to Catalog</a>
-          </div>
-        </div>
-      </section>
-
-      <footer style={{borderTop:"1px solid "+C.bd,padding:"36px 40px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-        <div style={{display:"flex",alignItems:"center",gap:10}}><Mark size={20} color={C.s7}/><span style={{...sf(10),color:C.s7,letterSpacing:0,textTransform:"none"}}>Alfred ©2026</span></div>
-        <div style={{display:"flex",gap:20}}>
-          <a href="/" style={{...sf(11),color:C.s6,transition:"color 0.3s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s6}}>Home</a>
-          <a href="/catalog" style={{...sf(11),color:C.s6,transition:"color 0.3s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s6}}>Catalog</a>
-          <a href="/business" style={{...sf(11),color:C.s6,transition:"color 0.3s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s6}}>Business</a>
-        </div>
-      </footer>
-    </div>
-  );
+  var [searchParams] = useSearchParams();
+  var city = searchParams.get("city") || "";
+  var {rows, failed} = useRows("wellness", COLUMNS, toRow);
+  return <CatalogFrame category="wellness" one="address" many="addresses" rows={rows} failed={failed}
+    seo={<SEOHead {...SEO.wellness} image="/og-wellness.jpg"/>}
+    nav={<CatalogBrandNav active="Wellness" ask={"Hi Alfred, I'd like to book a spa or a class" + (city ? " in " + city : "") + "."}/>}
+    hero={{word:"Wellness", ratio:6.75, photo:"cat-wellness", pos:"50% 55%", lead:"Spas, studios and clubs. Choose one and a time, and Alfred confirms the treatment and the price."}}
+    cityOf={function(w){ return w.city; }} groups={GROUPS} sorts={SORTS} when={WHEN}
+    searchIn={function(w){ return [w.type, w.address]; }}
+    tile={function(w, big, trip){
+      return <Link to={"/catalog/wellness/" + w.slug + (trip || "")} className="cx-tile">
+        <Tile img={w.hero_image_url} crops={w.image_crops} big={big} alt={w.name + (w.city ? ", " + w.city : "")} name={w.name} price={w.price} meta={[w.kind, !city && w.city].filter(Boolean).join(", ")}/>
+      </Link>;
+    }}
+    ask={function(c){ return "Hi Alfred, I'm looking for a treatment or a class" + (c.city ? " in " + c.city : "") + (c.when ? " " + c.when : "") + ". Could you help arrange it?"; }}
+    end={{title:"Tell Alfred how you want to unwind", text:"Send the city, the day and the treatment or class you have in mind."}}/>;
 }
