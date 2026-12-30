@@ -19,7 +19,7 @@ export var SERVICES = [
 ];
 var SLIDES = [
   {photo:"hero-home", pos:"50% 85%", name:"Yachts in Miami", line:"Day charters on Biscayne Bay", href:"/city/miami/yachts"},
-  {photo:"hero-cars", lift:1, name:"Exotic cars", line:"Supercars, classics and chauffeurs", href:"/catalog/exotic-cars"},
+  {photo:"hero-rolls", lift:1, name:"Exotic cars", line:"Supercars, classics and chauffeurs", href:"/catalog/exotic-cars"},
   {photo:"paris", name:"Paris", line:"Tables, palaces, drivers", href:"/city/paris"},
   {photo:"mykonos", name:"Mykonos", line:"Beach clubs and yachts", href:"/city/mykonos"},
   {photo:"london", name:"London", line:"Restaurants and hotels", href:"/city/london"},
