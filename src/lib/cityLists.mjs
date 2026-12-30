@@ -7,8 +7,9 @@ export var PLACES = {
 };
 /* The names people search for come first. */
 var FIRST = {
-  Miami:["mila","casa-neos","carbone","papi-steak","sunnys-steakhouse","cote-miami","gekko-miami","sexy-fish","queen-miami","chateau-zzs-miami","zuma-miami-2","casa-tua"],
-  Paris:["loulou","costes","l-avenue","caviar-kaspia","langosteria","laperouse","siena","kinugawa","diep","la-soci-t","le-stresa","noto"]
+  Miami:["mila","casa-neos","carbone","sexy-fish","kiki-on-the-river","sea-spice","papi-steak","sunnys-steakhouse","cote-miami","gekko-miami","queen-miami","chateau-zzs-miami","zuma-miami-2","casa-tua",
+    "vend-me-miami","mr-jones-miami","coco-miami","mona-miami","lunasol-miami","baccara-club-miami","do-not-sit-on-the-furniture-miami","one-k-miami","strawberry-moon-miami","hard-rock-pool-party-miami","sugaar-miami","tea-room-miami"],
+  Paris:["loulou","costes","l-avenue","gigi-rigolatto","cafe-girafe","caviar-kaspia","langosteria","laperouse","siena","kinugawa","diep","la-soci-t","le-stresa","noto"]
 };
 export function cityOrder(rows, city){
   var first = FIRST[city] || [];
@@ -33,10 +34,15 @@ export function cityServiceDescription(service, label, city){
   return "Browse " + label.toLowerCase() + " in " + city + " and ask Alfred to confirm current availability, prices and terms for your dates.";
 }
 export function extraFaqs(service, city){
+  if(service === "nightlife" && city === "Miami") return [
+    {q:"Which Miami nightclubs does Alfred have contacts at?", a:"Vendôme, Mr. Jones, Coco, Mona, LunaSol, Baccara and Do Not Sit on the Furniture, among others. Alfred asks the team about tables and guest lists. The door always has the final word."},
+    {q:"Which night should I go out in Miami?", a:"Monday: Vendôme. Tuesday: Mr. Jones. Wednesday: Coco. Friday: Vendôme, Mona or LunaSol. Saturday: Mr. Jones, Mona, LunaSol, Baccara or Do Not Sit on the Furniture."},
+    {q:"Where are the best pool parties and rooftops in Miami?", a:"For a pool party, DAER Dayclub at the Guitar Hotel and Strawberry Moon. For a rooftop drink, Sugar and Tea Room. Alfred can ask for a table or a daybed."}
+  ];
   if(service !== "restaurants" || !hasLastMinute(city)) return [];
-  var full = city === "Miami" ? "MILA, Casa Neos or Carbone" : "Loulou, Costes or L'Avenue";
+  var full = city === "Miami" ? "MILA, Casa Neos or COTE" : "Loulou, Costes or L'Avenue";
   return [
     {q:"Can I get a last minute table in " + city + "?", a:"Often, if you are open on the time. Send Alfred the restaurant, your number of guests and every time that works. A concierge asks about cancellations and other times, and suggests similar places if it stays full. Only the restaurant can confirm a table."},
-    {q:"What if " + full + " is fully booked?", a:"Fully booked online does not always mean full. Tables come back when guests cancel, often on the day itself. Alfred asks the restaurant for you and gives you a second choice in " + city + "."}
+    {q:"What if " + full + " is fully booked?", a:"Fully booked online does not always mean full. Tables come back when guests cancel, often on the day itself. " + (city === "Miami" ? "Alfred has contacts at these restaurants, asks the team for you" : "Alfred asks the restaurant for you") + " and gives you a second choice in " + city + "."}
   ];
 }

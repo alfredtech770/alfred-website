@@ -710,7 +710,7 @@ function guidePage(slug, data) {
     const rank = (r) => (cfg.order || []).indexOf(r.slug);
     const rows = pool.filter((r) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(r.slug || "")).sort((a, b) => (cfg.order ? rank(a) - rank(b) : (b.rating || 0) - (a.rating || 0))).slice(0, cfg.maxItems || 20);
     if (!rows.length) return null;
-    links = rows.map((r) => [String(r.name).trim(), table.href(r), [table.note(r), cfg.order && (r.alfred_note || r.description)].filter(Boolean).join(". ")]);
+    links = rows.map((r) => [String(r.name).trim(), table.href(r), [cfg.nights && tables.nightsNote(r), table.note(r), cfg.order && (r.alfred_note || r.description)].filter(Boolean).join(". ")]);
     listHtml = `${guidePicks(cfg.packages)}<h2>${esc(cfg.listTitle || cfg.h1)}</h2><ol>${links.map(([n, href, note]) => `<li><a href="${esc(href)}" style="${S.a}">${esc(n)}</a>${note ? ": " + esc(note) : ""}</li>`).join("")}</ol>`;
     if (cfg.rules) {
       const list = tables.ruleRows(rows);
@@ -782,7 +782,7 @@ function cityRows(service, city, data) {
   }).map((r) => [tables.placeName(r), `/catalog/${cityLists.PLACES[service].path}/${r.slug}`, cfg.note(r)]);
 }
 function cityGuideLinks(city, table, data) {
-  return Object.entries(data.longtail).filter(([, g]) => g.city === city && (!table || (g.table || "restaurants") === table)).sort(([a], [b]) => /^(last|hard)-/.test(b) - /^(last|hard)-/.test(a)).map(([k, g]) => [g.h1, `/best/${k}`]);
+  return Object.entries(data.longtail).filter(([, g]) => g.city === city && (!table || (g.table || "restaurants") === table)).sort(([a], [b]) => /^(last|hard|dinner)-/.test(b) - /^(last|hard|dinner)-/.test(a)).map(([k, g]) => [g.h1, `/best/${k}`]);
 }
 function cityServicePage(slug, service, data) {
   const city = data.cityGuides[slug], svc = data.cityServices[service];

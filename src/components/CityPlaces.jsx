@@ -40,7 +40,7 @@ export function CityGuides({city, service}){
   var want = service && TABLE_OF[service];
   if(service && !want) return null;
   var list = Object.keys(LONGTAIL).filter(function(k){ var g = LONGTAIL[k]; return g.city === city && !g.cities && (!want || (g.table || "restaurants") === want); });
-  var top = function(k){ return /^(last-minute|hard-to-book)/.test(k) ? 0 : 1; };
+  var top = function(k){ return /^(last-minute|hard-to-book|dinner-party)/.test(k) ? 0 : 1; };
   list.sort(function(a, b){ return top(a) - top(b); });
   if(!list.length || service === "yachts") return null;
   return <section className="vc" aria-label={city + " guides"}><div className="vc-head"><h2>{city} guides</h2></div>

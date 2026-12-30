@@ -180,26 +180,28 @@ var LONGTAIL = {
     city: "Miami", cards: true,
     h1: "Last Minute Restaurant Reservations in Miami",
     title: "Last Minute Restaurant Reservations Miami: Tonight | Alfred",
-    description: "MILA, Casa Neos or Carbone fully booked? Send your date and times on WhatsApp. A concierge asks about cancellations, other times and similar tables in Miami.",
+    description: "MILA, Casa Neos or COTE fully booked? Send your date and times on WhatsApp. Alfred has contacts at Miami's best restaurants and asks for you.",
     keywords: "last minute restaurant reservations miami, miami restaurant reservations tonight, mila miami fully booked, casa neos reservation, carbone miami last minute, restaurant concierge miami",
     intro: [
-      "MILA, Casa Neos or Carbone fully booked? Send your date and every time that works. A concierge asks the restaurant about cancellations and other times.",
+      "MILA, Casa Neos or COTE fully booked? Alfred has contacts inside Miami's best restaurants. Send your date and every time that works, and we ask the team directly.",
       "Fully booked online does not always mean full. Guests cancel, often on the day itself, and some of the best rooms in Miami keep their bar or terrace for people without a booking. No table is guaranteed until the restaurant confirms it."
     ],
     ask: "Hi Alfred, I need a last minute table in Miami. Restaurant: , date: , times that work: , guests: ",
     listTitle: "The tables people ask for",
-    order: ["mila", "casa-neos", "carbone", "papi-steak", "sunnys-steakhouse", "cote-miami", "gekko-miami", "sexy-fish", "queen-miami", "chateau-zzs-miami", "mandolin-aegean-bistro", "delilah-miami", "casa-tua", "mother-wolf-miami-miami", "zuma-miami-2", "nobu-miami", "kiki-on-the-river", "marion", "klaw-miami", "aviv"],
-    filter: function(r){ return ["mila", "casa-neos", "carbone", "papi-steak", "sunnys-steakhouse", "cote-miami", "gekko-miami", "sexy-fish", "queen-miami", "chateau-zzs-miami", "mandolin-aegean-bistro", "delilah-miami", "casa-tua", "mother-wolf-miami-miami", "zuma-miami-2", "nobu-miami", "kiki-on-the-river", "marion", "klaw-miami", "aviv"].indexOf(r && r.slug) !== -1; },
+    order: ["mila", "casa-neos", "carbone", "sexy-fish", "kiki-on-the-river", "sea-spice", "papi-steak", "sunnys-steakhouse", "cote-miami", "gekko-miami", "queen-miami", "chateau-zzs-miami", "mandolin-aegean-bistro", "delilah-miami", "casa-tua", "mother-wolf-miami-miami", "zuma-miami-2", "nobu-miami", "marion", "klaw-miami", "aviv"],
+    filter: function(r){ return ["mila", "casa-neos", "carbone", "sexy-fish", "kiki-on-the-river", "sea-spice", "papi-steak", "sunnys-steakhouse", "cote-miami", "gekko-miami", "queen-miami", "chateau-zzs-miami", "mandolin-aegean-bistro", "delilah-miami", "casa-tua", "mother-wolf-miami-miami", "zuma-miami-2", "nobu-miami", "marion", "klaw-miami", "aviv"].indexOf(r && r.slug) !== -1; },
     rules: "What to do when it is full",
     faqs: [
       { q: "How do I get a last minute restaurant reservation in Miami?", a: "Send Alfred the restaurant, your date, your number of guests and every time that works on WhatsApp. A concierge asks the restaurant about cancellations and other times, then suggests similar places if it stays full." },
-      { q: "MILA is fully booked. How can I still get in?", a: "The bar at MILA takes guests without a booking, first come, first served. For a table, ask about cancellations on the day. Alfred can ask MILA for you and suggest similar places." },
-      { q: "Casa Neos is fully booked. What can I do?", a: "Try a weekday, or a later time: dinner on the river runs late. Alfred can ask Casa Neos about cancellations and suggest other waterfront tables, such as Kiki on the River." },
+      { q: "MILA is fully booked. How can I still get in?", a: "The bar at MILA takes guests without a booking, first come, first served. For a table, ask about cancellations on the day. Alfred has contacts at MILA, asks the team for you and suggests similar places." },
+      { q: "Casa Neos is fully booked. What can I do?", a: "Try a weekday, or a later time: dinner on the river runs late. Alfred has contacts at Casa Neos and asks the team about cancellations. Two other tables on the Miami River where Alfred knows the team: Kiki on the River and SeaSpice." },
       { q: "Which hard to book restaurants in Miami take guests without a booking?", a: "MILA, Nobu Miami, Marion, Queen Miami and Aviv take guests at the bar. Sunny's takes them at the indoor bar and on the terrace, and Mandolin welcomes them, usually inside. Rules checked in December 2026." },
       { q: "What time should I ask for a same day table?", a: "Early or late. The first seating and tables after 9:30 PM open up more often than 8 PM. A group of two is easier to place than a group of six." },
+      { q: "Which Miami restaurants does Alfred have contacts at?", a: "More than 25, including MILA, Casa Neos, COTE, Sexy Fish, Kiki on the River, SeaSpice, Queen, Baoli, Marion, Delilah, Cipriani, Mother Wolf and Mandolin. A contact means a quicker answer and a real person to ask, not a guaranteed table." },
       { q: "Can Alfred guarantee a table?", a: "No. Only the restaurant can confirm a table. Alfred asks, tells you the answer, and offers other places if the first choice stays full." }
     ],
     related: [
+      { label: "Dinner Party Restaurants in Miami", href: "/best/dinner-party-restaurants-miami" },
       { label: "Hard to Book Restaurants in Miami", href: "/best/hard-to-book-restaurants-miami" },
       { label: "Best Restaurants in Miami", href: "/best/best-restaurants-miami" },
       { label: "Best Steakhouses in Miami", href: "/best/steakhouses-miami" },
@@ -227,13 +229,40 @@ var LONGTAIL = {
       { q: "How far in advance does Carbone Miami take reservations?", a: "30 days ahead, at 10 AM. Weekdays are easier than weekends, and very early or late tables open up more often. Checked in December 2026." },
       { q: "How far in advance can I book MILA Miami?", a: "3 months ahead. The bar takes guests without a booking, first come, first served. Checked in December 2026." },
       { q: "How do I get into COTE Miami without a reservation?", a: "Tables without a booking come only from cancellations. Lunch is easier than dinner. Alfred can ask about cancellations for your date." },
-      { q: "Can a concierge get me a table when it is sold out?", a: "Sometimes. A concierge can ask the restaurant about cancellations and other times, but only the restaurant can confirm. Alfred never presents a table as booked before that." }
+      { q: "Can a concierge get me a table when it is sold out?", a: "Sometimes. Alfred has contacts at restaurants such as MILA, Casa Neos, COTE and Sexy Fish, and asks the team about cancellations and other times. Only the restaurant can confirm. Alfred never presents a table as booked before that." }
     ],
     related: [
       { label: "Last Minute Tables in Miami", href: "/best/last-minute-restaurant-reservations-miami" },
       { label: "Best Restaurants in Miami", href: "/best/best-restaurants-miami" },
       { label: "Best Italian Restaurants in Miami", href: "/best/italian-restaurants-miami" },
       { label: "Best Sushi in Miami", href: "/best/sushi-restaurants-miami" },
+      { label: "Restaurants in Miami", href: "/city/miami/restaurants" }
+    ]
+  },
+  "dinner-party-restaurants-miami": {
+    city: "Miami", cards: true, nights: true,
+    h1: "Dinner Party Restaurants in Miami",
+    title: "Dinner Party Restaurants in Miami: Best Nights | Alfred",
+    description: "Where dinner turns into a party in Miami, night by night: Baoli, Marion, Queen, Sexy Fish, Gekko, Kiki on the River and SeaSpice. Ask Alfred for a table.",
+    keywords: "dinner party restaurants miami, dinner and a show miami, party restaurants miami, clubstaurants miami, baoli miami wednesday, marion miami, kiki on the river sunday, seaspice sunday",
+    intro: [
+      "Dinner first, then the music takes over. Pick your night and Alfred asks the team for your table."
+    ],
+    ask: "Hi Alfred, I'd like a dinner party table in Miami. Restaurant or night: , date: , guests: ",
+    listTitle: "The place and its night",
+    order: ["queen-miami","marion","baoli","sexy-fish","gekko-miami","kiki-on-the-river","sea-spice"],
+    filter: function(r){ return ["queen-miami","marion","baoli","sexy-fish","gekko-miami","kiki-on-the-river","sea-spice"].indexOf(r && r.slug) !== -1; },
+    faqs: [
+      { q: "Which Miami restaurants turn into a party after dinner?", a: "Baoli, Marion, Queen, Sexy Fish, Gekko, Kiki on the River and SeaSpice. Each one has its big nights, so choose the night first." },
+      { q: "Where should I go for a dinner party in Miami on each night?", a: "Tuesday: Gekko. Wednesday: Baoli or Queen. Thursday: Marion. Friday: Marion or Sexy Fish. Saturday: Queen, Marion, Sexy Fish or Gekko. Sunday: Kiki on the River or SeaSpice." },
+      { q: "Where is the Sunday party in Miami?", a: "On the river: Kiki on the River and SeaSpice, both on North River Drive. Ask for a table outside, by the water." },
+      { q: "Is there a minimum spend?", a: "It depends on the night and the table. Alfred gives you the minimum and any deposit in writing before you say yes." },
+      { q: "How do I book a dinner party table?", a: "Send Alfred the night, your number of guests and the mood on WhatsApp. Alfred has contacts at these restaurants and asks the team. Only the restaurant can confirm a table." }
+    ],
+    related: [
+      { label: "Last Minute Tables in Miami", href: "/best/last-minute-restaurant-reservations-miami" },
+      { label: "Hard to Book Restaurants in Miami", href: "/best/hard-to-book-restaurants-miami" },
+      { label: "Nightlife in Miami", href: "/city/miami/nightlife" },
       { label: "Restaurants in Miami", href: "/city/miami/restaurants" }
     ]
   },
@@ -249,8 +278,8 @@ var LONGTAIL = {
     ],
     ask: "Hi Alfred, I need a last minute table in Paris. Restaurant: , date: , times that work: , guests: ",
     listTitle: "The tables people ask for",
-    order: ["loulou", "costes", "l-avenue", "caviar-kaspia", "laperouse", "langosteria", "siena", "kinugawa", "diep", "sadelle-s-by-kith", "la-soci-t", "kong", "le-stresa", "l-ami-louis", "anahi", "noto"],
-    filter: function(r){ return ["loulou", "costes", "l-avenue", "caviar-kaspia", "laperouse", "langosteria", "siena", "kinugawa", "diep", "sadelle-s-by-kith", "la-soci-t", "kong", "le-stresa", "l-ami-louis", "anahi", "noto"].indexOf(r && r.slug) !== -1; },
+    order: ["loulou", "costes", "l-avenue", "gigi-rigolatto", "cafe-girafe", "caviar-kaspia", "laperouse", "langosteria", "siena", "kinugawa", "diep", "sadelle-s-by-kith", "la-soci-t", "kong", "le-stresa", "l-ami-louis", "anahi", "noto"],
+    filter: function(r){ return ["loulou", "costes", "l-avenue", "gigi-rigolatto", "cafe-girafe", "caviar-kaspia", "laperouse", "langosteria", "siena", "kinugawa", "diep", "sadelle-s-by-kith", "la-soci-t", "kong", "le-stresa", "l-ami-louis", "anahi", "noto"].indexOf(r && r.slug) !== -1; },
     faqs: [
       { q: "How do I get a last minute restaurant reservation in Paris?", a: "Send Alfred the restaurant, your date, your number of guests and every time that works on WhatsApp. A concierge asks the restaurant about cancellations and other times, then suggests similar places if it stays full." },
       { q: "How far in advance does Loulou Paris take reservations?", a: "Loulou opens its bookings two weeks ahead. If your date is full, ask about lunch, a late table or a seat inside. Checked in December 2026." },

@@ -16,6 +16,13 @@ export var RULES = {
   "queen-miami": {full:"The bar and lounge take guests without a booking and serve the full dinner menu.", src:"queenmiamibeach.com"},
   "loulou": {opens:"2 weeks ahead", src:"loulou-paris.com"}
 };
+/* Restaurants where Alfred knows the team. Confirmed by Ethan on 30 December 2026: add a name only when Ethan gives it.
+ * A contact is not a partnership and never a promise of a table. */
+export var CONTACTS = ["mila", "casa-neos", "cote-miami", "sexy-fish", "kiki-on-the-river", "sea-spice", "queen-miami", "baoli", "marion", "gekko-miami", "novikov-miami-miami", "lafayette-miami", "le-jardinier-miami", "casadona", "cipriani", "delilah-miami", "doya-miami-miami", "amazonico-miami", "mother-wolf-miami-miami", "mandolin-aegean-bistro", "pastis-miami-miami-beach", "watr-at-1-hotel-rooftop-miami-beach", "aviv", "claudie-coconut-grove", "ava-mediterraegean", "klaw-miami", "call-me-gaby"];
+/* The big nights, from Ethan's list (30 December 2026). */
+export var NIGHTS = {"baoli":["Wednesday"], "marion":["Thursday","Friday","Saturday"], "kiki-on-the-river":["Sunday"], "sexy-fish":["Friday","Saturday"], "sea-spice":["Sunday"], "queen-miami":["Wednesday","Saturday"], "gekko-miami":["Tuesday","Saturday"]};
+export function nightsNote(r){ var n = r && NIGHTS[r.slug]; return n ? n.join(", ") : ""; }
+export function hasContact(r){ return !!r && CONTACTS.indexOf(r.slug) !== -1; }
 export function isWalkIn(r){ return r.booking_platform === "walk_in" && !r.reservation_required; }
 export function ruleFor(r){ return (r && RULES[r.slug]) || null; }
 export function placeName(r){ return String(r.name || "").replace(/\s+/g, " ").trim(); }
@@ -32,9 +39,10 @@ export function lastMinuteGuide(city){ return city === "Miami" || city === "Pari
 export function tableFaqs(r){
   if(!r || isWalkIn(r) || !r.reservation_required) return [];
   var n = placeName(r), x = ruleFor(r) || {}, out = [];
-  out.push({q:"What if " + n + " is fully booked?", a:(x.full ? x.full + " " : "") + "Send Alfred your date, the times that work for you and your number of guests. A concierge asks " + n + " about cancellations and other times, and suggests similar places" + (r.city ? " in " + r.city : "") + " if nothing opens."});
+  out.push({q:"What if " + n + " is fully booked?", a:(x.full ? x.full + " " : "") + "Send Alfred your date, the times that work for you and your number of guests. " + (hasContact(r) ? "Alfred has contacts at " + n + " and asks the team directly" : "A concierge asks " + n) + " about cancellations and other times, and suggests similar places" + (r.city ? " in " + r.city : "") + " if nothing opens."});
   if(x.opens) out.push({q:"How far ahead can I book " + n + "?", a:n + " opens its bookings " + x.opens.charAt(0).toLowerCase() + x.opens.slice(1) + " (checked in " + CHECKED + "). The best times go first, so send Alfred your date early."});
   out.push({q:"Can I get a last minute table at " + n + "?", a:"Sometimes. Tables come back when other guests cancel, often on the same day. Message Alfred on WhatsApp with a wide range of times. Only the restaurant can confirm a table, so it is never guaranteed."});
+  if(NIGHTS[r.slug]) out.push({q:"What is the best night for dinner and a party at " + n + "?", a:NIGHTS[r.slug].join(" and ").replace(" and ", NIGHTS[r.slug].length > 2 ? ", " : " and ") + ". Those tables go first, so send Alfred your date early."});
   if(x.fee) out.push({q:"What is the cancellation fee at " + n + "?", a:n + " charges " + x.fee + " (checked in " + CHECKED + ")."});
   return out;
 }

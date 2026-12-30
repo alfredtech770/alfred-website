@@ -11,7 +11,7 @@ import { SiteHeader, SiteFooter, PhotoHero, AskButton, MessageBar } from "../com
 import { askUrl, guidePhoto, smallImage } from "../lib/siteMedia";
 import { chosen } from "../lib/trip";
 import Roll from "../components/Roll";
-import { ruleRows, cardNote, TABLE_STEPS, CHECKED } from "../lib/tables.mjs";
+import { ruleRows, cardNote, nightsNote, TABLE_STEPS, CHECKED } from "../lib/tables.mjs";
 import { cropFor } from "../lib/imageCrop";
 import { cuisineLabel } from "../data/cuisines";
 import LONGTAIL from "../data/longtail";
@@ -287,10 +287,10 @@ function Picks({blocks, cards}){
 }
 
 /* Restaurants as photo cards, then the booking rules where we know them. */
-function TableRoll({title, rows}){
+function TableRoll({title, rows, nights}){
   return <section className="vc roll" aria-label={title}><div className="vc-head"><h2>{title}</h2></div>
     <Roll label={title} one="restaurants" kind="places">{rows.filter(function(r){ return r.hero_image_url; }).map(function(r){
-      return <article key={r.id}><Link to={"/catalog/dining/" + r.slug} draggable="false"><Photo src={smallImage(r.hero_image_url, 1000)} full={r.hero_image_url} alt={r.name} style={cropFor(r.image_crops, r.hero_image_url)}/><span><b>{String(r.name).trim()}</b><small>{cardNote(r) || [cuisineLabel(r), dollars(r.price_level)].filter(Boolean).join(", ")}</small></span></Link></article>; })}</Roll></section>;
+      return <article key={r.id}><Link to={"/catalog/dining/" + r.slug} draggable="false"><Photo src={smallImage(r.hero_image_url, 1000)} full={r.hero_image_url} alt={r.name} style={cropFor(r.image_crops, r.hero_image_url)}/><span><b>{String(r.name).trim()}</b><small>{(nights && nightsNote(r)) || cardNote(r) || [cuisineLabel(r), dollars(r.price_level)].filter(Boolean).join(", ")}</small></span></Link></article>; })}</Roll></section>;
 }
 function RuleTable({title, rows}){
   var list = ruleRows(rows);
@@ -384,7 +384,7 @@ export default function LongTailPage(){
       {cfg.monthly && <><div><CarSearch rows={rows} trip={trip} onTrip={pickTrip}/>{loading ? <div style={{minHeight:1200}}/> : rows.length > 0 && <CarResults rows={rows} show={cfg.show} trip={trip} onTrip={pickTrip}/>}</div><CarAfter faqs={faqs} related={cfg.related} ask={ask}/></>}
       {cfg.cards && <>
         {intro.length > 1 && <section className="al-text" style={{paddingTop:56, paddingBottom:8}}>{intro.slice(1).map(function(p){ return <p key={p} style={{...sf(18,400), color:C.s3, lineHeight:1.6, margin:"0 0 14px"}}>{p}</p>; })}</section>}
-        {loading ? <div style={{minHeight:620}}/> : rows.length > 0 && <TableRoll title={cfg.listTitle || cfg.h1} rows={rows}/>}
+        {loading ? <div style={{minHeight:620}}/> : rows.length > 0 && <TableRoll title={cfg.listTitle || cfg.h1} rows={rows} nights={cfg.nights}/>}
         {cfg.rules && <RuleTable title={cfg.rules} rows={rows}/>}
         <CarAfter steps={TABLE_STEPS} more={"More in " + cfg.city} faqs={faqs} related={cfg.related} ask={ask}/>
       </>}
