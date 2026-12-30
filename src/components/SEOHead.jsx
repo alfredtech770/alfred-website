@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 var BASE="https://alfredconcierge.app";
-var DEFAULT_IMG=BASE+"/og-image.jpg";
+var DEFAULT_IMG=BASE+"/og-alfred.jpg";
 var SITE="Alfred Concierge";
 
 function canonicalUrl(path){

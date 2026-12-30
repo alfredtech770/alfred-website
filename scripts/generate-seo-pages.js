@@ -81,7 +81,7 @@ const SHARE = [["yachts", /yacht|sandbar|sunset|boat/], ["exotic-cars", /car/], 
 function shareImage(route) {
   const part = route.startsWith("/catalog/") ? route.split("/")[2] : route.startsWith("/city/") ? route.split("/")[3] || "" : route.startsWith("/best/") ? route.split("/")[2] : "";
   const hit = part && SHARE.find(([, test]) => test.test(part));
-  return `${BASE}/og-${hit ? hit[0] : "image"}.jpg`;
+  return hit ? `${BASE}/og-${hit[0]}.jpg?v=3` : `${BASE}/og-alfred.jpg`; // new address each time a picture changes: apps remember the old one
 }
 
 function replaceMeta(html, route, meta) {

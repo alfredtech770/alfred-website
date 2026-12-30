@@ -27,7 +27,7 @@ function BlogPage(){
     "description":"Expert guides on fine dining, luxury travel, exotic cars, private jets, yacht charters, nightlife, and concierge services.",
     "url":"https://alfredconcierge.app/blog",
     "publisher":{"@type":"Organization","name":"Alfred Concierge"},
-    "image":"https://alfredconcierge.app/og-image.jpg"
+    "image":"https://alfredconcierge.app/og-alfred.jpg"
   };
 
   return(
