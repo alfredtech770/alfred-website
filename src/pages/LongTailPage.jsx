@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import Photo from "../components/Photo";
 import SEOHead from "../components/SEOHead";
 import { YachtPriceBands, YachtFleetTable } from "../components/YachtFleet";
-import { fleetFaqs, priceSummary, sortFleet, yachtLength } from "../lib/yachtFleet.mjs";
+import { fleetFaqs, priceSummary, sortFleet, yachtLength, yachtPrices, yachtGuests } from "../lib/yachtFleet.mjs";
 import { SiteHeader, SiteFooter, PhotoHero, AskButton, MessageBar } from "../components/Site";
 import { guidePhoto, smallImage } from "../lib/siteMedia";
 import LONGTAIL from "../data/longtail";
@@ -190,38 +191,62 @@ function PackIcon({label}){
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={hit ? hit[1] : "m5 12 5 5L20 7"}/></svg>;
 }
 
-/* Packages with a photo: a row to swipe, with arrows on a computer. */
-function PackageRoll({blocks}){
+/* A row of cards to swipe, with arrows. Used for the packages and the yachts. */
+function Roll({label, one, wide, children}){
   var track = useRef(null);
   var [at, setAt] = useState({left:0, seen:1});
   function read(){
     var t = track.current; if(!t) return;
     setAt({left: t.scrollLeft / Math.max(1, t.scrollWidth), seen: Math.min(1, t.clientWidth / t.scrollWidth)});
   }
-  useEffect(function(){ read(); window.addEventListener("resize", read); return function(){ window.removeEventListener("resize", read); }; }, [blocks]);
+  var count = children.length;
+  useEffect(function(){ read(); window.addEventListener("resize", read); return function(){ window.removeEventListener("resize", read); }; }, [count]);
   function go(d){
     var t = track.current, a = t.children[0], b = t.children[1];
     var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    t.scrollBy({left: d * (b ? b.offsetLeft - a.offsetLeft : t.clientWidth), behavior: calm ? "auto" : "smooth"});
+    var step = b ? b.offsetLeft - a.offsetLeft : t.clientWidth, side = parseFloat(getComputedStyle(t).paddingLeft) || 0;
+    /* Long rows move by everything in view, short ones by a card. */
+    var by = wide ? 1 : Math.max(1, Math.floor((t.clientWidth - side) / step));
+    t.scrollBy({left: d * by * step, behavior: calm ? "auto" : "smooth"});
   }
   var end = at.left + at.seen > .995;
-  return <section className="al-packs" aria-label="Packages">
-    <div className="al-packs-roll" ref={track} onScroll={read} tabIndex={0} role="group" aria-label="Packages, swipe to see them all">{blocks.map(function(b, k){return (
-      <article key={b.h}>
-        <figure><img src={"/img/" + b.img + ".webp"} alt="" width="1280" height="800" loading={k > 1 ? "lazy" : undefined} draggable="false"/><figcaption>Pictured: {b.pictured}</figcaption></figure>
-        <div className="al-pack">
-          <p className="k">{b.h}</p><h2>{b.name}</h2><p className="price">{b.price}</p>
-          <p className="d">{b.p}</p>
-          <ul className={b.items.length < 5 ? "one" : undefined}>{b.items.map(function(i){ return <li key={i.label}><PackIcon label={i.label}/><span>{i.href ? <Link to={i.href}>{i.label}</Link> : i.label}</span></li>; })}</ul>
-          <div className="al-root"><AskButton ask={b.ask}>Ask for this package</AskButton></div>
-        </div>
-      </article>
-    )})}</div>
+  return <div className={"al-packs" + (wide ? "" : " small")}>
+    <div className="al-packs-roll" ref={track} onScroll={read} tabIndex={0} role="group" aria-label={label + ", swipe to see them all"}>{children}</div>
     {at.seen < .995 && <div className="al-packs-ctl">
       <div aria-hidden="true"><span style={{width: at.seen * 100 + "%", left: at.left * 100 + "%"}}/></div>
-      {[-1, 1].map(function(d){ return <button key={d} type="button" aria-label={d < 0 ? "Previous package" : "Next package"} disabled={d < 0 ? at.left < .005 : end} onClick={function(){ go(d); }}>
+      {[-1, 1].map(function(d){ return <button key={d} type="button" aria-label={(d < 0 ? "Previous " : "Next ") + one} disabled={d < 0 ? at.left < .005 : end} onClick={function(){ go(d); }}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={d < 0 ? "M20 12H4m6-6-6 6 6 6" : "M4 12h16m-6-6 6 6-6 6"}/></svg></button>; })}
     </div>}
+  </div>;
+}
+function PackageRoll({blocks}){
+  return <Roll label="Packages" one="package" wide>{blocks.map(function(b, k){return (
+    <article key={b.h}>
+      <figure><img src={"/img/" + b.img + ".webp"} alt="" width="1280" height="800" loading={k > 1 ? "lazy" : undefined} draggable="false"/><figcaption>Pictured: {b.pictured}</figcaption></figure>
+      <div className="al-pack">
+        <p className="k">{b.h}</p><h2>{b.name}</h2><p className="price">{b.price}</p>
+        <p className="d">{b.p}</p>
+        <ul className={b.items.length < 5 ? "one" : undefined}>{b.items.map(function(i){ return <li key={i.label}><PackIcon label={i.label}/><span>{i.href ? <Link to={i.href}>{i.label}</Link> : i.label}</span></li>; })}</ul>
+        <div className="al-root"><AskButton ask={b.ask}>Ask for this package</AskButton></div>
+      </div>
+    </article>
+  )})}</Roll>;
+}
+/* Yachts whose only photo is too small to show large. They stay in the catalog. */
+var SMALL_PHOTO = ["55-searay-flybridge-miami"];
+function YachtRoll({rows, city, lead}){
+  rows = rows.filter(function(y){ return SMALL_PHOTO.indexOf(y.slug) === -1; });
+  if(!rows.length) return null;
+  return <section className="al-yroll" aria-labelledby="yroll">
+    <div className="al-packs-head"><h2 id="yroll">Add a private yacht</h2><p>{lead}</p></div>
+    <Roll label="Yachts" one="yachts">{rows.map(function(y){
+      var p = yachtPrices(y), guests = yachtGuests(y);
+      return <article key={y.id}><Link to={"/catalog/yachts/" + y.slug}>
+        <figure>{y.hero_image_url && <Photo src={smallImage(y.hero_image_url, 960, 600)} full={y.hero_image_url} alt={y.name + " yacht in " + city}/>}</figure>
+        <div className="al-pack"><h3>{y.name}</h3><p className="price">{p.h4 ? <>{p.h4} <small>for 4 hours</small></> : "Price on request"}</p>{guests && <p className="d">Up to {guests} guests</p>}</div>
+      </Link></article>;
+    })}</Roll>
+    <div className="al-packs-head al-root"><Link className="al-btn glass" to={"/city/" + city.toLowerCase() + "/yachts"}>See all yachts in {city}</Link></div>
   </section>;
 }
 
@@ -325,8 +350,8 @@ export default function LongTailPage(){
       </section>
 
       <Picks blocks={cfg.packages} cards/>
-      {isYachts && <div style={{maxWidth:1200, margin:"0 auto", padding:"24px clamp(18px,4.4vw,56px) 56px", minHeight: loading ? 600 : 0}}>
-        {cfg.cities && rows.length > 0 && <p style={{...sf(18,400), color: C.s3, lineHeight: 1.6, maxWidth: 760, margin: "8px 0 40px"}}>{priceSummary(rows, cfg.city, (cfg.yacht||{}).lead)}</p>}
+      {isYachts && cfg.cities && <YachtRoll rows={rows} city={cfg.city} lead={priceSummary(rows, cfg.city, (cfg.yacht||{}).lead)}/>}
+      {isYachts && !cfg.cities && <div style={{maxWidth:1200, margin:"0 auto", padding:"24px clamp(18px,4.4vw,56px) 56px", minHeight: loading ? 600 : 0}}>
         <YachtPriceBands rows={rows} city={cfg.city}/>
         <YachtFleetTable rows={rows} city={cfg.city} extras={cfg.extras}/>
       </div>}

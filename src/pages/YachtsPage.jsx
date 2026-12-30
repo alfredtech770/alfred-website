@@ -42,7 +42,7 @@ export default function YachtsPage(){
   return <CatalogFrame category="yachts" one="yacht" many="yachts" rows={rows} failed={failed}
     seo={<SEOHead {...SEO.yachts} image="/og-yachts.jpg"/>}
     nav={<CatalogBrandNav active="Yachts" ask={"Hi Alfred, I'd like to charter a yacht" + (location ? " in " + location : "") + "."}/>}
-    hero={{word:"Yachts", ratio:4.98, photo:"yachts-hero", pos:"57% 0%", lead:"Choose a yacht and a date. Alfred checks that it is free and sends you the final price."}}
+    hero={{word:"Yachts", ratio:4.98, photo:"yacht-150", pos:"50% 30%", posTall:"50% 78%", lead:"Choose a yacht and a date. Alfred checks that it is free and sends you the final price."}}
     cityKey="location" cityOf={function(y){ return y.city || y.location; }}
     groups={GROUPS} sorts={SORTS} when={WHEN}
     searchIn={function(y){ return [y.brand, y.location]; }}
