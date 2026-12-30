@@ -1,6 +1,19 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script>
+      /* Just after an update, an old page can ask for files that no longer exist: reload, three tries at most. */
+      (function(){
+        var K="alfredReload",busy=false;
+        function again(){
+          if(busy)return;
+          try{var n=+sessionStorage.getItem(K)||0;if(n>2)return;sessionStorage.setItem(K,n+1);busy=true;setTimeout(function(){location.reload()},700*(n+1))}catch(e){}
+        }
+        addEventListener("error",function(e){var t=e.target,u=t&&(t.src||t.href);if(u&&/^(SCRIPT|LINK)$/.test(t.tagName)&&u.indexOf(location.origin+"/assets/")===0)again()},true);
+        addEventListener("vite:preloadError",again);
+        addEventListener("load",function(){setTimeout(function(){if(!busy)try{sessionStorage.removeItem(K)}catch(e){}},8000)});
+      })();
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="google-site-verification" content="bIcY_6AEL9C2aGn2Sfv0AOmp5pxoIYfa37HABDO_3ko" />
