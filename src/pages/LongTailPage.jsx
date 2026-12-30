@@ -5,10 +5,11 @@ import Photo from "../components/Photo";
 import SEOHead from "../components/SEOHead";
 import { YachtPriceBands, YachtFleetTable } from "../components/YachtFleet";
 import { fleetFaqs, priceSummary, sortFleet, yachtLength, yachtPrices, yachtGuests } from "../lib/yachtFleet.mjs";
-import { MonthTable, MonthGuide } from "../components/CarMonth";
-import { monthlyFleet, monthSummary, monthFaqs, monthOf, carTitle, carPath, usd } from "../lib/carMonth.mjs";
+import { MonthPlanner, MonthTable, MonthGuide, daysOf, sayDays, carLink, tripAsk } from "../components/CarMonth";
+import { monthlyFleet, monthSummary, monthFaqs, rateFor, totalFor, carTitle, carPath, usd } from "../lib/carMonth.mjs";
 import { SiteHeader, SiteFooter, PhotoHero, AskButton, MessageBar } from "../components/Site";
 import { guidePhoto, smallImage } from "../lib/siteMedia";
+import { chosen } from "../lib/trip";
 import LONGTAIL from "../data/longtail";
 
 var wide=function(s){return{fontFamily:"var(--wide)",fontStretch:"120%",fontWeight:480,letterSpacing:"-.015em",lineHeight:1.12,textTransform:"uppercase",textWrap:"balance",fontSize:s}};
@@ -257,15 +258,16 @@ function YachtRoll({rows, city, lead}){
   </section>;
 }
 
-function MonthRoll({rows, show}){
+function MonthRoll({rows, show, trip}){
+  var days = daysOf(trip);
   var cars = rows.filter(function(c){ return c.hero_image_url && show.indexOf(carPath(c).split("/").pop()) !== -1; });
   if(!cars.length) return null;
   return <section className="al-yroll" aria-labelledby="croll">
     <div className="al-packs-head"><h2 id="croll">Cars to keep for a month</h2></div>
     <Roll label="Cars" one="cars">{cars.map(function(c){
-      return <article key={c.id}><Link to={carPath(c)}>
+      return <article key={c.id}><Link to={carLink(c, trip)}>
         <Photo src={smallImage(c.hero_image_url, 1280)} full={c.hero_image_url} alt={carTitle(c) + " to rent in " + c.city}/>
-        <div className="on"><h3>{carTitle(c)}</h3><div><p className="price">{usd(monthOf(c))} <small>for 30 days</small></p><p className="g">{usd(c.price_30_day)} a day</p></div></div>
+        <div className="on"><h3>{carTitle(c)}</h3><div><p className="price">{usd(totalFor(c, days))} <small>for {sayDays(days)}</small></p><p className="g">{usd(rateFor(c, days))} a day</p></div></div>
       </Link></article>;
     })}</Roll>
   </section>;
@@ -301,6 +303,12 @@ export default function LongTailPage(){
 
   var [rows, setRows] = useState([]);
   var [loading, setLoading] = useState(true);
+  var [trip, setTrip] = useState(function(){ var a = chosen("from", ""), b = chosen("to", ""); return a && b > a ? {from:a, to:b, len:30} : {from:"", to:"", len:30}; });
+  /* The dates stay in the address, so the page can be shared or reopened with them. */
+  function pickTrip(t){
+    setTrip(t);
+    window.history.replaceState(window.history.state, "", window.location.pathname + (t.from && t.to ? "?from=" + t.from + "&to=" + t.to : ""));
+  }
 
   useEffect(function(){
     if(!cfg){ setLoading(false); return; }
@@ -344,7 +352,7 @@ export default function LongTailPage(){
   var faqs = isYachts ? fleetFaqs(rows, cfg.city, cfg.yacht).concat(cfg.faqs) : cfg.monthly ? monthFaqs(rows).concat(cfg.faqs) : cfg.faqs;
   var jsonLd = buildJsonLd(slug, {...cfg, faqs: faqs}, vert, rows);
 
-  var ask = cfg.ask || "Hi Alfred, I'd like help with "+cfg.h1+".";
+  var ask = cfg.monthly ? tripAsk(trip) : cfg.ask || "Hi Alfred, I'd like help with "+cfg.h1+".";
   /* Yacht pages: the written line opens the page, the price summary follows with the live numbers. */
   var intro = isYachts && rows.length && !cfg.cities ? cfg.intro.slice(0,1).concat([priceSummary(rows, cfg.city, (cfg.yacht||{}).lead)], cfg.intro.slice(1)).filter(Boolean) : cfg.monthly && rows.length ? cfg.intro.slice(0,1).concat([monthSummary(rows)], cfg.intro.slice(1)).filter(Boolean) : cfg.intro;
 
@@ -377,7 +385,7 @@ export default function LongTailPage(){
         <YachtPriceBands rows={rows} city={cfg.city}/>
         <YachtFleetTable rows={rows} city={cfg.city} extras={cfg.extras}/>
       </div>}
-      {cfg.monthly && (loading ? <div style={{minHeight:900}}/> : rows.length > 0 && <><MonthRoll rows={rows} show={cfg.show}/><MonthTable rows={rows}/><MonthGuide rows={rows}/></>)}
+      {cfg.monthly && (loading ? <div style={{minHeight:900}}/> : rows.length > 0 && <><MonthPlanner rows={rows} trip={trip} onTrip={pickTrip}/><MonthRoll rows={rows} show={cfg.show} trip={trip}/><MonthTable rows={rows} trip={trip} onTrip={pickTrip}/><MonthGuide rows={rows}/></>)}
       {(cfg.sections||[]).map(function(x){return (
         <section key={x.h} className="al-text" style={{paddingTop:16, paddingBottom:20}}>
           <h2 style={{...wide(24), color: C.s1, marginBottom: 10}}>{x.h}</h2>
