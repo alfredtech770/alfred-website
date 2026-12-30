@@ -4,11 +4,11 @@ import { supabase } from "../lib/supabase";
 import Photo from "../components/Photo";
 import SEOHead from "../components/SEOHead";
 import { YachtPriceBands, YachtFleetTable } from "../components/YachtFleet";
-import { fleetFaqs, priceSummary, sortFleet, yachtLength, yachtPrices, yachtGuests } from "../lib/yachtFleet.mjs";
+import { price4, yachtMoney, fleetFaqs, priceSummary, sortFleet, yachtLength, yachtPrices, yachtGuests } from "../lib/yachtFleet.mjs";
 import { CarSearch, CarResults, CarAfter, tripAsk } from "../components/CarMonth";
 import { monthlyFleet, monthFaqs, orderFaqs } from "../lib/carMonth.mjs";
 import { SiteHeader, SiteFooter, PhotoHero, AskButton, MessageBar } from "../components/Site";
-import { guidePhoto, smallImage } from "../lib/siteMedia";
+import { askUrl, guidePhoto, smallImage } from "../lib/siteMedia";
 import { chosen } from "../lib/trip";
 import LONGTAIL from "../data/longtail";
 
@@ -265,15 +265,29 @@ function PlaceCards({block}){
       return <article key={i.label}><Link to={i.href} draggable="false"><Photo src={smallImage(i.photo, 1000)} full={i.photo} alt={i.label}/><span><b>{i.label}</b><small>{i.note}</small></span></Link></article>; })}</Roll></section>;
 }
 function CarBanner({block}){
-  var c = block.car;
-  return <section className="vc" aria-label={block.h}><Link className="vc-car" to={block.items[0].href}>
-    <span className="ph"><Photo src={smallImage(c.photo, 1400)} full={c.photo} alt={c.alt}/></span>
-    <span className="tx"><h2>{block.h}</h2><p>{c.p}</p><i>{c.cta}</i></span></Link></section>;
+  var c = block.car, item = block.items[0];
+  var inside = <><span className="ph"><Photo src={smallImage(c.photo, 1400)} full={c.photo} alt={c.alt}/>{c.pictured && <small>Pictured: {c.pictured}</small>}</span>
+    <span className="tx"><h2>{block.h}</h2><p>{c.p}</p><i>{c.cta}</i></span></>;
+  var cls = "vc-car" + (c.half ? " half" : "");
+  return <section className="vc" aria-label={block.h}>{item ? <Link className={cls} to={item.href}>{inside}</Link> : <a className={cls} href={askUrl(c.ask)} target="_blank" rel="noopener noreferrer">{inside}</a>}</section>;
+}
+/* How big a yacht: one picture per size, with the lowest price of the boats on this page. */
+function YachtSizes({block, rows, city}){
+  return <section className="vc" aria-label={block.h}><div className="vc-head"><h2>{block.h}</h2></div>
+    <div className="vs">{block.sizes.map(function(z){
+      var low = Math.min.apply(null, rows.filter(function(y){ return price4(y) && y.size_ft >= (z.min || 0) && y.size_ft <= (z.max || 9999); }).map(price4));
+      return <Link key={z.h} to={"/city/" + city.toLowerCase() + "/yachts"}><Photo src={smallImage(z.photo, 1280)} full={z.photo} alt={z.alt}/>
+        <span><b>{z.h}</b><small>{z.p}</small>{isFinite(low) && <em>From {yachtMoney(low, city)} <small>for 4 hours</small></em>}</span></Link>; })}</div>
+    <ul className="vs-notes">{block.notes.map(function(n){ return <li key={n}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>{n}</li>; })}</ul></section>;
+}
+function PriceSteps({block}){
+  return <section className="vc" aria-label={block.h}><div className="vc-head"><h2>{block.h}</h2></div>
+    <ol className="ca-steps">{block.steps.map(function(x, i){ return <li key={x[0]}><i aria-hidden="true">{i + 1}</i><h3>{x[0]}</h3><p>{x[1]}</p></li>; })}</ol></section>;
 }
 function Picks({blocks, cards}){
   if(!blocks || !blocks.length) return null;
   if(blocks[0].img) return <PackageRoll blocks={blocks}/>;
-  if(blocks[0].items[0].photo) return <>{blocks.map(function(b){ return b.car ? <CarBanner key={b.h} block={b}/> : <PlaceCards key={b.h} block={b}/>; })}</>;
+  if(blocks.some(function(b){ return b.car; })) return <>{blocks.map(function(b){ return b.car ? <CarBanner key={b.h} block={b}/> : <PlaceCards key={b.h} block={b}/>; })}</>;
   var list = blocks.map(function(b){return (
     <section key={b.h} style={cards ? {background:C.el, border:"1px solid "+C.bd, borderRadius:20, padding:26, display:"flex", flexDirection:"column"} : {paddingTop:24, paddingBottom:20}} className={cards ? undefined : "al-text"}>
       <h2 style={{...wide(cards?20:24), color:C.s1, margin:"0 0 10px"}}>{b.h}</h2>
@@ -386,7 +400,7 @@ export default function LongTailPage(){
         <YachtPriceBands rows={rows} city={cfg.city}/>
         <YachtFleetTable rows={rows} city={cfg.city} extras={cfg.extras}/>
       </div>}
-      {(cfg.sections||[]).map(function(x){return (
+      {(cfg.sections||[]).map(function(x){return x.sizes ? <YachtSizes key={x.h} block={x} rows={rows} city={cfg.city}/> : x.steps ? <PriceSteps key={x.h} block={x}/> : (
         <section key={x.h} className="al-text" style={{paddingTop:16, paddingBottom:20}}>
           <h2 style={{...wide(24), color: C.s1, marginBottom: 10}}>{x.h}</h2>
           <p style={{...sf(16), color: C.s3, lineHeight: 1.65}}>{x.p}</p>

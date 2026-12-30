@@ -650,7 +650,7 @@ const GUIDE_TABLES = {
 
 /* Blocks written in longtail.js: a heading, a line, then links or steps. */
 function guidePicks(blocks) {
-  return (blocks || []).map((b) => `<h2>${esc(b.name ? `${b.h}: ${b.name}` : b.h)}</h2>${b.price ? `<p>${esc(b.price)}</p>` : ""}${b.p ? `<p>${esc(b.p)}</p>` : ""}<ul>${b.items.map((i) => `<li>${i.href ? `<a href="${esc(i.href)}" style="${S.a}">${esc(i.label)}</a>` : esc(i.label)}${i.note ? `: ${esc(i.note)}` : ""}</li>`).join("")}</ul>`).join("");
+  return (blocks || []).map((b) => `<h2>${esc(b.name ? `${b.h}: ${b.name}` : b.h)}</h2>${b.price ? `<p>${esc(b.price)}</p>` : ""}${b.p ? `<p>${esc(b.p)}</p>` : ""}${b.items.length ? `<ul>` : ""}${b.items.map((i) => `<li>${i.href ? `<a href="${esc(i.href)}" style="${S.a}">${esc(i.label)}</a>` : esc(i.label)}${i.note ? `: ${esc(i.note)}` : ""}</li>`).join("")}${b.items.length ? `</ul>` : ""}`).join("");
 }
 
 function guidePage(slug, data) {
