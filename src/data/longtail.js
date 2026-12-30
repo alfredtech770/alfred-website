@@ -251,8 +251,237 @@ var LONGTAIL = {
     ],
     related: [
       { label: "All yachts in Miami", href: "/city/miami/yachts" },
+      { label: "Birthday Yacht Party", href: "/best/birthday-yacht-party-miami" },
+      { label: "Bachelorette Yacht Party", href: "/best/bachelorette-yacht-party-miami" },
+      { label: "Sunset Cruises", href: "/best/sunset-cruise-miami" },
+      { label: "Haulover Sandbar", href: "/best/haulover-sandbar-yacht-miami" },
+      { label: "Yachts Over 100 ft", href: "/best/mega-yacht-charter-miami" },
+      { label: "Valentine's Day", href: "/best/valentines-day-miami" },
       { label: "Exotic Car Rental in Miami", href: "/best/exotic-car-rental-miami" },
       { label: "Best Restaurants in Miami", href: "/best/best-restaurants-miami" }
+    ]
+  },
+
+  "valentines-day-miami": {
+    table: "yachts", chip: "Valentine's Day",
+    city: "Miami",
+    h1: "Valentine's Day in Miami",
+    title: "Valentine's Day Miami 2027: Yacht, Dinner, Hotel | Alfred",
+    description: "Plan Valentine's Day 2027 in Miami with Alfred: a private sunset yacht for two, a romantic dinner, a convertible, a spa or a hotel, in one request.",
+    keywords: "valentines day miami, valentines day yacht miami, romantic yacht miami, valentines dinner miami, valentines weekend miami 2027",
+    ask: "Hi Alfred, I'd like to plan Valentine's Day in Miami. Date: , what we would like: , budget: ",
+    yacht: { lead: "A private Valentine's yacht in Miami with Alfred", priceQ: "How much does a Valentine's Day yacht cost in Miami?" },
+    intro: [
+      "Valentine's Day 2027 falls on Sunday, February 14, and Monday is Presidents' Day, so it is a long weekend. The Miami International Boat Show also runs February 10 to 14, which makes it a busy week for yachts, hotels and restaurants. Ask early."
+    ],
+    packages: [
+      { h: "Sunset for two", p: "The simple one: the water, then dinner.", items: [
+        { label: "Private yacht with captain and crew", note: "4 hours, timed around sunset at about 6:15 PM" },
+        { label: "Dinner for two", note: "A table after you dock, at one of the restaurants below" }
+      ] },
+      { h: "Drive, sail, dinner", p: "A full day together.", items: [
+        { label: "A convertible for the day", note: "Delivery confirmed on your quote" },
+        { label: "Private yacht at sunset", note: "4 hours with captain and crew" },
+        { label: "Dinner for two", note: "Waterfront or garden table, on request" }
+      ] },
+      { h: "The long weekend", p: "Saturday to Monday.", items: [
+        { label: "Two nights in a Miami Beach hotel" },
+        { label: "Spa for two", note: "Saturday or Monday" },
+        { label: "Private yacht and dinner", note: "On Sunday, February 14" }
+      ] }
+    ],
+    picks: [
+      { h: "Where to have dinner", p: "Romantic rooms and tables by the water. Many Miami restaurants run a set menu on February 14: Alfred confirms the menu, price and deposit before you book.", items: [
+        { label: "Casa Tua", href: "/catalog/dining/casa-tua", note: "Italian in a 1920s villa in Miami Beach, with candlelit garden tables" },
+        { label: "Mandolin Aegean Bistro", href: "/catalog/dining/mandolin-aegean-bistro", note: "Greek and Turkish cooking in the courtyard of a converted house" },
+        { label: "Gianni's at The Villa", href: "/catalog/dining/giannis-at-the-villa", note: "Italian in the former Versace mansion on Ocean Drive" },
+        { label: "Kiki on the River", href: "/catalog/dining/kiki-on-the-river", note: "Greek on the Miami River, livelier than quiet" },
+        { label: "SeaSpice", href: "/catalog/dining/sea-spice", note: "Seafood with dockside tables on the Miami River" },
+        { label: "Klaw", href: "/catalog/dining/klaw-miami", note: "Steak and king crab overlooking Biscayne Bay" }
+      ] },
+      { h: "Hotels and spas for the weekend", items: [
+        { label: "Faena Hotel Miami Beach", href: "/catalog/hotels/faena-hotel-miami-beach-miami", note: "Mid-Beach" },
+        { label: "The Setai Miami Beach", href: "/catalog/hotels/the-setai-miami-beach", note: "South Beach" },
+        { label: "Four Seasons at The Surf Club", href: "/catalog/hotels/four-seasons-at-the-surf-club", note: "Surfside" },
+        { label: "Carillon Miami Wellness Resort", href: "/catalog/wellness/carillon-miami-wellness-resort-miami", note: "Large spa with a full thermal circuit, North Beach" },
+        { label: "The Standard Spa Miami Beach", href: "/catalog/wellness/the-standard-spa-miami-beach-miami", note: "Hammam, plunge pool and mud lounge" }
+      ] },
+      { h: "A car for the day", items: [
+        { label: "Exotic and convertible cars in Miami", href: "/best/exotic-car-rental-miami", note: "Prices per day for every car" }
+      ] }
+    ],
+    sections: [
+      { h: "How the price works", p: "There is no fixed package price, because each evening is built from what you pick. The yacht prices below are for the whole boat, not per person. Alfred sends one quote that lists each part, and you confirm before anything is booked." },
+      { h: "Choosing the yacht", p: "For two people you do not need a big boat. A yacht under 40 ft feels private and costs the least. From 50 ft you get a cabin, shade and more room for a table on deck. Food and alcoholic drinks are not included, so tell Alfred if you want flowers, a cake, dinner or champagne on board, and the operator confirms what is possible." }
+    ],
+    filter: function(r){
+      return !!r && r.is_active!==false && r.city==="Miami" && !!r.slug && Number(r.size_ft)<60 && !!r.price_4hr;
+    },
+    faqs: [
+      { q: "What time is sunset in Miami on Valentine's Day?", a: "At about 6:15 PM. A 4 hour charter that leaves at about 3 PM gives you time on the water before the sun goes down." },
+      { q: "Can Alfred help with a proposal on a yacht?", a: "Yes. Tell Alfred the date, your budget and what you have in mind, such as flowers, music or a photographer. A concierge checks what the yacht allows and sends you the quote." },
+      { q: "When should we book?", a: "As early as you can. In 2027 Valentine's Day, the Presidents' Day weekend and the Miami International Boat Show fall in the same week." }
+    ],
+    related: [
+      { label: "Sunset Cruises in Miami", href: "/best/sunset-cruise-miami" },
+      { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" },
+      { label: "Best Restaurants in Miami", href: "/best/best-restaurants-miami" }
+    ]
+  },
+
+  "birthday-yacht-party-miami": {
+    table: "yachts", chip: "Birthdays",
+    city: "Miami",
+    h1: "Birthday Yacht Party in Miami",
+    title: "Birthday Yacht Party Miami: Prices and Yachts | Alfred",
+    description: "Celebrate a birthday on a private yacht in Miami: prices by size, how many guests, what to bring, decoration rules, and every yacht you can request.",
+    keywords: "birthday yacht party miami, yacht birthday miami, boat party miami birthday, rent a yacht for birthday miami",
+    ask: "Hi Alfred, I'd like a yacht for a birthday in Miami. Date: , hours: , guests: ",
+    yacht: { lead: "A birthday yacht party in Miami with Alfred", priceQ: "How much does a birthday yacht party cost in Miami?" },
+    intro: ["The price is for the whole yacht, with captain, crew and fuel, so it is easy to split between friends. This list starts at 45 ft, where there is enough deck space for a table, music and people dancing."],
+    sections: [
+      { h: "How many people you can bring", p: "The yachts in this list are shown for up to 13 guests, whatever their size. A bigger yacht gives you more space, not more people. If your group is larger, tell Alfred the number first: you may need two yachts or a different venue." },
+      { h: "Decorations and cake", p: "Banners, flowers and a cake are usually fine if you ask first. Loose confetti and glitter are usually refused because they blow into the water. Keep balloons tied down: releasing balloons on purpose is illegal in Florida. Many yachts also ask guests to take off shoes and avoid red wine on light furniture." },
+      { h: "Food and drinks", p: "Food and alcoholic drinks are not included. Some yachts let you bring your own and some prefer their caterer. Alfred confirms this for the yacht you choose, along with any cleaning or corkage fee." },
+      { h: "How long to book", p: "4 hours is enough for a cruise past Star Island and the skyline, with a swim stop. Choose 6 or 8 hours if you also want the sandbar or a long lunch on board." }
+    ],
+    filter: function(r){
+      return !!r && r.is_active!==false && r.city==="Miami" && !!r.slug && Number(r.size_ft)>=45;
+    },
+    faqs: [
+      { q: "Can we play our own music?", a: "Usually yes, through the yacht's speakers. The captain can ask you to turn it down near homes and marinas. If you want a DJ on board, ask Alfred to check with the operator." },
+      { q: "What happens if the weather is bad?", a: "The captain decides if it is safe to go. Alfred sends you the operator's policy on moving the date or refunding before you pay." }
+    ],
+    related: [
+      { label: "Bachelorette Yacht Party in Miami", href: "/best/bachelorette-yacht-party-miami" },
+      { label: "Yacht to Haulover Sandbar", href: "/best/haulover-sandbar-yacht-miami" },
+      { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" },
+      { label: "Nightlife in Miami", href: "/city/miami/nightlife" }
+    ]
+  },
+
+  "bachelorette-yacht-party-miami": {
+    table: "yachts", chip: "Bachelorettes",
+    city: "Miami",
+    h1: "Bachelorette Yacht Party in Miami",
+    title: "Bachelorette Yacht Party Miami: Prices, Tips | Alfred",
+    description: "Plan a bachelorette on a private yacht in Miami: yachts with a listed price, cost per person, a simple day plan, and what to ask before you book.",
+    keywords: "bachelorette yacht miami, bachelorette boat party miami, miami bachelorette yacht rental, hen party yacht miami",
+    ask: "Hi Alfred, I'd like a yacht for a bachelorette in Miami. Date: , hours: , guests: ",
+    yacht: { lead: "A bachelorette yacht party in Miami with Alfred", priceQ: "How much does a bachelorette yacht party cost in Miami?" },
+    intro: ["Every yacht below has a listed price, so your group can agree on a budget before you message us. To get the cost per person, divide the price by your group: a yacht at $2,000 for 10 people is $200 each, before food, drinks, tax and crew tip."],
+    sections: [
+      { h: "A day that works", p: "Board at about noon, swim at the sandbar while the sun is high, then cruise past Star Island and the skyline for photos. Be back by late afternoon to get ready for dinner. A 6 hour charter fits this without rushing." },
+      { h: "Pick the right yacht", p: "Look for a flybridge if you want an upper deck for photos and sun. Power catamarans are wide and stable, and two in our Miami list have a jacuzzi. Sport boats under 40 ft are faster and cheaper, with less shade and less space to change." },
+      { h: "Ask before you book", p: "Check who brings the food and drinks, whether decorations are allowed, where the yacht leaves from, how tax and tip work, and what happens if the weather is bad. Alfred gets these answers for you and puts them in the quote." },
+      { h: "The evening after", p: "Alfred can request a restaurant table and a nightclub table for the same night, so the whole day is in one conversation." }
+    ],
+    filter: function(r){
+      return !!r && r.is_active!==false && r.city==="Miami" && !!r.slug && !!r.price_4hr;
+    },
+    faqs: [
+      { q: "Can a group of more than 13 go on one yacht?", a: "Not on the yachts in this list, which are shown for up to 13 guests. For a larger group, ask Alfred about booking two yachts that leave together." },
+      { q: "Can we bring our own drinks?", a: "On many yachts, yes, for guests aged 21 and over, in cans or plastic. Some operators charge a fee or supply the bar themselves. Alfred confirms the rule for your yacht." }
+    ],
+    related: [
+      { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" },
+      { label: "Yacht to Haulover Sandbar", href: "/best/haulover-sandbar-yacht-miami" },
+      { label: "Birthday Yacht Party in Miami", href: "/best/birthday-yacht-party-miami" },
+      { label: "Nightlife in Miami", href: "/city/miami/nightlife" }
+    ]
+  },
+
+  "sunset-cruise-miami": {
+    table: "yachts", chip: "Sunset cruises",
+    city: "Miami",
+    h1: "Private Sunset Cruise in Miami",
+    title: "Private Sunset Cruise Miami: Times and Prices | Alfred",
+    description: "Book a private sunset cruise in Miami: sunset times for every month, when to leave, the best route on Biscayne Bay, and yachts with prices.",
+    keywords: "sunset cruise miami, private sunset cruise miami, sunset yacht miami, miami sunset boat tour private",
+    ask: "Hi Alfred, I'd like a private sunset cruise in Miami. Date: , guests: ",
+    yacht: { lead: "A private sunset cruise in Miami with Alfred", priceQ: "How much does a private sunset cruise cost in Miami?" },
+    intro: ["This is a private yacht, not a shared boat with tickets. The shortest charter with a listed price is 4 hours, which is enough to swim in daylight, watch the sunset and come back with the city lights on."],
+    sections: [
+      { h: "What time to leave", p: "Leave about three hours before sunset on a 4 hour charter. These are approximate times for the middle of each month.", table: [
+        ["Month","Sunset","Leave at about"],
+        ["January","5:50 PM","2:45 PM"],["February","6:15 PM","3:15 PM"],["March","7:30 PM","4:30 PM"],["April","7:45 PM","4:45 PM"],
+        ["May","8:00 PM","5:00 PM"],["June","8:15 PM","5:15 PM"],["July","8:15 PM","5:15 PM"],["August","7:55 PM","5:00 PM"],
+        ["September","7:25 PM","4:30 PM"],["October","6:55 PM","4:00 PM"],["November","5:30 PM","2:30 PM"],["December","5:30 PM","2:30 PM"]
+      ] },
+      { h: "Where to watch it", p: "The sun sets over the mainland, so the view from Biscayne Bay is the skyline with the sun behind it. A common route passes Star Island and the Venetian Islands, stops for a swim, then turns toward downtown for the last light. The captain adapts it to the wind and traffic." },
+      { h: "Summer or winter", p: "From June to September, afternoons are hot and short storms are common, so keep your plan flexible. Winter is drier and cooler once the sun is down: bring a layer." }
+    ],
+    filter: function(r){
+      return !!r && r.is_active!==false && r.city==="Miami" && !!r.slug && !!r.price_4hr && Number(r.size_ft)<=62;
+    },
+    faqs: [
+      { q: "Can I book only two hours for sunset?", a: "The prices in this list start at 4 hours. Some operators accept shorter trips on quiet days, so ask Alfred to check for your date." },
+      { q: "Is a sunset cruise good for a proposal?", a: "Yes. Tell Alfred in advance so the captain knows when to stop and the crew can help with flowers or music." }
+    ],
+    related: [
+      { label: "Valentine's Day in Miami", href: "/best/valentines-day-miami" },
+      { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" },
+      { label: "All yachts in Miami", href: "/city/miami/yachts" }
+    ]
+  },
+
+  "haulover-sandbar-yacht-miami": {
+    table: "yachts", chip: "Haulover sandbar",
+    city: "Miami",
+    h1: "Haulover Sandbar by Private Yacht",
+    title: "Haulover Sandbar Boat Rental with Captain | Alfred",
+    description: "Visit the Haulover sandbar in Miami on a private yacht with a captain: how it works, when to go, what to bring, and boats with prices.",
+    keywords: "haulover sandbar boat rental, haulover sandbar yacht, miami sandbar boat rental with captain, sandbar party miami",
+    ask: "Hi Alfred, I'd like a yacht to the Haulover sandbar. Date: , hours: , guests: ",
+    yacht: { lead: "A private boat to the Haulover sandbar with Alfred", priceQ: "How much does it cost to rent a boat to the Haulover sandbar?" },
+    intro: ["The Haulover sandbar is a shallow stretch of the bay near Haulover Inlet, in the north of Miami Beach. You can only reach it by water. Boats stop close by and people swim, stand and relax in the shallow water."],
+    sections: [
+      { h: "Which boat to choose", p: "Smaller boats can get closer. Larger yachts need deeper water, so they stay further out and you swim or take the tender. That is why this list stops at 66 ft. Yachts that leave from Haulover, Sunny Isles, North Bay Village or Collins Avenue have a shorter ride than those on the Miami River." },
+      { h: "When to go", p: "Weekends and holidays are the busiest and the loudest. Go on a weekday morning if you want space. The depth changes with the tide, so let the captain choose the time." },
+      { h: "What to bring", p: "Water shoes, sunscreen, towels and drinks in cans or plastic, not glass. Currents near the inlet can be strong: stay close to the boat and watch children all the time." },
+      { h: "The other sandbar", p: "Nixon Sandbar, off Key Biscayne, is closer to Coconut Grove, Brickell and downtown. If your yacht leaves from there, ask Alfred which one makes more sense for your hours." }
+    ],
+    filter: function(r){
+      return !!r && r.is_active!==false && r.city==="Miami" && !!r.slug && !!r.price_4hr && Number(r.size_ft)<=66;
+    },
+    faqs: [
+      { q: "Can you get to the Haulover sandbar without a boat?", a: "No. There is no walkway or public dock on it. You need a boat, a charter or a jet ski." },
+      { q: "Are 4 hours enough?", a: "Yes if the yacht leaves from the north of Miami Beach. From the Miami River, allow 6 hours so you do not spend most of the trip getting there and back." },
+      { q: "Will the yacht stop right at the sandbar?", a: "The captain decides where to stop, based on the tide, the depth and the local anchoring rules on the day." }
+    ],
+    related: [
+      { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" },
+      { label: "Birthday Yacht Party in Miami", href: "/best/birthday-yacht-party-miami" },
+      { label: "All yachts in Miami", href: "/city/miami/yachts" }
+    ]
+  },
+
+  "mega-yacht-charter-miami": {
+    table: "yachts", chip: "100 ft and over", extras: true,
+    city: "Miami",
+    h1: "Yachts Over 100 ft in Miami",
+    title: "Mega Yacht Charter Miami: 100 to 166 ft | Alfred",
+    description: "Charter a yacht of 100 ft or more in Miami: every yacht with its length, guests, jacuzzi, jet skis and departure point. Request a quote from Alfred.",
+    keywords: "mega yacht charter miami, superyacht rental miami, 100 ft yacht rental miami, luxury yacht charter miami",
+    ask: "Hi Alfred, I'd like a yacht over 100 ft in Miami. Date: , hours: , guests: ",
+    yacht: { priceQ: "How much does it cost to charter a yacht over 100 ft in Miami?" },
+    intro: ["These are the largest yachts Alfred can request in Miami, from 100 to 166 ft. All come with captain, crew and fuel, and many carry jet skis, Seabobs or a jacuzzi. Prices depend on the date, so each one is quoted on request."],
+    sections: [
+      { h: "What you pay for", p: "Space, crew and toys, not a longer guest list. These yachts are shown for up to 13 guests, the same as a 50 ft yacht. You get several decks, large indoor lounges and more crew looking after a small group." },
+      { h: "Check the toys on your quote", p: "The table shows what each yacht lists on board. Some items have conditions, such as a slide that is only set up on longer charters, or an age limit for driving a jet ski. Tell Alfred which ones matter to you so they are confirmed in writing." },
+      { h: "Book earlier than for a smaller yacht", p: "There are only a few yachts of this size, and they fill first around New Year, the boat show in February, the Formula 1 race in May and Art Basel in December." }
+    ],
+    filter: function(r){
+      return !!r && r.is_active!==false && r.city==="Miami" && !!r.slug && Number(r.size_ft)>=100;
+    },
+    faqs: [
+      { q: "How much does it cost to charter a yacht over 100 ft in Miami?", a: "Prices are on request because they change with the date and the number of hours. For comparison, 60 to 79 ft yachts in Alfred's Miami list start at $2,500 for 4 hours. Send your date and Alfred comes back with a quote." },
+      { q: "What is the largest yacht on this list?", a: "The 166' Trinity Flybridge, at 166 ft, leaving from Downtown Miami." }
+    ],
+    related: [
+      { label: "All yachts in Miami", href: "/city/miami/yachts" },
+      { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" },
+      { label: "Yachts in Saint-Tropez", href: "/city/saint-tropez/yachts" }
     ]
   },
 

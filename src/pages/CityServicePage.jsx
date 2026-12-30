@@ -7,6 +7,7 @@ import CITY_GUIDES from "../data/cities";
 import CITY_SERVICES, { CITY_SERVICE_ORDER, catalogHref } from "../data/cityServices";
 import { appStoreUrl } from "../lib/appStore";
 import { YachtPriceBands, YachtFleetTable, useCityYachts } from "../components/YachtFleet";
+import LONGTAIL from "../data/longtail";
 import { fleetFaqs, priceSummary } from "../lib/yachtFleet.mjs";
 
 var APP_STORE=appStoreUrl();
@@ -101,6 +102,7 @@ export default function CityServicePage(){
     <main>
       {hasFleet&&<div style={{padding:mobile?"56px 22px 0":"90px 56px 0",maxWidth:1200,margin:"0 auto"}}>
         {priceSummary(yachts,city.name)&&<p style={{...type.bodyLg(),color:T.textMid,maxWidth:820,marginBottom:44}}>{priceSummary(yachts,city.name)}{citySlug==="miami"&&<> <a href="/best/yacht-rental-miami-prices" style={{color:T.text}}>See the full Miami price guide</a>.</>}</p>}
+        {citySlug==="miami"&&<div style={{display:"flex",flexWrap:"wrap",gap:10,marginBottom:44}}>{Object.keys(LONGTAIL).filter(function(k){return LONGTAIL[k].table==="yachts"&&LONGTAIL[k].city===city.name&&LONGTAIL[k].chip}).map(function(k){return <a key={k} href={"/best/"+k} style={{...type.small?.(),color:T.text,textDecoration:"none",border:"0.5px solid "+T.border2,borderRadius:999,padding:"10px 18px",fontSize:14}}>{LONGTAIL[k].chip}</a>})}</div>}
         <YachtPriceBands rows={yachts} city={city.name}/>
         <YachtFleetTable rows={yachts} city={city.name}/>
       </div>}

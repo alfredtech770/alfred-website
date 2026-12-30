@@ -44,6 +44,12 @@ Alfred provides a browsable catalog and concierge request service. A visitor can
 - Best steakhouses in Miami: https://alfredconcierge.app/best/steakhouses-miami
 - Best sushi and Japanese restaurants in Miami: https://alfredconcierge.app/best/sushi-restaurants-miami
 - Yacht rental prices in Miami, by size and hours: https://alfredconcierge.app/best/yacht-rental-miami-prices
+- Valentine's Day in Miami 2027, yacht, dinner and hotel ideas: https://alfredconcierge.app/best/valentines-day-miami
+- Birthday yacht party in Miami: https://alfredconcierge.app/best/birthday-yacht-party-miami
+- Bachelorette yacht party in Miami: https://alfredconcierge.app/best/bachelorette-yacht-party-miami
+- Private sunset cruise in Miami, with sunset times by month: https://alfredconcierge.app/best/sunset-cruise-miami
+- Haulover sandbar by private yacht: https://alfredconcierge.app/best/haulover-sandbar-yacht-miami
+- Yachts over 100 ft in Miami: https://alfredconcierge.app/best/mega-yacht-charter-miami
 - Yacht charter in Miami, full list: https://alfredconcierge.app/city/miami/yachts
 - Hard-to-book restaurants in Paris, ranked by real concierge requests: https://alfredconcierge.app/best/hard-to-book-restaurants-paris
 - Best restaurants in Paris: https://alfredconcierge.app/best/best-restaurants-paris

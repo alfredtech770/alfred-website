@@ -570,11 +570,11 @@ function yachtBandTable(rows, city) {
   const m = (n) => (n ? fleet.yachtMoney(n, city) : "On request");
   return `<h2>${esc(city)} yacht prices by size</h2><p>Taken from the yachts in Alfred's catalog. Alfred confirms the final price for your date.</p><table><thead><tr><th>Size</th><th>Yachts</th><th>4 hours from</th><th>4 hours, typical</th><th>8 hours from</th></tr></thead><tbody>${fleet.priceBands(rows).map((b) => `<tr><td>${esc(b.label)}</td><td>${b.count}</td><td>${esc(m(b.from4))}</td><td>${esc(m(b.typical4))}</td><td>${esc(m(b.from8))}</td></tr>`).join("")}</tbody></table>`;
 }
-function yachtTable(rows, city) {
+function yachtTable(rows, city, extras) {
   const cols = fleet.yachtColumns(rows);
-  return `<h2>${rows.length} yachts to charter in ${esc(city)}</h2><table><thead><tr><th>Yacht</th><th>Length</th><th>Guests</th>${cols.map((c) => `<th>${esc(c[1])}</th>`).join("")}<th>Departs from</th></tr></thead><tbody>${rows.map((y) => {
+  return `<h2>${rows.length} yachts to charter in ${esc(city)}</h2><table><thead><tr><th>Yacht</th><th>Length</th><th>Guests</th>${cols.map((c) => `<th>${esc(c[1])}</th>`).join("")}${extras ? "<th>Also on board</th>" : ""}<th>Departs from</th></tr></thead><tbody>${rows.map((y) => {
     const p = fleet.yachtPrices(y);
-    return `<tr><td><a href="/catalog/yachts/${esc(y.slug)}" style="${S.a}">${esc(y.name)}</a></td><td>${esc(fleet.yachtLength(y) || "Ask")}</td><td>${esc(fleet.yachtGuests(y) || "Ask")}</td>${cols.map((c) => `<td>${esc(p[c[0]] || "On request")}</td>`).join("")}<td>${esc(y.location || city)}</td></tr>`;
+    return `<tr><td><a href="/catalog/yachts/${esc(y.slug)}" style="${S.a}">${esc(y.name)}</a></td><td>${esc(fleet.yachtLength(y) || "Ask")}</td><td>${esc(fleet.yachtGuests(y) || "Ask")}</td>${cols.map((c) => `<td>${esc(p[c[0]] || "On request")}</td>`).join("")}${extras ? `<td>${esc(fleet.yachtExtras(y, rows) || "Ask")}</td>` : ""}<td>${esc(y.location || city)}</td></tr>`;
   }).join("")}</tbody></table>`;
 }
 const cityYachts = (city, data) => fleet.sortFleet(data.lists.yachts.filter((y) => y.city === city));
@@ -643,6 +643,11 @@ const GUIDE_TABLES = {
   accommodations: { list: "hotels", href: (r) => `/catalog/hotels/${r.slug}`, note: (r) => [r.neighborhood, r.star_rating ? `${r.star_rating}★` : null].filter(Boolean).join(", ") }
 };
 
+/* Blocks written in longtail.js: a heading, a line, then links or steps. */
+function guidePicks(blocks) {
+  return (blocks || []).map((b) => `<h2>${esc(b.h)}</h2>${b.p ? `<p>${esc(b.p)}</p>` : ""}<ul>${b.items.map((i) => `<li>${i.href ? `<a href="${esc(i.href)}" style="${S.a}">${esc(i.label)}</a>` : esc(i.label)}${i.note ? `: ${esc(i.note)}` : ""}</li>`).join("")}</ul>`).join("");
+}
+
 function guidePage(slug, data) {
   const cfg = data.longtail[slug];
   const table = GUIDE_TABLES[cfg.table || "restaurants"];
@@ -663,8 +668,9 @@ function guidePage(slug, data) {
     const rows = fleet.sortFleet(pool);
     if (!rows.length) return null;
     links = rows.map((y) => [y.name, `/catalog/yachts/${y.slug}`]);
-    listHtml = `<p>${esc(fleet.priceSummary(rows, city))}</p>${yachtBandTable(rows, city)}${yachtTable(rows, city)}`;
-    faqs = fleet.fleetFaqs(rows, city).concat(faqs);
+    const sum = fleet.priceSummary(rows, city, (cfg.yacht || {}).lead);
+    listHtml = `${sum ? `<p>${esc(sum)}</p>` : ""}${guidePicks(cfg.packages)}${yachtBandTable(rows, city)}${yachtTable(rows, city, cfg.extras)}`;
+    faqs = fleet.fleetFaqs(rows, city, cfg.yacht).concat(faqs);
   } else {
     const rank = (r) => (cfg.order || []).indexOf(r.slug);
     const rows = pool.filter((r) => r.slug).sort((a, b) => (cfg.order ? rank(a) - rank(b) : (b.rating || 0) - (a.rating || 0))).slice(0, cfg.maxItems || 20);
@@ -678,8 +684,9 @@ function guidePage(slug, data) {
 <h1>${esc(cfg.h1)}</h1>
 ${(cfg.intro || []).map((p) => `<p>${esc(p)}</p>`).join("")}
 ${listHtml}
-${(cfg.sections || []).map((x) => `<h2>${esc(x.h)}</h2><p>${esc(x.p)}</p>`).join("")}
-${ctaBlock(`Request on WhatsApp`, `Send Alfred your dates and what you are looking for. A concierge confirms availability and the full terms.`, `Hi Alfred, I'm looking at ${cfg.h1}. Dates: `)}
+${(cfg.sections || []).map((x) => `<h2>${esc(x.h)}</h2><p>${esc(x.p)}</p>${x.table ? `<table><thead><tr>${x.table[0].map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${x.table.slice(1).map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>` : ""}`).join("")}
+${guidePicks(cfg.picks)}
+${ctaBlock(`Request on WhatsApp`, `Send Alfred your dates and what you are looking for. A concierge confirms availability and the full terms.`, cfg.ask || `Hi Alfred, I'm looking at ${cfg.h1}. Dates: `)}
 ${faqBlock(faqs)}
 ${related("Related guides", (cfg.related || []).map((r) => [r.label, r.href]))}`;
 

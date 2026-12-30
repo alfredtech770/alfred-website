@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-import { yachtColumns, yachtPrices, yachtLength, yachtGuests, priceBands, hasHourlyPrices, sortFleet, yachtMoney } from "../lib/yachtFleet.mjs";
+import { yachtColumns, yachtPrices, yachtLength, yachtGuests, priceBands, hasHourlyPrices, sortFleet, yachtMoney, yachtExtras } from "../lib/yachtFleet.mjs";
 
 var FONT="-apple-system,'SF Pro Display','Helvetica Neue',sans-serif";
 var C={bd:"#2C2C31",el:"#141417",s1:"#F4F4F5",s3:"#D4D4D8",s5:"#8E8E96"};
@@ -40,18 +40,19 @@ export function YachtPriceBands({rows,city}){
   </section>;
 }
 
-export function YachtFleetTable({rows,city}){
+export function YachtFleetTable({rows,city,extras}){
   if(!rows||!rows.length)return null;
   var cols=yachtColumns(rows);
   return <section>
     <h2 style={h2}>{rows.length} yachts to charter in {city}</h2>
     <p style={note}>Tap a yacht for photos and everything on board. A listing is not live availability: Alfred checks your date.</p>
     <div style={box}><table style={{width:"100%",borderCollapse:"collapse"}}>
-      <thead><tr>{["Yacht","Length","Guests"].concat(cols.map(function(c){return c[1]}),["Departs from"]).map(function(x){return <th key={x} style={th}>{x}</th>})}</tr></thead>
+      <thead><tr>{["Yacht","Length","Guests"].concat(cols.map(function(c){return c[1]}),extras?["Also on board"]:[],["Departs from"]).map(function(x){return <th key={x} style={th}>{x}</th>})}</tr></thead>
       <tbody>{rows.map(function(y){var p=yachtPrices(y);return <tr key={y.id}>
         <td style={td}><Link to={"/catalog/yachts/"+y.slug} style={{color:C.s1,fontWeight:600,textDecoration:"none"}}>{y.name}</Link></td>
         <td style={td}>{yachtLength(y)||"Ask"}</td><td style={td}>{yachtGuests(y)||"Ask"}</td>
         {cols.map(function(c){return <td key={c[0]} style={td}>{p[c[0]]||"On request"}</td>})}
+        {extras&&<td style={td}>{yachtExtras(y,rows)||"Ask"}</td>}
         <td style={td}>{y.location||city}</td>
       </tr>})}</tbody></table></div>
   </section>;

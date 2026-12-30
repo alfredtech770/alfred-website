@@ -171,6 +171,26 @@ function Row(props){
   );
 }
 
+/* Blocks written in longtail.js: a heading, a line, then links or steps. */
+function Picks({blocks, cards}){
+  if(!blocks || !blocks.length) return null;
+  var list = blocks.map(function(b){return (
+    <section key={b.h} style={cards ? {background:C.el, border:"1px solid "+C.bd, borderRadius:20, padding:26} : {maxWidth:880, margin:"0 auto", padding:"24px 24px 20px"}}>
+      <h2 style={{...sf(cards?20:24,600), color:C.s1, margin:"0 0 10px"}}>{b.h}</h2>
+      {b.p && <p style={{...sf(15), color:C.s4, lineHeight:1.6, margin:"0 0 14px"}}>{b.p}</p>}
+      <ul style={{listStyle:"none", padding:0, margin:0}}>
+        {b.items.map(function(i){return (
+          <li key={i.label} style={{...sf(15), color:C.s3, lineHeight:1.55, padding:"12px 0", borderTop:"1px solid "+C.bd}}>
+            {i.href ? <Link to={i.href} style={{color:C.s1, fontWeight:600}}>{i.label}</Link> : <span style={{color:C.s1}}>{i.label}</span>}
+            {i.note && <div style={{color:C.s4, marginTop:3}}>{i.note}</div>}
+          </li>
+        )})}
+      </ul>
+    </section>
+  )});
+  return cards ? <div style={{maxWidth:1080, margin:"0 auto", padding:"16px 24px 40px", display:"grid", gap:16, gridTemplateColumns:"repeat(auto-fit,minmax(270px,1fr))"}}>{list}</div> : <>{list}</>;
+}
+
 export default function LongTailPage(){
   var params = useParams();
   var slug = params.slug;
@@ -218,7 +238,7 @@ export default function LongTailPage(){
   }
 
   var isYachts = cfg.table==="yachts";
-  var faqs = isYachts ? fleetFaqs(rows, cfg.city).concat(cfg.faqs) : cfg.faqs;
+  var faqs = isYachts ? fleetFaqs(rows, cfg.city, cfg.yacht).concat(cfg.faqs) : cfg.faqs;
   var jsonLd = buildJsonLd(slug, {...cfg, faqs: faqs}, vert, rows);
 
   return (
@@ -241,7 +261,7 @@ export default function LongTailPage(){
           <div style={{display:"flex", gap:24, alignItems:"center"}}>
             <Link to={vert.crumb.href} style={{...sf(13,500), color: C.s4, textDecoration:"none"}}>{vert.crumb.label}</Link>
             <Link to="/city/miami" style={{...sf(13,500), color: C.s4, textDecoration:"none"}}>Miami</Link>
-            <a href={WHATSAPP+"?text="+encodeURIComponent("Hi Alfred, I'd like help with "+cfg.h1+".")} target="_blank" rel="noopener noreferrer"
+            <a href={WHATSAPP+"?text="+encodeURIComponent(cfg.ask||"Hi Alfred, I'd like help with "+cfg.h1+".")} target="_blank" rel="noopener noreferrer"
                style={{...sf(13,600), color: C.bg, background: C.s1, padding:"10px 18px", borderRadius:10, textDecoration:"none"}}>
               Ask Alfred
             </a>
@@ -261,7 +281,7 @@ export default function LongTailPage(){
         <h1 style={{...sf("clamp(36px,6vw,60px)",700), color: C.s1, letterSpacing:"-0.02em", lineHeight: 1.05, marginBottom: 28}}>
           {cfg.h1}
         </h1>
-        {(isYachts && rows.length ? [priceSummary(rows, cfg.city)] : []).concat(cfg.intro).map(function(p, i){
+        {(isYachts && rows.length ? [priceSummary(rows, cfg.city, (cfg.yacht||{}).lead)] : []).filter(Boolean).concat(cfg.intro).map(function(p, i){
           return (
             <p key={i} style={{...sf(17,400), color: C.s3, lineHeight: 1.65, marginBottom: 18}}>
               {p}
@@ -270,16 +290,24 @@ export default function LongTailPage(){
         })}
       </section>
 
+      <Picks blocks={cfg.packages} cards/>
       {isYachts && <div style={{maxWidth:1080, margin:"0 auto", padding:"24px 24px 40px", minHeight: loading ? 600 : 0}}>
         <YachtPriceBands rows={rows} city={cfg.city}/>
-        <YachtFleetTable rows={rows} city={cfg.city}/>
+        <YachtFleetTable rows={rows} city={cfg.city} extras={cfg.extras}/>
       </div>}
       {(cfg.sections||[]).map(function(x){return (
         <section key={x.h} style={{maxWidth:880, margin:"0 auto", padding:"16px 24px 20px"}}>
           <h2 style={{...sf(24,600), color: C.s1, marginBottom: 10}}>{x.h}</h2>
           <p style={{...sf(16), color: C.s3, lineHeight: 1.65}}>{x.p}</p>
+          {x.table && <div style={{overflowX:"auto", border:"1px solid "+C.bd, borderRadius:18, background:C.el, marginTop:18}}>
+            <table style={{width:"100%", borderCollapse:"collapse"}}>
+              <thead><tr>{x.table[0].map(function(c){return <th key={c} style={{...sf(12,600), color:C.s4, textAlign:"left", padding:"12px 16px", borderBottom:"1px solid "+C.bd}}>{c}</th>})}</tr></thead>
+              <tbody>{x.table.slice(1).map(function(r){return <tr key={r[0]}>{r.map(function(c,i){return <td key={i} style={{...sf(14,i?400:600), color:i?C.s3:C.s1, padding:"12px 16px", borderBottom:"1px solid "+C.bd}}>{c}</td>})}</tr>})}</tbody>
+            </table>
+          </div>}
         </section>
       )})}
+      <Picks blocks={cfg.picks}/>
 
       {/* List */}
       {!isYachts && <section style={{maxWidth:880, margin:"0 auto", padding:"24px 24px 60px"}}>
@@ -316,7 +344,7 @@ export default function LongTailPage(){
             <li>Prices, availability and final terms are confirmed before booking.</li>
             <li>A human concierge coordinates the request in one conversation.</li>
           </ul>
-          <a href={WHATSAPP+"?text="+encodeURIComponent("Hi Alfred, I'd like "+vert.cta+" — "+cfg.h1+".")} target="_blank" rel="noopener noreferrer"
+          <a href={WHATSAPP+"?text="+encodeURIComponent(cfg.ask||"Hi Alfred, I'd like "+vert.cta+". "+cfg.h1+".")} target="_blank" rel="noopener noreferrer"
              style={{display:"inline-block", marginTop: 24, padding:"14px 28px", background: C.s1, color: C.bg, borderRadius: 12, textDecoration:"none", ...sf(14,600)}}>
             Ask Alfred →
           </a>

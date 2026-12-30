@@ -61,7 +61,8 @@ export function startingPrice(rows,city){
   return {unit:best.unit,low:yachtMoney(amount(lo,best.key),city),lowYacht:lo,high:yachtMoney(amount(hi,best.key),city),highYacht:hi};
 }
 
-export function priceSummary(rows,city){
+export function priceSummary(rows,city,lead){
+  lead=lead||"Renting a yacht in "+city+" with Alfred";
   var p=pricedByHour(rows);
   if(p.length<5){
     var s=startingPrice(rows,city);if(!s)return "";
@@ -71,7 +72,7 @@ export function priceSummary(rows,city){
   var lo=p[0],hi=p[p.length-1],bands=priceBands(rows).filter(function(b){return b.typical4});
   var mid=bands.slice().sort(function(a,b){return b.count-a.count}).filter(function(b){return b.label.indexOf("50")===0})[0]||bands[Math.floor(bands.length/2)];
   var none=rows.length-p.length;
-  return "Renting a yacht in "+city+" with Alfred starts at "+yachtMoney(price4(lo),city)+" for 4 hours ("+lo.name+") and goes up to "+yachtMoney(price4(hi),city)+" for 4 hours ("+hi.name+") among the yachts with a listed price. "+
+  return lead+" starts at "+yachtMoney(price4(lo),city)+" for 4 hours ("+lo.name+") and goes up to "+yachtMoney(price4(hi),city)+" for 4 hours ("+hi.name+") among the yachts with a listed price. "+
     "A typical yacht of "+mid.label+" is about "+yachtMoney(mid.typical4,city)+" for 4 hours."+
     (none?" "+none+" more yachts, mostly the largest, are priced on request.":"");
 }
@@ -85,14 +86,24 @@ export function includedOnAll(rows){
 }
 function sentenceList(items){var l=items.map(function(x,i){x=x.replace(/ included$/i,"").replace(/ & /g," and ");return i?x.charAt(0).toLowerCase()+x.slice(1):x});return l.length>1?l.slice(0,-1).join(", ")+" and "+l[l.length-1]:l[0]||""}
 
-export function fleetFaqs(rows,city){
+/* What a yacht has beyond what every yacht in the list includes. */
+export function yachtExtras(y,rows){
+  var all=includedOnAll(rows);
+  return (y.whats_included||[]).filter(function(x){return all.indexOf(x)===-1}).map(function(x,i){return i?x.charAt(0).toLowerCase()+x.slice(1):x}).join(", ");
+}
+
+/* opt.lead / opt.priceQ reword the price answer for one occasion. Those guides
+ * bring their own questions, so the general ones are left out. */
+export function fleetFaqs(rows,city,opt){
+  opt=opt||{};
   if(!rows.length)return [];
-  var out=[],sum=priceSummary(rows,city),inc=includedOnAll(rows);
-  if(sum)out.push({q:"How much does it cost to rent a yacht in "+city+"?",a:sum+" Alfred confirms the final price for your date before you pay."});
+  var out=[],sum=priceSummary(rows,city,opt.lead),inc=includedOnAll(rows);
+  if(sum)out.push({q:opt.priceQ||"How much does it cost to rent a yacht in "+city+"?",a:sum+" Alfred confirms the final price for your date before you pay."});
   if(inc.length)out.push({q:"What is included in a "+city+" yacht charter?",a:sentenceList(inc)+" are included on every yacht in this list."+(rows.every(function(y){return (y.not_included||[]).join(" ").match(/food/i)})?" Food and alcoholic drinks are not included.":"")+" Ask Alfred to confirm taxes and crew tip on your quote."});
   if(onAll(rows,"not_included").indexOf("APA")!==-1)out.push({q:"What is not included in the price?",a:"VAT and the APA are not included. The APA is an advance paid before the charter that covers running costs such as fuel, food, drinks and port fees. Alfred gives you the full amount before you book."});
   var g=rows.map(yachtGuests).filter(Boolean);
   if(g.length)out.push({q:"How many people can go on a yacht in "+city+"?",a:"The yachts in this list are shown for up to "+Math.max.apply(null,g)+" guests"+(Math.min.apply(null,g)<Math.max.apply(null,g)?", and the smallest for "+Math.min.apply(null,g):"")+". The operator confirms the legal capacity of the exact yacht before you book."});
+  if(opt.priceQ)return out;
   var big=sortFleet(rows).reverse()[0];
   if(big&&yachtLength(big))out.push({q:"What is the largest yacht you can charter in "+city+" with Alfred?",a:"The "+big.name+", at "+yachtLength(big)+"."});
   out.push({q:"How do I book a yacht in "+city+"?",a:"Send Alfred the date, number of hours and number of guests on WhatsApp. A concierge checks which yachts are free and sends you the final quote."});
