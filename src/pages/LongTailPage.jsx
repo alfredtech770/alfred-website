@@ -195,7 +195,7 @@ function PackIcon({label}){
 }
 
 /* A row of cards to swipe, with arrows. Used for the packages and the yachts. */
-function Roll({label, one, wide, children}){
+function Roll({label, one, wide, kind, children}){
   var track = useRef(null);
   var [at, setAt] = useState({left:0, seen:1});
   function read(){
@@ -213,7 +213,7 @@ function Roll({label, one, wide, children}){
     t.scrollBy({left: d * by * step, behavior: calm ? "auto" : "smooth"});
   }
   var end = at.left + at.seen > .995;
-  return <div className={"al-packs" + (wide ? "" : " small")}>
+  return <div className={"al-packs " + (kind || (wide ? "" : "small"))}>
     <div className="al-packs-roll" ref={track} onScroll={read} tabIndex={0} role="group" aria-label={label + ", swipe to see them all"}>{children}</div>
     {at.seen < .995 && <div className="al-packs-ctl">
       <div aria-hidden="true"><span style={{width: at.seen * 100 + "%", left: at.left * 100 + "%"}}/></div>
@@ -258,11 +258,11 @@ function YachtRoll({rows, city, lead}){
   </section>;
 }
 
-/* Places to go: the photo fills the card, the words sit on it. On phones each row is swiped. */
+/* Places to go: the photo fills the card, the words sit on it. */
 function PlaceCards({block}){
-  return <section className="vc" aria-label={block.h}><div className="vc-head"><h2>{block.h}</h2>{block.p && <p>{block.p}</p>}</div>
-    <div className={"vc-grid" + (block.items.length === 5 ? " five" : "")}>{block.items.map(function(i){
-      return <Link key={i.label} to={i.href}><Photo src={smallImage(i.photo, 1000)} full={i.photo} alt={i.label}/><span><b>{i.label}</b><small>{i.note}</small></span></Link>; })}</div></section>;
+  return <section className="vc roll" aria-label={block.h}><div className="vc-head"><h2>{block.h}</h2>{block.p && <p>{block.p}</p>}</div>
+    <Roll label={block.h} one="places" kind="places">{block.items.map(function(i){
+      return <article key={i.label}><Link to={i.href} draggable="false"><Photo src={smallImage(i.photo, 1000)} full={i.photo} alt={i.label}/><span><b>{i.label}</b><small>{i.note}</small></span></Link></article>; })}</Roll></section>;
 }
 function CarBanner({block}){
   var c = block.car;
