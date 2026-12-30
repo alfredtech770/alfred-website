@@ -289,7 +289,7 @@ var LONGTAIL = {
       { h: "How the price works", p: "Each package has a price range. Alfred sends you the exact price with every detail, and you confirm before anything is booked.", steps: [["Choose a package", "Each one shows its price range."], ["Get your exact price", "Alfred sends it on WhatsApp with every detail."], ["You confirm", "Nothing is booked before you say yes."]] }
     ],
     picks: [
-      { h: "A little extra", p: "Add a spa for two, or the boat with Hôtel SAX.", car: { half: true, photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/venue-photos/wellness/molitor-spa-by-clarins-paris/p-1.jpg", alt: "Spa room with two treatment beds in Paris", pictured: "Molitor Spa by Clarins", p: "Add a spa for two, or the boat with Hôtel SAX.", cta: "Ask for the price", ask: "Hi Alfred, I'd like to add a spa for two to my Valentine's Day package in Paris." }, items: [] }
+      { h: "A little extra", p: "Add a spa for two, or the boat with Hôtel SAX.", car: { half: true, photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/venue-photos/wellness/molitor-spa-by-clarins-paris/p-1.jpg", alt: "Spa room with two treatment beds in Paris", p: "Add a spa for two, or the boat with Hôtel SAX.", cta: "Ask for the price", ask: "Hi Alfred, I'd like to add a spa for two to my Valentine's Day package in Paris." }, items: [] }
     ],
     order: ["laperouse","costes","maxime-s","le-cinq-at-four-seasons-george-v","loulou","h-tel-sax","ralph-s"],
     filter: function(r){
@@ -353,7 +353,7 @@ var LONGTAIL = {
         { label: "Carillon Miami Wellness Resort", href: "/catalog/wellness/carillon-miami-wellness-resort-miami", photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/wellness-images/uploads/1780073752136-gbr4q2.png", note: "Large spa with a full thermal circuit, North Beach" },
         { label: "The Standard Spa Miami Beach", href: "/catalog/wellness/the-standard-spa-miami-beach-miami", photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/wellness-images/uploads/1780075203143-wg81ka.png", note: "Hammam, plunge pool and mud lounge" }
       ] },
-      { h: "A little extra", p: "Add a spa for two to any package.", car: { half: true, photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/wellness-images/uploads/1780073104831-gfb5ye.png", alt: "Two people in robes at a spa in Miami", pictured: "1 Hotel South Beach", p: "Add a spa for two to any package.", cta: "Ask for the price", ask: "Hi Alfred, I'd like to add a spa for two to my Valentine's Day package in Miami." }, items: [] },
+      { h: "A little extra", p: "Add a spa for two to any package.", car: { half: true, photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/wellness-images/uploads/1780073104831-gfb5ye.png", alt: "Two people in robes at a spa in Miami", p: "Add a spa for two to any package.", cta: "Ask for the price", ask: "Hi Alfred, I'd like to add a spa for two to my Valentine's Day package in Miami." }, items: [] },
       { h: "A car for the day", early: true, car: { photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/car-photos/miami/ferrari-296-gts/1.jpeg", alt: "Red Ferrari 296 GTS in Miami", p: "Drive to dinner in a convertible. Every car has its price per day.", cta: "See the cars" }, items: [
         { label: "Exotic and convertible cars in Miami", href: "/best/exotic-car-rental-miami", note: "Prices per day for every car" }
       ] }

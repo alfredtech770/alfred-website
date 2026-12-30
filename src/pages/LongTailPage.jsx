@@ -266,7 +266,7 @@ function PlaceCards({block}){
 }
 function CarBanner({block}){
   var c = block.car, item = block.items[0];
-  var inside = <><span className="ph"><Photo src={smallImage(c.photo, 1400)} full={c.photo} alt={c.alt}/>{c.pictured && <small>Pictured: {c.pictured}</small>}</span>
+  var inside = <><span className="ph"><Photo src={smallImage(c.photo, 1400)} full={c.photo} alt={c.alt}/></span>
     <span className="tx"><h2>{block.h}</h2><p>{c.p}</p><i>{c.cta}</i></span></>;
   var cls = "vc-car" + (c.half ? " half" : "");
   return <section className="vc" aria-label={block.h}>{item ? <Link className={cls} to={item.href}>{inside}</Link> : <a className={cls} href={askUrl(c.ask)} target="_blank" rel="noopener noreferrer">{inside}</a>}</section>;
