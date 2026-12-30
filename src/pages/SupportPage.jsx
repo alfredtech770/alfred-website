@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { SiteHeader } from "../components/Site";
 import SEOHead from "../components/SEOHead";
 import { appStoreUrl } from "../lib/appStore";
 
@@ -52,7 +52,6 @@ var FAQS = [
 ];
 
 export default function SupportPage() {
-  var navigate = useNavigate();
 
   useEffect(function(){ window.scrollTo(0,0); }, []);
 
@@ -65,19 +64,7 @@ export default function SupportPage() {
       />
 
       {/* Nav */}
-      <nav style={{position:"sticky",top:0,zIndex:100,background:"rgba(10,10,11,0.92)",backdropFilter:"blur(20px)",borderBottom:"1px solid "+C.bd,padding:"0 40px",height:64,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-        <div onClick={function(){navigate("/")}} style={{cursor:"pointer",display:"flex",alignItems:"center",gap:10}}>
-          <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
-            <path d="M16 4L28 26H4L16 4Z" stroke={C.gold} strokeWidth="1.5" fill="none"/>
-            <path d="M16 4L28 26H4L16 4Z" fill={C.gold} fillOpacity="0.1"/>
-          </svg>
-          <span style={{...sf(16,600),color:C.s1}}>Alfred</span>
-        </div>
-        <div style={{display:"flex",gap:24,alignItems:"center"}}>
-          <a href="/terms" style={{...sf(13,400),color:C.s5,textDecoration:"none",transition:"color 0.2s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s5}}>Terms</a>
-          <a href="/privacy" style={{...sf(13,400),color:C.s5,textDecoration:"none",transition:"color 0.2s"}} onMouseEnter={function(e){e.target.style.color=C.s1}} onMouseLeave={function(e){e.target.style.color=C.s5}}>Privacy</a>
-        </div>
-      </nav>
+      <SiteHeader/>
 
       <div style={{maxWidth:760,margin:"0 auto",padding:"72px 32px 120px"}}>
 

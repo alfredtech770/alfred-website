@@ -9,26 +9,21 @@ var LINKS = [
   {label:"Restaurants", href:"/catalog/dining"},
   {label:"Hotels", href:"/catalog/hotels"},
   {label:"Cars", href:"/catalog/exotic-cars"},
-  {label:"Cities", href:"/#destinations"},
-  {label:"Contact", href:"/contact"}
+  {label:"Cities", href:"/#destinations"}
 ];
-var MENU = [
-  {label:"Yachts", href:"/catalog/yachts"},
-  {label:"Restaurants", href:"/catalog/dining"},
-  {label:"Hotels", href:"/catalog/hotels"},
-  {label:"Cars", href:"/catalog/exotic-cars"},
+/* Smaller links under the main five in the phone menu. */
+var MORE = [
   {label:"Nightlife", href:"/catalog/nightlife"},
   {label:"Wellness", href:"/catalog/wellness"},
   {label:"Private jets", href:"/catalog/jets"},
-  {label:"Cities", href:"/#destinations"},
   {label:"Membership", href:"/pricing"},
-  {label:"Contact", href:"/contact"}
+  {label:"Contact", href:"/contact"},
+  {label:"iPhone app", href:appStoreUrl()}
 ];
 
 function Logo(){
   return <a className="al-logo" href="/" aria-label="Alfred Concierge home">
-    <svg width="25" height="25" viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="82" textAnchor="middle" fontFamily="'Times New Roman',Didot,Georgia,serif" fontSize="100" fontStyle="italic" fontWeight="500" fill="#fff">A</text></svg>
-    <span className="al-word">ALFRED</span>
+    <svg viewBox="0 0 112 12" aria-hidden="true"><text x="0" y="11.5" textLength="112" lengthAdjust="spacing" fill="currentColor">ALFRED</text></svg>
   </a>;
 }
 /* ALFRED drawn edge to edge. */
@@ -39,17 +34,27 @@ export function WhatsAppIcon(){
   return <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>;
 }
 
-/* mode: "sticky" (default), "fixed" (catalog pages), "photo" (clear over a photo) */
-export function SiteHeader({mode, active, ask}){
+/* No bar on computers: white lettering that inverts over light areas, leaves when you scroll
+   down and returns when you scroll up. Phones keep a thin dark bar.
+   mode: "sticky" (default, takes its own space), "fixed" and "photo" (float over the page).
+   back: {href, label}, a link back to the list, under the header. */
+export function SiteHeader({mode, active, ask, back}){
   var [open, setOpen] = useState(false);
+  var [away, setAway] = useState(false);
   var [top, setTop] = useState(true);
   useEffect(function(){
-    if(mode !== "photo") return;
-    function onScroll(){ setTop(window.scrollY < 40); }
-    onScroll();
+    var last = window.scrollY;
+    setTop(last < 60);
+    function onScroll(){
+      var y = window.scrollY;
+      setTop(y < 60);
+      if(Math.abs(y - last) < 5 && y > 80) return;
+      setAway(y > 80 && y > last);
+      last = y;
+    }
     window.addEventListener("scroll", onScroll, {passive:true});
     return function(){ window.removeEventListener("scroll", onScroll); };
-  }, [mode]);
+  }, []);
   useEffect(function(){
     if(!open) return;
     var before = document.body.style.overflow;
@@ -58,29 +63,28 @@ export function SiteHeader({mode, active, ask}){
     window.addEventListener("keydown", onKey);
     return function(){ document.body.style.overflow = before; window.removeEventListener("keydown", onKey); };
   }, [open]);
+  function close(){ setOpen(false); }
 
   return <div className="al-root" style={{display:"contents"}}>
-    <header className={"al-head" + (mode === "photo" || mode === "fixed" ? " fixed" : "") + (mode === "photo" && top ? " clear" : "")}>
-      <div className="al-wrap al-head-in">
-        <Logo/>
-        <nav className="al-links" aria-label="Primary">
-          {LINKS.map(function(l){ return <a key={l.href} className="l" href={l.href} aria-current={l.label === active ? "page" : undefined}>{l.label}</a>; })}
-          <a className="al-btn white small" href={askUrl(ask)} target="_blank" rel="noopener noreferrer">Ask Alfred</a>
-          <button className="al-burger" type="button" aria-label="Open menu" aria-expanded={open} onClick={function(){ setOpen(true); }}>
-            Menu <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M2 9h20M2 15h20"/></svg>
-          </button>
-        </nav>
+    <header className={"al-head" + (mode === "photo" || mode === "fixed" ? " fixed" : "") + (away ? " away" : "") + (top ? " top" : "")}>
+      <Logo/>
+      <nav className="al-links" aria-label="Primary">
+        {LINKS.map(function(l){ return <a key={l.href} className="al-hl" href={l.href} aria-current={l.label === active ? "page" : undefined}>{l.label}</a>; })}
+      </nav>
+      <div className="al-side">
+        <a className="al-hl al-ask" href={askUrl(ask)} target="_blank" rel="noopener noreferrer">Ask Alfred</a>
+        <button className="al-burger" type="button" aria-label="Open menu" aria-expanded={open} onClick={function(){ setOpen(true); }}>Menu <i aria-hidden="true"/></button>
       </div>
     </header>
+    {back && <a className="al-back" href={back.href}><span aria-hidden="true">←</span> {back.label}</a>}
     {open && <div className="al-menu" role="dialog" aria-modal="true" aria-label="Menu">
-      <div className="al-head-in">
-        <Logo/>
-        <button className="al-burger" style={{display:"flex"}} type="button" aria-label="Close menu" autoFocus onClick={function(){ setOpen(false); }}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
-      </div>
-      <nav aria-label="Menu">{MENU.map(function(l){ return <a key={l.href} href={l.href} onClick={function(){ setOpen(false); }}>{l.label}</a>; })}</nav>
-      <a className="al-btn white" href={askUrl(ask)} target="_blank" rel="noopener noreferrer"><WhatsAppIcon/>Message on WhatsApp</a>
+      <div className="al-menu-top"><Logo/><button className="al-burger x" type="button" aria-label="Close menu" autoFocus onClick={close}>Close <i aria-hidden="true"/></button></div>
+      <a className="al-menu-ask" href={askUrl(ask)} target="_blank" rel="noopener noreferrer">Ask Alfred
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M5 19L19 5M8 5h11v11"/></svg></a>
+      <nav aria-label="Menu">
+        {LINKS.map(function(l, i){ return <a key={l.href} className="big" href={l.href} onClick={close}><i>{"0" + (i + 1)}</i>{l.label}</a>; })}
+        <div>{MORE.map(function(l){ return <a key={l.label} href={l.href} onClick={close}>{l.label}</a>; })}</div>
+      </nav>
     </div>}
   </div>;
 }
