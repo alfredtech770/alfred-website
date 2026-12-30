@@ -671,7 +671,7 @@ function guidePage(slug, data) {
     listHtml = `<p>${esc(month.monthSummary(rows))}</p><h2>Monthly price of ${rows.length} cars in ${esc(city)}</h2><table><thead><tr><th>Car</th><th>30 days</th><th>Per day for 30 days</th><th>One day only</th><th>Deposit</th></tr></thead><tbody>${rows.map((c) => row([`<a href="${esc(month.carPath(c))}" style="${S.a}">${esc(month.carTitle(c))}</a>`, u(month.monthOf(c)), u(c.price_30_day), u(c.price_1_day), c.deposit ? u(c.deposit) : "Ask"])).join("")}</tbody></table>
 <h2>Monthly prices by budget</h2><table><thead><tr><th>For 30 days</th><th>Cars</th><th>For example</th></tr></thead><tbody>${month.monthBands(rows).map((b) => row([esc(b.label), b.count, esc(b.names.join(", "))])).join("")}</tbody></table>
 <h2>Monthly prices by type of car</h2><table><thead><tr><th>Type</th><th>Cars</th><th>From</th><th>Typical</th></tr></thead><tbody>${month.bodyPrices(rows).map((b) => row([esc(b.label), b.count, u(b.from), u(b.typical)])).join("")}</tbody></table>`;
-    faqs = month.monthFaqs(rows).concat(faqs);
+    faqs = month.orderFaqs(month.monthFaqs(rows), faqs);
   } else if (cfg.table === "cars") {
     const rows = carRows(pool.sort((a, b) => (b.price_1_day || 0) - (a.price_1_day || 0)), data);
     if (!rows.length) return null;

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Photo from "./Photo";
-import { smallImage } from "../lib/siteMedia";
+import { smallImage, askUrl } from "../lib/siteMedia";
 import RangeCalendar, { sayDate, addDays, daysBetween, today } from "./RangeCalendar";
-import { carTitle, carPath, usd, rateFor, totalFor, bodyOf, monthBands, bodyPrices } from "../lib/carMonth.mjs";
+import { carTitle, carPath, usd, rateFor, totalFor, bodyOf } from "../lib/carMonth.mjs";
 
 var LENGTHS = [[7, "1 week"], [14, "2 weeks"], [30, "1 month"], [90, "3 months"]];
 var BODIES = [["", "All cars"], ["SUV", "SUVs"], ["Convertible", "Convertibles"], ["Coupe", "Coupes"], ["Sedan", "Sedans"]];
@@ -120,11 +120,18 @@ export function CarResults({rows, show, trip, onTrip}){
   </section>;
 }
 
-export function MonthGuide({rows}){
-  return <section className="cm two" aria-label="Monthly prices by budget and type">
-    <div><h2>By budget</h2><div className="cm-box"><table><thead><tr><th>For 30 days</th><th>Cars</th><th>For example</th></tr></thead>
-      <tbody>{monthBands(rows).map(function(b){ return <tr key={b.label}><td><b>{b.label}</b></td><td>{b.count}</td><td className="wrap">{b.names.join(", ")}</td></tr>; })}</tbody></table></div></div>
-    <div><h2>By type</h2><div className="cm-box"><table><thead><tr><th>For 30 days</th><th>Cars</th><th>From</th><th>Typical</th></tr></thead>
-      <tbody>{bodyPrices(rows).map(function(b){ return <tr key={b.label}><td><b>{b.label}</b></td><td>{b.count}</td><td>{usd(b.from)}</td><td>{usd(b.typical)}</td></tr>; })}</tbody></table></div></div>
-  </section>;
+/* Under the cars: three short steps, the questions closed, and the other Miami car pages. */
+var STEPS = [["Choose", "Pick your dates and your car."], ["Confirm", "Alfred checks the car and sends the full price."], ["Drive", "Pick it up, or have it delivered to your home or hotel."]];
+function shortName(l){ var n = l.replace(/ Rental in Miami$| in Miami$/, ""); return {"Exotic Car":"Exotic cars", "Exotic & Luxury Car":"Exotic cars", "Convertible Car":"Convertibles", "Yacht Rental Prices":"Yachts"}[n] || n; }
+export function CarAfter({faqs, related, ask}){
+  var [all, setAll] = useState(false);
+  return <div className="ca">
+    <ol className="ca-steps" aria-label="How it works">{STEPS.map(function(x, i){ return <li key={x[0]}><i aria-hidden="true">{i + 1}</i><h3>{x[0]}</h3><p>{x[1]}</p></li>; })}</ol>
+    <section className="ca-faq" aria-labelledby="ca-q">
+      <div><h2 id="ca-q">Questions</h2><a href={askUrl(ask)} target="_blank" rel="noopener noreferrer">Ask Alfred on WhatsApp</a></div>
+      <div>{faqs.map(function(f, i){ return <details key={f.q} hidden={!all && i > 5}><summary>{f.q}</summary><p>{f.a}</p></details>; })}
+        {!all && faqs.length > 6 && <button type="button" onClick={function(){ setAll(true); }}>Show all {faqs.length} questions</button>}</div>
+    </section>
+    {related && related.length > 0 && <nav className="ca-more" aria-label="More cars in Miami"><h2>More in Miami</h2><div>{related.map(function(r){ return <Link key={r.href} to={r.href}>{shortName(r.label)}</Link>; })}</div></nav>}
+  </div>;
 }

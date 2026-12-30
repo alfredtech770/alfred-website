@@ -50,3 +50,5 @@ export function monthFaqs(rows){
   });
   return out;
 }
+/* The price first, then the practical questions, then the price of each model. */
+export function orderFaqs(prices,practical){ return prices.slice(0,1).concat(practical,prices.slice(1)); }

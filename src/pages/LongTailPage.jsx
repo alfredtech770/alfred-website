@@ -5,8 +5,8 @@ import Photo from "../components/Photo";
 import SEOHead from "../components/SEOHead";
 import { YachtPriceBands, YachtFleetTable } from "../components/YachtFleet";
 import { fleetFaqs, priceSummary, sortFleet, yachtLength, yachtPrices, yachtGuests } from "../lib/yachtFleet.mjs";
-import { CarSearch, CarResults, MonthGuide, tripAsk } from "../components/CarMonth";
-import { monthlyFleet, monthSummary, monthFaqs } from "../lib/carMonth.mjs";
+import { CarSearch, CarResults, CarAfter, tripAsk } from "../components/CarMonth";
+import { monthlyFleet, monthFaqs, orderFaqs } from "../lib/carMonth.mjs";
 import { SiteHeader, SiteFooter, PhotoHero, AskButton, MessageBar } from "../components/Site";
 import { guidePhoto, smallImage } from "../lib/siteMedia";
 import { chosen } from "../lib/trip";
@@ -334,12 +334,12 @@ export default function LongTailPage(){
   }
 
   var isYachts = cfg.table==="yachts";
-  var faqs = isYachts ? fleetFaqs(rows, cfg.city, cfg.yacht).concat(cfg.faqs) : cfg.monthly ? monthFaqs(rows).concat(cfg.faqs) : cfg.faqs;
+  var faqs = isYachts ? fleetFaqs(rows, cfg.city, cfg.yacht).concat(cfg.faqs) : cfg.monthly ? orderFaqs(monthFaqs(rows), cfg.faqs) : cfg.faqs;
   var jsonLd = buildJsonLd(slug, {...cfg, faqs: faqs}, vert, rows);
 
   var ask = cfg.monthly ? tripAsk(trip) : cfg.ask || "Hi Alfred, I'd like help with "+cfg.h1+".";
   /* Yacht pages: the written line opens the page, the price summary follows with the live numbers. */
-  var intro = isYachts && rows.length && !cfg.cities ? cfg.intro.slice(0,1).concat([priceSummary(rows, cfg.city, (cfg.yacht||{}).lead)], cfg.intro.slice(1)).filter(Boolean) : cfg.monthly && rows.length ? cfg.intro.slice(0,1).concat([monthSummary(rows)], cfg.intro.slice(1)).filter(Boolean) : cfg.intro;
+  var intro = isYachts && rows.length && !cfg.cities ? cfg.intro.slice(0,1).concat([priceSummary(rows, cfg.city, (cfg.yacht||{}).lead)], cfg.intro.slice(1)).filter(Boolean) : cfg.intro;
 
   return (
     <div style={{minHeight:"100vh", background: C.bg, color: C.s1}}>
@@ -359,7 +359,8 @@ export default function LongTailPage(){
         {cfg.monthly && <ul className="cm-terms">{cfg.terms.map(function(t){ return <li key={t}>{t}</li>; })}</ul>}
         {!cfg.monthly && <AskButton ask={ask}/>}
       </PhotoHero>
-      {cfg.monthly && <><CarSearch rows={rows} trip={trip} onTrip={pickTrip}/>{loading ? <div style={{minHeight:1200}}/> : rows.length > 0 && <CarResults rows={rows} show={cfg.show} trip={trip} onTrip={pickTrip}/>}</>}
+      {cfg.monthly && <><CarSearch rows={rows} trip={trip} onTrip={pickTrip}/>{loading ? <div style={{minHeight:1200}}/> : rows.length > 0 && <CarResults rows={rows} show={cfg.show} trip={trip} onTrip={pickTrip}/>}<CarAfter faqs={faqs} related={cfg.related} ask={ask}/></>}
+      {!cfg.monthly && <>
       <section className="al-text" style={{paddingTop:56, paddingBottom:32}}>
         {intro.slice(1).map(function(p, i){
           return <p key={i} style={{...sf(18,400), color: C.s3, lineHeight: 1.6, marginBottom: 18}}>{p}</p>;
@@ -372,7 +373,6 @@ export default function LongTailPage(){
         <YachtPriceBands rows={rows} city={cfg.city}/>
         <YachtFleetTable rows={rows} city={cfg.city} extras={cfg.extras}/>
       </div>}
-      {cfg.monthly && rows.length > 0 && <MonthGuide rows={rows}/>}
       {(cfg.sections||[]).map(function(x){return (
         <section key={x.h} className="al-text" style={{paddingTop:16, paddingBottom:20}}>
           <h2 style={{...wide(24), color: C.s1, marginBottom: 10}}>{x.h}</h2>
@@ -459,6 +459,7 @@ export default function LongTailPage(){
           </div>
         </section>
       ) : null}
+      </>}
 
       <SiteFooter/>
       <MessageBar ask={ask}/>
