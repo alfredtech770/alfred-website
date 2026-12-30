@@ -20,6 +20,8 @@ body{font-family:-apple-system,"SF Pro Display","Helvetica Neue",sans-serif}
 .al-hero{position:relative;overflow:hidden;background:#0A0A0B;display:flex;align-items:flex-end;min-height:min(620px,84vh)}
 .al-hero.tall{min-height:max(560px,100svh)}
 .al-hero picture,.al-hero picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* These have the car on the right and dark space for the text on the left. */
+.al-hero picture img[src^="/img/ride-"]{object-position:100% 50%}
 .al-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,10,11,.62) 0%,rgba(10,10,11,.3) 40%,rgba(10,10,11,0) 66%),linear-gradient(180deg,rgba(10,10,11,.25) 0%,rgba(10,10,11,0) 30%,rgba(10,10,11,.4) 68%,rgba(10,10,11,.96) 100%)}
 .al-hero-in{position:relative;z-index:2;width:100%;padding-top:130px;padding-bottom:clamp(36px,5vw,64px);color:#fff}
 .al-hero h1{font-size:clamp(38px,6vw,78px);font-weight:600;letter-spacing:-.035em;line-height:1;margin:0 0 18px;max-width:15ch;text-wrap:balance}

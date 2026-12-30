@@ -1880,6 +1880,1641 @@
       "source": "/catalog/wellness/welness-plaza-athens-paris",
       "destination": "/catalog/wellness",
       "permanent": true
+    },
+    {
+      "source": "/abu-dhabi{/}?",
+      "destination": "/catalog/hotels?city=Abu%20Dhabi",
+      "permanent": true
+    },
+    {
+      "source": "/abu-dhabi/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Abu%20Dhabi",
+      "permanent": true
+    },
+    {
+      "source": "/agra{/}?",
+      "destination": "/catalog/hotels?city=Agra",
+      "permanent": true
+    },
+    {
+      "source": "/agra/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Agra",
+      "permanent": true
+    },
+    {
+      "source": "/amsterdam{/}?",
+      "destination": "/catalog/hotels?city=Amsterdam",
+      "permanent": true
+    },
+    {
+      "source": "/amsterdam/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Amsterdam",
+      "permanent": true
+    },
+    {
+      "source": "/anguilla{/}?",
+      "destination": "/catalog/hotels?city=Anguilla",
+      "permanent": true
+    },
+    {
+      "source": "/anguilla/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Anguilla",
+      "permanent": true
+    },
+    {
+      "source": "/aspen{/}?",
+      "destination": "/catalog/hotels?city=Aspen",
+      "permanent": true
+    },
+    {
+      "source": "/aspen/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Aspen",
+      "permanent": true
+    },
+    {
+      "source": "/athens{/}?",
+      "destination": "/catalog/hotels?city=Athens",
+      "permanent": true
+    },
+    {
+      "source": "/athens/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Athens",
+      "permanent": true
+    },
+    {
+      "source": "/baden-baden{/}?",
+      "destination": "/catalog/hotels?city=Baden-Baden",
+      "permanent": true
+    },
+    {
+      "source": "/baden-baden/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Baden-Baden",
+      "permanent": true
+    },
+    {
+      "source": "/bali{/}?",
+      "destination": "/catalog/hotels?city=Bali",
+      "permanent": true
+    },
+    {
+      "source": "/bali/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Bali",
+      "permanent": true
+    },
+    {
+      "source": "/bali/accommodations/alila-villas-uluwatu-bali-bali{/}?",
+      "destination": "/catalog/hotels/alila-villas-uluwatu-bali-uluwatu-2",
+      "permanent": true
+    },
+    {
+      "source": "/bali/accommodations/four-seasons-bali-sayan-bali{/}?",
+      "destination": "/catalog/hotels/four-seasons-resort-bali-sayan",
+      "permanent": true
+    },
+    {
+      "source": "/bali/accommodations/nihi-sumba-island{/}?",
+      "destination": "/catalog/hotels/nihi-sumba-island-indonesia-sumba",
+      "permanent": true
+    },
+    {
+      "source": "/bangkok{/}?",
+      "destination": "/catalog/hotels?city=Bangkok",
+      "permanent": true
+    },
+    {
+      "source": "/bangkok/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Bangkok",
+      "permanent": true
+    },
+    {
+      "source": "/barcelona{/}?",
+      "destination": "/catalog/hotels?city=Barcelona",
+      "permanent": true
+    },
+    {
+      "source": "/barcelona/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Barcelona",
+      "permanent": true
+    },
+    {
+      "source": "/berlin{/}?",
+      "destination": "/catalog/hotels?city=Berlin",
+      "permanent": true
+    },
+    {
+      "source": "/berlin/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Berlin",
+      "permanent": true
+    },
+    {
+      "source": "/big-sur{/}?",
+      "destination": "/catalog/hotels?city=Big%20Sur",
+      "permanent": true
+    },
+    {
+      "source": "/big-sur/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Big%20Sur",
+      "permanent": true
+    },
+    {
+      "source": "/bodrum{/}?",
+      "destination": "/catalog/hotels?city=Bodrum",
+      "permanent": true
+    },
+    {
+      "source": "/bodrum/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Bodrum",
+      "permanent": true
+    },
+    {
+      "source": "/bora-bora{/}?",
+      "destination": "/catalog/hotels?city=Bora%20Bora",
+      "permanent": true
+    },
+    {
+      "source": "/bora-bora/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Bora%20Bora",
+      "permanent": true
+    },
+    {
+      "source": "/boston{/}?",
+      "destination": "/catalog/hotels?city=Boston",
+      "permanent": true
+    },
+    {
+      "source": "/boston/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Boston",
+      "permanent": true
+    },
+    {
+      "source": "/budapest{/}?",
+      "destination": "/catalog/hotels?city=Budapest",
+      "permanent": true
+    },
+    {
+      "source": "/budapest/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Budapest",
+      "permanent": true
+    },
+    {
+      "source": "/budapest/accommodations/kempinski-hotel-corvinus-budapest{/}?",
+      "destination": "/catalog/hotels/kempinski-hotel-corvinus-budapest-hungary",
+      "permanent": true
+    },
+    {
+      "source": "/cape-town{/}?",
+      "destination": "/catalog/hotels?city=Cape%20Town",
+      "permanent": true
+    },
+    {
+      "source": "/cape-town/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Cape%20Town",
+      "permanent": true
+    },
+    {
+      "source": "/cape-town/accommodations/cape-grace-hotel-cape-town{/}?",
+      "destination": "/catalog/hotels/cape-grace-cape-town",
+      "permanent": true
+    },
+    {
+      "source": "/capri{/}?",
+      "destination": "/catalog/hotels?city=Capri",
+      "permanent": true
+    },
+    {
+      "source": "/capri/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Capri",
+      "permanent": true
+    },
+    {
+      "source": "/casole-delsa{/}?",
+      "destination": "/catalog/hotels?city=Casole%20d'Elsa",
+      "permanent": true
+    },
+    {
+      "source": "/casole-delsa/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Casole%20d'Elsa",
+      "permanent": true
+    },
+    {
+      "source": "/chicago{/}?",
+      "destination": "/catalog/hotels?city=Chicago",
+      "permanent": true
+    },
+    {
+      "source": "/chicago/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Chicago",
+      "permanent": true
+    },
+    {
+      "source": "/compare{/}?",
+      "destination": "/how-it-works",
+      "permanent": true
+    },
+    {
+      "source": "/copenhagen{/}?",
+      "destination": "/catalog/hotels?city=Copenhagen",
+      "permanent": true
+    },
+    {
+      "source": "/copenhagen/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Copenhagen",
+      "permanent": true
+    },
+    {
+      "source": "/copenhagen/accommodations/hotel-dangleterre-copenhagen-copenhagen-3{/}?",
+      "destination": "/catalog/hotels/hotel-dangleterre-copenhagen-copenhagen-4",
+      "permanent": true
+    },
+    {
+      "source": "/copenhagen/accommodations/hotel-dangleterre-copenhagen-denmark{/}?",
+      "destination": "/catalog/hotels/hotel-dangleterre-copenhagen-copenhagen-4",
+      "permanent": true
+    },
+    {
+      "source": "/copenhagen/accommodations/hotel-dangleterre-copenhagen{/}?",
+      "destination": "/catalog/hotels/hotel-dangleterre-copenhagen-copenhagen-4",
+      "permanent": true
+    },
+    {
+      "source": "/copenhagen/accommodations/nimb-hotel-copenhagen-copenhagen{/}?",
+      "destination": "/catalog/hotels/nimb-hotel-copenhagen-denmark",
+      "permanent": true
+    },
+    {
+      "source": "/copenhagen/accommodations/nimb-hotel-copenhagen{/}?",
+      "destination": "/catalog/hotels/nimb-hotel-copenhagen-denmark",
+      "permanent": true
+    },
+    {
+      "source": "/copenhagen/accommodations/villa-copenhagen{/}?",
+      "destination": "/catalog/hotels/villa-copenhagen-denmark",
+      "permanent": true
+    },
+    {
+      "source": "/doha{/}?",
+      "destination": "/catalog/hotels?city=Doha",
+      "permanent": true
+    },
+    {
+      "source": "/doha/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Doha",
+      "permanent": true
+    },
+    {
+      "source": "/dubai{/}?",
+      "destination": "/city/dubai",
+      "permanent": true
+    },
+    {
+      "source": "/dubai/accommodations{/}?",
+      "destination": "/city/dubai/hotels",
+      "permanent": true
+    },
+    {
+      "source": "/facts{/}?",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/florence{/}?",
+      "destination": "/catalog/hotels?city=Florence",
+      "permanent": true
+    },
+    {
+      "source": "/florence/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Florence",
+      "permanent": true
+    },
+    {
+      "source": "/french-polynesia/accommodations/kokomo-private-island{/}?",
+      "destination": "/catalog/hotels/kokomo-private-island-fiji-kadavu-2",
+      "permanent": true
+    },
+    {
+      "source": "/french-polynesia/accommodations/laucala-island-fiji{/}?",
+      "destination": "/catalog/hotels/laucala-island-fiji-laucala-2",
+      "permanent": true
+    },
+    {
+      "source": "/french-riviera{/}?",
+      "destination": "/catalog/hotels?city=French%20Riviera",
+      "permanent": true
+    },
+    {
+      "source": "/french-riviera/accommodations{/}?",
+      "destination": "/catalog/hotels?city=French%20Riviera",
+      "permanent": true
+    },
+    {
+      "source": "/hong-kong{/}?",
+      "destination": "/catalog/hotels?city=Hong%20Kong",
+      "permanent": true
+    },
+    {
+      "source": "/hong-kong/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Hong%20Kong",
+      "permanent": true
+    },
+    {
+      "source": "/ibiza{/}?",
+      "destination": "/city/ibiza",
+      "permanent": true
+    },
+    {
+      "source": "/ibiza/accommodations{/}?",
+      "destination": "/city/ibiza/hotels",
+      "permanent": true
+    },
+    {
+      "source": "/istanbul{/}?",
+      "destination": "/catalog/hotels?city=Istanbul",
+      "permanent": true
+    },
+    {
+      "source": "/istanbul/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Istanbul",
+      "permanent": true
+    },
+    {
+      "source": "/istanbul/accommodations/four-seasons-istanbul-bosphorus{/}?",
+      "destination": "/catalog/hotels/four-seasons-istanbul-bosphorus-istanbul",
+      "permanent": true
+    },
+    {
+      "source": "/jaipur{/}?",
+      "destination": "/catalog/hotels?city=Jaipur",
+      "permanent": true
+    },
+    {
+      "source": "/jaipur/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Jaipur",
+      "permanent": true
+    },
+    {
+      "source": "/jawai/accommodations/sujan-jawai-leopard-camp{/}?",
+      "destination": "/catalog/hotels/sujan-jawai-leopard-camp-india",
+      "permanent": true
+    },
+    {
+      "source": "/jawai/accommodations/sujan-jawai-rajasthan-jawai-2{/}?",
+      "destination": "/catalog/hotels/sujan-jawai-leopard-camp-rajasthan",
+      "permanent": true
+    },
+    {
+      "source": "/jawai/accommodations/sujan-jawai-rajasthan-jawai{/}?",
+      "destination": "/catalog/hotels/sujan-jawai-leopard-camp-rajasthan",
+      "permanent": true
+    },
+    {
+      "source": "/jawai/accommodations/sujan-jawai-rajasthan{/}?",
+      "destination": "/catalog/hotels/sujan-jawai-leopard-camp-rajasthan",
+      "permanent": true
+    },
+    {
+      "source": "/jodhpur{/}?",
+      "destination": "/catalog/hotels?city=Jodhpur",
+      "permanent": true
+    },
+    {
+      "source": "/jodhpur/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Jodhpur",
+      "permanent": true
+    },
+    {
+      "source": "/kenya{/}?",
+      "destination": "/catalog/hotels?city=Kenya",
+      "permanent": true
+    },
+    {
+      "source": "/kenya/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Kenya",
+      "permanent": true
+    },
+    {
+      "source": "/kenya/accommodations/angama-mara-kenya{/}?",
+      "destination": "/catalog/hotels/angama-mara-kenya-masai-mara-2",
+      "permanent": true
+    },
+    {
+      "source": "/kinigi/accommodations/singita-kwitonda-lodge-rwanda{/}?",
+      "destination": "/catalog/hotels/singita-kwitonda-lodge-rwanda-kinigi",
+      "permanent": true
+    },
+    {
+      "source": "/koh-kood{/}?",
+      "destination": "/catalog/hotels?city=Koh%20Kood",
+      "permanent": true
+    },
+    {
+      "source": "/koh-kood/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Koh%20Kood",
+      "permanent": true
+    },
+    {
+      "source": "/kruger-national-park{/}?",
+      "destination": "/catalog/hotels?city=Kruger%20National%20Park",
+      "permanent": true
+    },
+    {
+      "source": "/kruger-national-park/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Kruger%20National%20Park",
+      "permanent": true
+    },
+    {
+      "source": "/kyoto{/}?",
+      "destination": "/catalog/hotels?city=Kyoto",
+      "permanent": true
+    },
+    {
+      "source": "/kyoto/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Kyoto",
+      "permanent": true
+    },
+    {
+      "source": "/la-fortuna{/}?",
+      "destination": "/catalog/hotels?city=La%20Fortuna",
+      "permanent": true
+    },
+    {
+      "source": "/la-fortuna/accommodations{/}?",
+      "destination": "/catalog/hotels?city=La%20Fortuna",
+      "permanent": true
+    },
+    {
+      "source": "/laamu-atoll/accommodations/six-senses-laamu-maldives-laamu-atoll-3{/}?",
+      "destination": "/catalog/hotels/six-senses-laamu-maldives-laamu-atoll-4",
+      "permanent": true
+    },
+    {
+      "source": "/lake-como{/}?",
+      "destination": "/catalog/hotels?city=Lake%20Como",
+      "permanent": true
+    },
+    {
+      "source": "/lake-como/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Lake%20Como",
+      "permanent": true
+    },
+    {
+      "source": "/lake-como/accommodations/grand-hotel-tremezzo{/}?",
+      "destination": "/catalog/hotels/grand-hotel-tremezzo-lake-como-tremezzo-2",
+      "permanent": true
+    },
+    {
+      "source": "/langkawi{/}?",
+      "destination": "/catalog/hotels?city=Langkawi",
+      "permanent": true
+    },
+    {
+      "source": "/langkawi/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Langkawi",
+      "permanent": true
+    },
+    {
+      "source": "/lisbon{/}?",
+      "destination": "/catalog/hotels?city=Lisbon",
+      "permanent": true
+    },
+    {
+      "source": "/lisbon/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Lisbon",
+      "permanent": true
+    },
+    {
+      "source": "/london{/}?",
+      "destination": "/city/london",
+      "permanent": true
+    },
+    {
+      "source": "/london/accommodations{/}?",
+      "destination": "/city/london/hotels",
+      "permanent": true
+    },
+    {
+      "source": "/los-angeles{/}?",
+      "destination": "/catalog/hotels?city=Los%20Angeles",
+      "permanent": true
+    },
+    {
+      "source": "/los-angeles/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Los%20Angeles",
+      "permanent": true
+    },
+    {
+      "source": "/los-cabos{/}?",
+      "destination": "/catalog/hotels?city=Los%20Cabos",
+      "permanent": true
+    },
+    {
+      "source": "/los-cabos/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Los%20Cabos",
+      "permanent": true
+    },
+    {
+      "source": "/luang-prabang{/}?",
+      "destination": "/catalog/hotels?city=Luang%20Prabang",
+      "permanent": true
+    },
+    {
+      "source": "/luang-prabang/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Luang%20Prabang",
+      "permanent": true
+    },
+    {
+      "source": "/machu-picchu{/}?",
+      "destination": "/catalog/hotels?city=Machu%20Picchu",
+      "permanent": true
+    },
+    {
+      "source": "/machu-picchu/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Machu%20Picchu",
+      "permanent": true
+    },
+    {
+      "source": "/madrid{/}?",
+      "destination": "/catalog/hotels?city=Madrid",
+      "permanent": true
+    },
+    {
+      "source": "/madrid/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Madrid",
+      "permanent": true
+    },
+    {
+      "source": "/maldives{/}?",
+      "destination": "/catalog/hotels?city=Maldives",
+      "permanent": true
+    },
+    {
+      "source": "/maldives/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Maldives",
+      "permanent": true
+    },
+    {
+      "source": "/maldives/accommodations/one-and-only-reethi-rah-maldives{/}?",
+      "destination": "/catalog/hotels/one-and-only-reethi-rah-maldives-north-male-atoll",
+      "permanent": true
+    },
+    {
+      "source": "/maldives/accommodations/one-and-only-reethi-rah{/}?",
+      "destination": "/catalog/hotels/one-and-only-reethi-rah-maldives-north-male-atoll",
+      "permanent": true
+    },
+    {
+      "source": "/maldives/accommodations/six-senses-laamu-maldives-maldives{/}?",
+      "destination": "/catalog/hotels/six-senses-laamu",
+      "permanent": true
+    },
+    {
+      "source": "/maldives/accommodations/soneva-fushi-maldives-maldives{/}?",
+      "destination": "/catalog/hotels/soneva-fushi-baa-atoll-maldives",
+      "permanent": true
+    },
+    {
+      "source": "/maldives/accommodations/soneva-fushi-maldives{/}?",
+      "destination": "/catalog/hotels/soneva-fushi-baa-atoll-maldives",
+      "permanent": true
+    },
+    {
+      "source": "/maldives/accommodations/soneva-jani-maldives-maldives-2{/}?",
+      "destination": "/catalog/hotels/soneva-jani-maldives-maldives-4",
+      "permanent": true
+    },
+    {
+      "source": "/maldives/accommodations/soneva-jani-maldives-maldives-3{/}?",
+      "destination": "/catalog/hotels/soneva-jani-maldives-maldives-4",
+      "permanent": true
+    },
+    {
+      "source": "/maldives/accommodations/soneva-jani-maldives-maldives-5{/}?",
+      "destination": "/catalog/hotels/soneva-jani-maldives-maldives-4",
+      "permanent": true
+    },
+    {
+      "source": "/maldives/accommodations/soneva-jani-maldives-maldives{/}?",
+      "destination": "/catalog/hotels/soneva-jani-maldives-maldives-4",
+      "permanent": true
+    },
+    {
+      "source": "/maldives/accommodations/soneva-jani{/}?",
+      "destination": "/catalog/hotels/soneva-jani-maldives-maldives-4",
+      "permanent": true
+    },
+    {
+      "source": "/maldives/accommodations/velaa-private-island-maldives-maldives{/}?",
+      "destination": "/catalog/hotels/velaa-private-island-maldives-noonu-atoll-3",
+      "permanent": true
+    },
+    {
+      "source": "/marbella{/}?",
+      "destination": "/catalog/hotels?city=Marbella",
+      "permanent": true
+    },
+    {
+      "source": "/marbella/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Marbella",
+      "permanent": true
+    },
+    {
+      "source": "/marrakech{/}?",
+      "destination": "/catalog/hotels?city=Marrakech",
+      "permanent": true
+    },
+    {
+      "source": "/marrakech/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Marrakech",
+      "permanent": true
+    },
+    {
+      "source": "/marrakech/accommodations/amanjena-marrakech-morocco-v2{/}?",
+      "destination": "/catalog/hotels/amanjena-marrakech-morocco",
+      "permanent": true
+    },
+    {
+      "source": "/masai-mara{/}?",
+      "destination": "/catalog/hotels?city=Masai%20Mara",
+      "permanent": true
+    },
+    {
+      "source": "/masai-mara/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Masai%20Mara",
+      "permanent": true
+    },
+    {
+      "source": "/masai-mara/accommodations/cottars-1920s-safari-camp-kenya{/}?",
+      "destination": "/catalog/hotels/cottars-1920s-safari-camp-kenya-masai-mara",
+      "permanent": true
+    },
+    {
+      "source": "/miami{/}?",
+      "destination": "/city/miami",
+      "permanent": true
+    },
+    {
+      "source": "/miami/accommodations{/}?",
+      "destination": "/city/miami/hotels",
+      "permanent": true
+    },
+    {
+      "source": "/milan{/}?",
+      "destination": "/catalog/hotels?city=Milan",
+      "permanent": true
+    },
+    {
+      "source": "/milan/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Milan",
+      "permanent": true
+    },
+    {
+      "source": "/monaco{/}?",
+      "destination": "/catalog/hotels?city=Monaco",
+      "permanent": true
+    },
+    {
+      "source": "/monaco/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Monaco",
+      "permanent": true
+    },
+    {
+      "source": "/monaco/restaurants{/}?",
+      "destination": "/catalog/dining?city=Monaco",
+      "permanent": true
+    },
+    {
+      "source": "/mumbai{/}?",
+      "destination": "/catalog/hotels?city=Mumbai",
+      "permanent": true
+    },
+    {
+      "source": "/mumbai/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Mumbai",
+      "permanent": true
+    },
+    {
+      "source": "/mumbai/accommodations/taj-mahal-palace-mumbai-india{/}?",
+      "destination": "/catalog/hotels/taj-mahal-palace-mumbai-mumbai",
+      "permanent": true
+    },
+    {
+      "source": "/mumbai/accommodations/the-oberoi-mumbai{/}?",
+      "destination": "/catalog/hotels/oberoi-mumbai",
+      "permanent": true
+    },
+    {
+      "source": "/muscat{/}?",
+      "destination": "/catalog/hotels?city=Muscat",
+      "permanent": true
+    },
+    {
+      "source": "/muscat/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Muscat",
+      "permanent": true
+    },
+    {
+      "source": "/muscat/accommodations/chedi-muscat-oman{/}?",
+      "destination": "/catalog/hotels/the-chedi-muscat-oman-2",
+      "permanent": true
+    },
+    {
+      "source": "/muscat/accommodations/six-senses-zighy-bay-oman{/}?",
+      "destination": "/catalog/hotels/six-senses-zighy-bay-oman-musandam-4",
+      "permanent": true
+    },
+    {
+      "source": "/muscat/accommodations/the-chedi-muscat-oman{/}?",
+      "destination": "/catalog/hotels/the-chedi-muscat-oman-2",
+      "permanent": true
+    },
+    {
+      "source": "/mustique{/}?",
+      "destination": "/catalog/hotels?city=Mustique",
+      "permanent": true
+    },
+    {
+      "source": "/mustique/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Mustique",
+      "permanent": true
+    },
+    {
+      "source": "/mustique/accommodations/cotton-house-mustique-mustique-2{/}?",
+      "destination": "/catalog/hotels/cotton-house-mustique-mustique-3",
+      "permanent": true
+    },
+    {
+      "source": "/mykonos{/}?",
+      "destination": "/city/mykonos",
+      "permanent": true
+    },
+    {
+      "source": "/mykonos/accommodations{/}?",
+      "destination": "/city/mykonos/hotels",
+      "permanent": true
+    },
+    {
+      "source": "/napa-valley{/}?",
+      "destination": "/catalog/hotels?city=Napa%20Valley",
+      "permanent": true
+    },
+    {
+      "source": "/napa-valley/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Napa%20Valley",
+      "permanent": true
+    },
+    {
+      "source": "/napa-valley/accommodations/auberge-du-soleil-napa{/}?",
+      "destination": "/catalog/hotels/auberge-du-soleil-napa-napa-valley",
+      "permanent": true
+    },
+    {
+      "source": "/nashville{/}?",
+      "destination": "/catalog/hotels?city=Nashville",
+      "permanent": true
+    },
+    {
+      "source": "/nashville/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Nashville",
+      "permanent": true
+    },
+    {
+      "source": "/new-delhi{/}?",
+      "destination": "/catalog/hotels?city=New%20Delhi",
+      "permanent": true
+    },
+    {
+      "source": "/new-delhi/accommodations{/}?",
+      "destination": "/catalog/hotels?city=New%20Delhi",
+      "permanent": true
+    },
+    {
+      "source": "/new-york-city{/}?",
+      "destination": "/catalog/hotels?city=New%20York",
+      "permanent": true
+    },
+    {
+      "source": "/new-york-city/accommodations{/}?",
+      "destination": "/catalog/hotels?city=New%20York",
+      "permanent": true
+    },
+    {
+      "source": "/new-york{/}?",
+      "destination": "/catalog/hotels?city=New%20York",
+      "permanent": true
+    },
+    {
+      "source": "/new-york/accommodations{/}?",
+      "destination": "/catalog/hotels?city=New%20York",
+      "permanent": true
+    },
+    {
+      "source": "/noonu-atoll/accommodations/cheval-blanc-randheli-maldives-noonu-atoll-4{/}?",
+      "destination": "/catalog/hotels/cheval-blanc-randheli-maldives-noonu-atoll-3",
+      "permanent": true
+    },
+    {
+      "source": "/noonu-atoll/accommodations/cheval-blanc-randheli-maldives{/}?",
+      "destination": "/catalog/hotels/cheval-blanc-randheli-maldives-noonu-atoll-3",
+      "permanent": true
+    },
+    {
+      "source": "/noonu-atoll/accommodations/soneva-jani-maldives-noonu-atoll-2{/}?",
+      "destination": "/catalog/hotels/soneva-jani-maldives-noonu-atoll",
+      "permanent": true
+    },
+    {
+      "source": "/noonu-atoll/accommodations/soneva-jani-maldives-noonu-atoll-3{/}?",
+      "destination": "/catalog/hotels/soneva-jani-maldives-noonu-atoll",
+      "permanent": true
+    },
+    {
+      "source": "/noonu-atoll/accommodations/soneva-jani-maldives-noonu-atoll-4{/}?",
+      "destination": "/catalog/hotels/soneva-jani-maldives-noonu-atoll",
+      "permanent": true
+    },
+    {
+      "source": "/noonu-atoll/accommodations/soneva-jani-maldives-noonu-atoll-5{/}?",
+      "destination": "/catalog/hotels/soneva-jani-maldives-noonu-atoll",
+      "permanent": true
+    },
+    {
+      "source": "/noonu-atoll/accommodations/soneva-jani-maldives{/}?",
+      "destination": "/catalog/hotels/soneva-jani-maldives-noonu-atoll",
+      "permanent": true
+    },
+    {
+      "source": "/noonu-atoll/accommodations/velaa-private-island-maldives-noonu-atoll-2{/}?",
+      "destination": "/catalog/hotels/velaa-private-island-maldives-noonu-atoll-3",
+      "permanent": true
+    },
+    {
+      "source": "/noonu-atoll/accommodations/velaa-private-island-maldives{/}?",
+      "destination": "/catalog/hotels/velaa-private-island-maldives-noonu-atoll-3",
+      "permanent": true
+    },
+    {
+      "source": "/oia{/}?",
+      "destination": "/catalog/hotels?city=Oia",
+      "permanent": true
+    },
+    {
+      "source": "/oia/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Oia",
+      "permanent": true
+    },
+    {
+      "source": "/oslo{/}?",
+      "destination": "/catalog/hotels?city=Oslo",
+      "permanent": true
+    },
+    {
+      "source": "/oslo/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Oslo",
+      "permanent": true
+    },
+    {
+      "source": "/paris{/}?",
+      "destination": "/city/paris",
+      "permanent": true
+    },
+    {
+      "source": "/paris/accommodations{/}?",
+      "destination": "/city/paris/hotels",
+      "permanent": true
+    },
+    {
+      "source": "/phuket{/}?",
+      "destination": "/catalog/hotels?city=Phuket",
+      "permanent": true
+    },
+    {
+      "source": "/phuket/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Phuket",
+      "permanent": true
+    },
+    {
+      "source": "/playa-del-carmen{/}?",
+      "destination": "/catalog/hotels?city=Playa%20del%20Carmen",
+      "permanent": true
+    },
+    {
+      "source": "/playa-del-carmen/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Playa%20del%20Carmen",
+      "permanent": true
+    },
+    {
+      "source": "/porto-ercole{/}?",
+      "destination": "/catalog/hotels?city=Porto%20Ercole",
+      "permanent": true
+    },
+    {
+      "source": "/porto-ercole/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Porto%20Ercole",
+      "permanent": true
+    },
+    {
+      "source": "/positano{/}?",
+      "destination": "/catalog/hotels?city=Positano",
+      "permanent": true
+    },
+    {
+      "source": "/positano/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Positano",
+      "permanent": true
+    },
+    {
+      "source": "/prague{/}?",
+      "destination": "/catalog/hotels?city=Prague",
+      "permanent": true
+    },
+    {
+      "source": "/prague/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Prague",
+      "permanent": true
+    },
+    {
+      "source": "/ravello{/}?",
+      "destination": "/catalog/hotels?city=Ravello",
+      "permanent": true
+    },
+    {
+      "source": "/ravello/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Ravello",
+      "permanent": true
+    },
+    {
+      "source": "/rio-de-janeiro{/}?",
+      "destination": "/catalog/hotels?city=Rio%20de%20Janeiro",
+      "permanent": true
+    },
+    {
+      "source": "/rio-de-janeiro/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Rio%20de%20Janeiro",
+      "permanent": true
+    },
+    {
+      "source": "/riviera-maya{/}?",
+      "destination": "/catalog/hotels?city=Riviera%20Maya",
+      "permanent": true
+    },
+    {
+      "source": "/riviera-maya/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Riviera%20Maya",
+      "permanent": true
+    },
+    {
+      "source": "/rome{/}?",
+      "destination": "/catalog/hotels?city=Rome",
+      "permanent": true
+    },
+    {
+      "source": "/rome/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Rome",
+      "permanent": true
+    },
+    {
+      "source": "/saint-tropez{/}?",
+      "destination": "/city/saint-tropez",
+      "permanent": true
+    },
+    {
+      "source": "/saint-tropez/accommodations{/}?",
+      "destination": "/city/saint-tropez/hotels",
+      "permanent": true
+    },
+    {
+      "source": "/san-francisco{/}?",
+      "destination": "/catalog/hotels?city=San%20Francisco",
+      "permanent": true
+    },
+    {
+      "source": "/san-francisco/accommodations{/}?",
+      "destination": "/catalog/hotels?city=San%20Francisco",
+      "permanent": true
+    },
+    {
+      "source": "/san-jose-del-cabo{/}?",
+      "destination": "/catalog/hotels?city=San%20Jos%C3%A9%20del%20Cabo",
+      "permanent": true
+    },
+    {
+      "source": "/san-jose-del-cabo/accommodations{/}?",
+      "destination": "/catalog/hotels?city=San%20Jos%C3%A9%20del%20Cabo",
+      "permanent": true
+    },
+    {
+      "source": "/san-miguel-de-allende{/}?",
+      "destination": "/catalog/hotels?city=San%20Miguel%20de%20Allende",
+      "permanent": true
+    },
+    {
+      "source": "/san-miguel-de-allende/accommodations{/}?",
+      "destination": "/catalog/hotels?city=San%20Miguel%20de%20Allende",
+      "permanent": true
+    },
+    {
+      "source": "/santorini{/}?",
+      "destination": "/catalog/hotels?city=Santorini",
+      "permanent": true
+    },
+    {
+      "source": "/santorini/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Santorini",
+      "permanent": true
+    },
+    {
+      "source": "/sao-paulo{/}?",
+      "destination": "/catalog/hotels?city=S%C3%A3o%20Paulo",
+      "permanent": true
+    },
+    {
+      "source": "/sao-paulo/accommodations{/}?",
+      "destination": "/catalog/hotels?city=S%C3%A3o%20Paulo",
+      "permanent": true
+    },
+    {
+      "source": "/seoul{/}?",
+      "destination": "/catalog/hotels?city=Seoul",
+      "permanent": true
+    },
+    {
+      "source": "/seoul/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Seoul",
+      "permanent": true
+    },
+    {
+      "source": "/serengeti{/}?",
+      "destination": "/catalog/hotels?city=Serengeti",
+      "permanent": true
+    },
+    {
+      "source": "/serengeti/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Serengeti",
+      "permanent": true
+    },
+    {
+      "source": "/serengeti/accommodations/four-seasons-safari-lodge-serengeti-serengeti{/}?",
+      "destination": "/catalog/hotels/four-seasons-safari-lodge-serengeti",
+      "permanent": true
+    },
+    {
+      "source": "/serengeti/accommodations/four-seasons-safari-serengeti{/}?",
+      "destination": "/catalog/hotels/four-seasons-safari-lodge-serengeti",
+      "permanent": true
+    },
+    {
+      "source": "/serengeti/accommodations/singita-mara-river-tented-camp-tanzania{/}?",
+      "destination": "/catalog/hotels/singita-mara-river-tented-camp-serengeti",
+      "permanent": true
+    },
+    {
+      "source": "/seychelles{/}?",
+      "destination": "/catalog/hotels?city=Seychelles",
+      "permanent": true
+    },
+    {
+      "source": "/seychelles/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Seychelles",
+      "permanent": true
+    },
+    {
+      "source": "/seychelles/accommodations/fregate-island-private-seychelles{/}?",
+      "destination": "/catalog/hotels/fregate-island-seychelles-fregate-island",
+      "permanent": true
+    },
+    {
+      "source": "/seychelles/accommodations/fregate-island-private{/}?",
+      "destination": "/catalog/hotels/fregate-island-seychelles-fregate-island",
+      "permanent": true
+    },
+    {
+      "source": "/seychelles/accommodations/fregate-island-seychelles{/}?",
+      "destination": "/catalog/hotels/fregate-island-seychelles-fregate-island",
+      "permanent": true
+    },
+    {
+      "source": "/seychelles/accommodations/north-island-seychelles{/}?",
+      "destination": "/catalog/hotels/north-island-seychelles-north-island",
+      "permanent": true
+    },
+    {
+      "source": "/shanghai{/}?",
+      "destination": "/catalog/hotels?city=Shanghai",
+      "permanent": true
+    },
+    {
+      "source": "/shanghai/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Shanghai",
+      "permanent": true
+    },
+    {
+      "source": "/shimla{/}?",
+      "destination": "/catalog/hotels?city=Shimla",
+      "permanent": true
+    },
+    {
+      "source": "/shimla/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Shimla",
+      "permanent": true
+    },
+    {
+      "source": "/siem-reap{/}?",
+      "destination": "/catalog/hotels?city=Siem%20Reap",
+      "permanent": true
+    },
+    {
+      "source": "/siem-reap/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Siem%20Reap",
+      "permanent": true
+    },
+    {
+      "source": "/siem-reap/accommodations/amansara-siem-reap-siem-reap-2{/}?",
+      "destination": "/catalog/hotels/amansara-siem-reap-siem-reap",
+      "permanent": true
+    },
+    {
+      "source": "/siem-reap/accommodations/amansara-siem-reap-siem-reap-4{/}?",
+      "destination": "/catalog/hotels/amansara-siem-reap-siem-reap",
+      "permanent": true
+    },
+    {
+      "source": "/singapore{/}?",
+      "destination": "/catalog/hotels?city=Singapore",
+      "permanent": true
+    },
+    {
+      "source": "/singapore/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Singapore",
+      "permanent": true
+    },
+    {
+      "source": "/singapore/accommodations/capella-singapore-sentosa-singapore{/}?",
+      "destination": "/catalog/hotels/capella-singapore-sentosa-singapore-2",
+      "permanent": true
+    },
+    {
+      "source": "/singapore/accommodations/capella-singapore-singapore-4{/}?",
+      "destination": "/catalog/hotels/capella-singapore-singapore-2",
+      "permanent": true
+    },
+    {
+      "source": "/singapore/accommodations/capella-singapore-singapore{/}?",
+      "destination": "/catalog/hotels/capella-singapore-singapore-2",
+      "permanent": true
+    },
+    {
+      "source": "/singapore/accommodations/capella-singapore{/}?",
+      "destination": "/catalog/hotels/capella-singapore-sentosa-singapore-2",
+      "permanent": true
+    },
+    {
+      "source": "/singapore/accommodations/fullerton-hotel-singapore{/}?",
+      "destination": "/catalog/hotels/fullerton-hotel-singapore-singapore",
+      "permanent": true
+    },
+    {
+      "source": "/singapore/accommodations/marina-bay-sands-singapore{/}?",
+      "destination": "/catalog/hotels/marina-bay-sands-singapore-singapore",
+      "permanent": true
+    },
+    {
+      "source": "/singapore/accommodations/raffles-hotel-singapore-singapore{/}?",
+      "destination": "/catalog/hotels/raffles-hotel-singapore-singapore-2",
+      "permanent": true
+    },
+    {
+      "source": "/singapore/accommodations/raffles-hotel-singapore{/}?",
+      "destination": "/catalog/hotels/raffles-hotel-singapore-singapore-2",
+      "permanent": true
+    },
+    {
+      "source": "/singapore/accommodations/raffles-singapore-hotel{/}?",
+      "destination": "/catalog/hotels/raffles-hotel-singapore-singapore-2",
+      "permanent": true
+    },
+    {
+      "source": "/singapore/accommodations/raffles-singapore{/}?",
+      "destination": "/catalog/hotels/raffles-hotel-singapore-singapore-2",
+      "permanent": true
+    },
+    {
+      "source": "/singapore/accommodations/the-fullerton-hotel-singapore-singapore{/}?",
+      "destination": "/catalog/hotels/fullerton-hotel-singapore-singapore",
+      "permanent": true
+    },
+    {
+      "source": "/soufriere{/}?",
+      "destination": "/catalog/hotels?city=Soufri%C3%A8re",
+      "permanent": true
+    },
+    {
+      "source": "/soufriere/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Soufri%C3%A8re",
+      "permanent": true
+    },
+    {
+      "source": "/soufriere/accommodations/jade-mountain-st-lucia-soufri-re-2{/}?",
+      "destination": "/catalog/hotels/jade-mountain-st-lucia-soufri-re",
+      "permanent": true
+    },
+    {
+      "source": "/soufriere/accommodations/jade-mountain-st-lucia-west-indies{/}?",
+      "destination": "/catalog/hotels/jade-mountain-st-lucia-soufriere-2",
+      "permanent": true
+    },
+    {
+      "source": "/soufriere/accommodations/ladera-resort-st-lucia{/}?",
+      "destination": "/catalog/hotels/ladera-resort-st-lucia-soufriere",
+      "permanent": true
+    },
+    {
+      "source": "/st-barths{/}?",
+      "destination": "/catalog/hotels?city=St.%20Barts",
+      "permanent": true
+    },
+    {
+      "source": "/st-barths/accommodations{/}?",
+      "destination": "/catalog/hotels?city=St.%20Barts",
+      "permanent": true
+    },
+    {
+      "source": "/st-barts{/}?",
+      "destination": "/catalog/hotels?city=St.%20Barts",
+      "permanent": true
+    },
+    {
+      "source": "/st-barts/accommodations{/}?",
+      "destination": "/catalog/hotels?city=St.%20Barts",
+      "permanent": true
+    },
+    {
+      "source": "/st-moritz{/}?",
+      "destination": "/catalog/hotels?city=St.%20Moritz",
+      "permanent": true
+    },
+    {
+      "source": "/st-moritz/accommodations{/}?",
+      "destination": "/catalog/hotels?city=St.%20Moritz",
+      "permanent": true
+    },
+    {
+      "source": "/stockholm{/}?",
+      "destination": "/catalog/hotels?city=Stockholm",
+      "permanent": true
+    },
+    {
+      "source": "/stockholm/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Stockholm",
+      "permanent": true
+    },
+    {
+      "source": "/sumba/accommodations/nihi-sumba-island-v2{/}?",
+      "destination": "/catalog/hotels/nihi-sumba-island-indonesia-sumba",
+      "permanent": true
+    },
+    {
+      "source": "/sydney{/}?",
+      "destination": "/catalog/hotels?city=Sydney",
+      "permanent": true
+    },
+    {
+      "source": "/sydney/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Sydney",
+      "permanent": true
+    },
+    {
+      "source": "/tangalle{/}?",
+      "destination": "/catalog/hotels?city=Tangalle",
+      "permanent": true
+    },
+    {
+      "source": "/tangalle/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Tangalle",
+      "permanent": true
+    },
+    {
+      "source": "/tangalle/accommodations/amanwella-sri-lanka{/}?",
+      "destination": "/catalog/hotels/amanwella-tangalle-sri-lanka-tangalle",
+      "permanent": true
+    },
+    {
+      "source": "/tangalle/accommodations/amanwella-tangalle-sri-lanka{/}?",
+      "destination": "/catalog/hotels/amanwella-tangalle-sri-lanka-tangalle",
+      "permanent": true
+    },
+    {
+      "source": "/tangalle/accommodations/amanwella-tangalle{/}?",
+      "destination": "/catalog/hotels/amanwella-tangalle-sri-lanka-tangalle",
+      "permanent": true
+    },
+    {
+      "source": "/tanzania{/}?",
+      "destination": "/catalog/hotels?city=Tanzania",
+      "permanent": true
+    },
+    {
+      "source": "/tanzania/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Tanzania",
+      "permanent": true
+    },
+    {
+      "source": "/tanzania/accommodations/beyond-ngorongoro-crater-lodge{/}?",
+      "destination": "/catalog/hotels/andbeyond-ngorongoro-crater-lodge-ngorongoro",
+      "permanent": true
+    },
+    {
+      "source": "/tanzania/accommodations/singita-grumeti-tanzania-tanzania-2{/}?",
+      "destination": "/catalog/hotels/singita-sasakwa-lodge-tanzania-grumeti",
+      "permanent": true
+    },
+    {
+      "source": "/tanzania/accommodations/singita-grumeti-tanzania-tanzania{/}?",
+      "destination": "/catalog/hotels/singita-sasakwa-lodge-tanzania-grumeti",
+      "permanent": true
+    },
+    {
+      "source": "/tetiaroa{/}?",
+      "destination": "/catalog/hotels?city=Tetiaroa",
+      "permanent": true
+    },
+    {
+      "source": "/tetiaroa/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Tetiaroa",
+      "permanent": true
+    },
+    {
+      "source": "/tofino{/}?",
+      "destination": "/catalog/hotels?city=Tofino",
+      "permanent": true
+    },
+    {
+      "source": "/tofino/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Tofino",
+      "permanent": true
+    },
+    {
+      "source": "/tofino/accommodations/wickaninnish-inn-tofino-tofino-2{/}?",
+      "destination": "/catalog/hotels/wickaninnish-inn-tofino-tofino",
+      "permanent": true
+    },
+    {
+      "source": "/tofino/accommodations/wickaninnish-inn{/}?",
+      "destination": "/catalog/hotels/wickaninnish-inn-tofino-tofino",
+      "permanent": true
+    },
+    {
+      "source": "/tokyo{/}?",
+      "destination": "/catalog/hotels?city=Tokyo",
+      "permanent": true
+    },
+    {
+      "source": "/tokyo/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Tokyo",
+      "permanent": true
+    },
+    {
+      "source": "/torres-del-paine{/}?",
+      "destination": "/catalog/hotels?city=Torres%20del%20Paine",
+      "permanent": true
+    },
+    {
+      "source": "/torres-del-paine/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Torres%20del%20Paine",
+      "permanent": true
+    },
+    {
+      "source": "/trancoso{/}?",
+      "destination": "/catalog/hotels?city=Trancoso",
+      "permanent": true
+    },
+    {
+      "source": "/trancoso/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Trancoso",
+      "permanent": true
+    },
+    {
+      "source": "/tulum{/}?",
+      "destination": "/catalog/hotels?city=Tulum",
+      "permanent": true
+    },
+    {
+      "source": "/tulum/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Tulum",
+      "permanent": true
+    },
+    {
+      "source": "/tulum/accommodations/nomade-tulum{/}?",
+      "destination": "/catalog/hotels/nomade-tulum-tulum",
+      "permanent": true
+    },
+    {
+      "source": "/turks-caicos{/}?",
+      "destination": "/catalog/hotels?city=Turks%20%26%20Caicos",
+      "permanent": true
+    },
+    {
+      "source": "/turks-caicos/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Turks%20%26%20Caicos",
+      "permanent": true
+    },
+    {
+      "source": "/tuscany{/}?",
+      "destination": "/catalog/hotels?city=Tuscany",
+      "permanent": true
+    },
+    {
+      "source": "/tuscany/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Tuscany",
+      "permanent": true
+    },
+    {
+      "source": "/udaipur{/}?",
+      "destination": "/catalog/hotels?city=Udaipur",
+      "permanent": true
+    },
+    {
+      "source": "/udaipur/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Udaipur",
+      "permanent": true
+    },
+    {
+      "source": "/venice{/}?",
+      "destination": "/catalog/hotels?city=Venice",
+      "permanent": true
+    },
+    {
+      "source": "/venice/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Venice",
+      "permanent": true
+    },
+    {
+      "source": "/vienna{/}?",
+      "destination": "/catalog/hotels?city=Vienna",
+      "permanent": true
+    },
+    {
+      "source": "/vienna/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Vienna",
+      "permanent": true
+    },
+    {
+      "source": "/vienna/accommodations/hotel-sacher-vienna-vienna{/}?",
+      "destination": "/catalog/hotels/hotel-sacher-vienna-vienna-2",
+      "permanent": true
+    },
+    {
+      "source": "/vienna/accommodations/park-hyatt-vienna{/}?",
+      "destination": "/catalog/hotels/park-hyatt-vienna-vienna-2",
+      "permanent": true
+    },
+    {
+      "source": "/walland/accommodations/blackberry-farm-tennessee-walland{/}?",
+      "destination": "/catalog/hotels/blackberry-farm-tennessee-walland-2",
+      "permanent": true
+    },
+    {
+      "source": "/walland/accommodations/blackberry-farm-walland-tennessee{/}?",
+      "destination": "/catalog/hotels/blackberry-farm-tennessee-walland-2",
+      "permanent": true
+    },
+    {
+      "source": "/washington-dc{/}?",
+      "destination": "/catalog/hotels?city=Washington",
+      "permanent": true
+    },
+    {
+      "source": "/washington-dc/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Washington",
+      "permanent": true
+    },
+    {
+      "source": "/washington{/}?",
+      "destination": "/catalog/hotels?city=Washington",
+      "permanent": true
+    },
+    {
+      "source": "/washington/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Washington",
+      "permanent": true
+    },
+    {
+      "source": "/zurich{/}?",
+      "destination": "/catalog/hotels?city=Zurich",
+      "permanent": true
+    },
+    {
+      "source": "/zurich/accommodations{/}?",
+      "destination": "/catalog/hotels?city=Zurich",
+      "permanent": true
+    },
+    {
+      "source": "/miami/nightclubs{/}?",
+      "destination": "/city/miami/nightlife",
+      "permanent": true
+    },
+    {
+      "source": "/miami/restaurants{/}?",
+      "destination": "/city/miami/restaurants",
+      "permanent": true
+    },
+    {
+      "source": "/miami/wellness{/}?",
+      "destination": "/city/miami/wellness",
+      "permanent": true
+    },
+    {
+      "source": "/paris/nightclubs{/}?",
+      "destination": "/city/paris/nightlife",
+      "permanent": true
+    },
+    {
+      "source": "/paris/restaurants{/}?",
+      "destination": "/city/paris/restaurants",
+      "permanent": true
+    },
+    {
+      "source": "/paris/wellness{/}?",
+      "destination": "/city/paris/wellness",
+      "permanent": true
+    },
+    {
+      "source": "/ibiza/nightclubs{/}?",
+      "destination": "/city/ibiza/nightlife",
+      "permanent": true
+    },
+    {
+      "source": "/ibiza/restaurants{/}?",
+      "destination": "/city/ibiza/restaurants",
+      "permanent": true
+    },
+    {
+      "source": "/ibiza/wellness{/}?",
+      "destination": "/city/ibiza/wellness",
+      "permanent": true
+    },
+    {
+      "source": "/saint-tropez/nightclubs{/}?",
+      "destination": "/city/saint-tropez/nightlife",
+      "permanent": true
+    },
+    {
+      "source": "/saint-tropez/restaurants{/}?",
+      "destination": "/city/saint-tropez/restaurants",
+      "permanent": true
+    },
+    {
+      "source": "/saint-tropez/wellness{/}?",
+      "destination": "/city/saint-tropez/wellness",
+      "permanent": true
+    },
+    {
+      "source": "/mykonos/nightclubs{/}?",
+      "destination": "/city/mykonos/nightlife",
+      "permanent": true
+    },
+    {
+      "source": "/mykonos/restaurants{/}?",
+      "destination": "/city/mykonos/restaurants",
+      "permanent": true
+    },
+    {
+      "source": "/mykonos/wellness{/}?",
+      "destination": "/city/mykonos/wellness",
+      "permanent": true
+    },
+    {
+      "source": "/dubai/nightclubs{/}?",
+      "destination": "/city/dubai/nightlife",
+      "permanent": true
+    },
+    {
+      "source": "/dubai/restaurants{/}?",
+      "destination": "/city/dubai/restaurants",
+      "permanent": true
+    },
+    {
+      "source": "/dubai/wellness{/}?",
+      "destination": "/city/dubai/wellness",
+      "permanent": true
+    },
+    {
+      "source": "/london/nightclubs{/}?",
+      "destination": "/city/london/nightlife",
+      "permanent": true
+    },
+    {
+      "source": "/london/restaurants{/}?",
+      "destination": "/city/london/restaurants",
+      "permanent": true
+    },
+    {
+      "source": "/london/wellness{/}?",
+      "destination": "/city/london/wellness",
+      "permanent": true
+    },
+    {
+      "source": "/:city/accommodations/:slug{/}?",
+      "destination": "/catalog/hotels/:slug",
+      "permanent": true
     }
   ]
 }

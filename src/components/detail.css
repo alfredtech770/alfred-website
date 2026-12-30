@@ -126,3 +126,4 @@
 .dx-qa details{border-top:1px solid var(--rule)}.dx-qa details:last-child{border-bottom:1px solid var(--rule)}.dx-qa summary{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 0;font-size:18px;font-weight:600;line-height:1.35;cursor:pointer;list-style:none}.dx-qa summary::-webkit-details-marker{display:none}
 .dx-qa summary:after{content:"+";flex:none;font-size:24px;font-weight:400;line-height:1}.dx-qa details[open] summary:after{content:"\2212"}.dx-qa p{font-size:17px;line-height:1.55;color:var(--soft);margin:0;padding:0 40px 20px 0;max-width:44em}
 .dx-guide{display:inline-block;margin-top:20px;padding:10px 0;font-size:17px;font-weight:600;color:inherit;text-decoration:underline!important;text-underline-offset:5px}
+.dx-fr{font-size:17px;line-height:1.55;color:var(--soft);margin:0;max-width:44em}
