@@ -28,7 +28,7 @@ var SLIDES = [
 var STEPS = [
   ["Send a message","City, date, number of people and budget. One message is enough.","restaurants-m"],
   ["Get options","Alfred checks what is open for your date and sends the price and terms.","svc-yachts"],
-  ["Approve","Nothing is booked until you have seen the price, deposit and cancellation terms.","cat-jets"]
+  ["Approve","Nothing is booked until you have seen the price, deposit and cancellation terms.","approve-sunset"]
 ];
 var PLANS = [
   {name:"Gold", line:"Current pricing in the app", items:["The Alfred app and full catalog","Restaurant and hotel requests","Every request kept in one place"], cta:"Get the app", href:APP},
