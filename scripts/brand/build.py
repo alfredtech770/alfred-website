@@ -1,3 +1,4 @@
+# 2026-12-30: the tab and app icons now carry the full name ALFRED, not the A. Do not run the icon part below without changing it first.
 """Draws every Alfred logo file from one source: the wide ALFRED lettering (Archivo, open licence).
 Run from the repo root: python3 scripts/brand/build.py   (needs Pillow, fonttools, brotli)"""
 import io

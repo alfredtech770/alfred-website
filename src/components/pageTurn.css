@@ -1,0 +1,13 @@
+/* Going from one page to another (PageTurn.jsx). */
+.al-turn{position:fixed;inset:0;z-index:9990;overflow:hidden;contain:strict}
+.al-turn .bg{position:absolute;inset:0;background:#0A0A0B}
+.al-turn .ph{position:absolute;top:0;left:0;right:0;overflow:hidden}
+.al-turn .ph img{position:absolute;max-width:none;display:block;transform-origin:0 0;will-change:transform}
+.al-turn .ph:after{content:"";position:absolute;inset:0;opacity:var(--shade,0);transition:opacity .6s ease;background:linear-gradient(180deg,rgba(10,10,11,.46) 0%,rgba(10,10,11,0) 26%,rgba(10,10,11,0) 40%,rgba(10,10,11,.74) 80%,#0A0A0B 100%)}
+.al-turn .up{position:absolute;inset:0;background:#0A0A0B;border-top:1px solid rgba(239,238,234,.28);display:flex;align-items:center;justify-content:center}
+.al-turn .up p{margin:0;overflow:hidden;padding:.06em 0;font-family:Archivo,"Helvetica Neue",Arial,sans-serif;font-stretch:125%;font-size:clamp(34px,6.6vw,76px);font-weight:520;letter-spacing:.32em;line-height:1.1;color:#F4F4F5;white-space:nowrap;margin-right:-.32em}
+.al-turn .up b{display:inline-block;font-weight:inherit}
+/* Only seen when the next page takes a while. */
+.al-turn .ln{position:absolute;left:50%;bottom:clamp(34px,7vh,70px);width:100px;height:1px;margin-left:-50px;overflow:hidden;background:rgba(239,238,234,.22);opacity:0;transition:opacity .3s ease}
+.al-turn.slow .ln{opacity:1}
+.al-turn .ln i{position:absolute;top:0;bottom:0;left:0;width:44px;background:#EFEEEA;animation:alLine 1.7s ease-in-out infinite}

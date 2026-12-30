@@ -2,7 +2,8 @@ import { lazy, Suspense, useState, useEffect, useRef } from "react";
 import { useLoader } from "./lib/loader";
 import { SiteHeader } from "./components/Site";
 import SmoothScroll from "./components/SmoothScroll";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import PageTurn from "./components/PageTurn";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import SEOHead, { SEO } from "./components/SEOHead";
@@ -102,12 +103,29 @@ function ConsentTelemetry(){
 function Waiting(){ useLoader(true); return <div style={{minHeight:"100vh",background:"#0A0A0B"}}/>; }
 function Arrived(){ useLoader(false); return null; }
 
+/* The code of the page a link opens, asked for as soon as the link is clicked. */
+const AHEAD=[
+  [/^\/catalog\/yachts\/./,function(){return import("./pages/YachtDetailPage")}],[/^\/catalog\/yachts$/,function(){return import("./pages/YachtsPage")}],
+  [/^\/catalog\/dining\/./,function(){return import("./pages/DiningDetailPage")}],[/^\/catalog\/dining$/,function(){return import("./pages/DiningPage")}],
+  [/^\/catalog\/hotels\/./,function(){return import("./pages/HotelDetailPage")}],[/^\/catalog\/hotels$/,function(){return import("./pages/HotelsPage")}],
+  [/^\/catalog\/exotic-cars\/./,function(){return import("./pages/CarDetailPage")}],[/^\/catalog\/exotic-cars$/,function(){return import("./pages/ExoticCarsPage")}],
+  [/^\/catalog\/nightlife\/./,function(){return import("./pages/NightlifeDetailPage")}],[/^\/catalog\/nightlife$/,function(){return import("./pages/NightlifePage")}],
+  [/^\/catalog\/wellness\/./,function(){return import("./pages/WellnessDetailPage")}],[/^\/catalog\/wellness$/,function(){return import("./pages/WellnessPage")}],
+  [/^\/catalog$/,function(){return import("./pages/CatalogPage")}],[/^\/city\/[^/]+$/,function(){return import("./pages/CityPage")}],
+  [/^\/city\/[^/]+\/./,function(){return import("./pages/CityServicePage")}],[/^\/best\/./,function(){return import("./pages/LongTailPage")}],
+  [/^\/$/,function(){return import("./pages/HomePage")}]
+];
+function ahead(path){ var hit=AHEAD.find(function(x){return x[0].test(path)}); if(hit) hit[1]().catch(function(){}); }
+
+/* Each address starts its page afresh, as a normal page load would. */
+function Pages({children}){ var where = useLocation(); return <Routes location={where} key={where.pathname}>{children}</Routes>; }
+
 export default function App(){
   return (
     <BrowserRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}>
       <Suspense fallback={<Waiting/>}>
       <Arrived/>
-      <Routes>
+      <Pages>
         <Route path="/" element={<HomePage/>}/>
         <Route path="/business" element={<AlfredPartners/>}/>
         <Route path="/partners/car-rentals" element={<CarPartnersPage/>}/>
@@ -143,12 +161,13 @@ export default function App(){
         <Route path="/proposal" element={<ProposalBuilderPage/>}/>
         <Route path="/best/:slug" element={<LongTailPage/>}/>
         <Route path="*" element={<NotFoundPage/>}/>
-      </Routes>
+      </Pages>
       </Suspense>
       <CookieConsent/>
       <ConsentTelemetry/>
       <SiteAnalytics/>
       <SmoothScroll/>
+      <PageTurn ahead={ahead}/>
     </BrowserRouter>
   );
 }
