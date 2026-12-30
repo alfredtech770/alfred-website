@@ -116,24 +116,21 @@ var LONGTAIL = {
   "steakhouses-miami": {
     city: "Miami", cards: true,
     h1: "The Best Steakhouses in Miami",
-    title: "Best Steakhouses in Miami: Request a Table | Alfred Concierge",
-    description: "Explore steakhouses in Miami, compare locations and styles, and ask Alfred Concierge to check current table availability and venue terms.",
-    keywords: "best steakhouse miami, best steakhouses miami, papi steak reservation, cote miami, prime 112 miami, smith and wollensky miami, steak miami beach, best steak in miami",
+    title: "Best Steak in Miami: 10 Steakhouses, Prices and Tables | Alfred",
+    description: "Cote, Sunny's, Daniel's, Papi Steak and six more Miami steakhouses: the style, the price per person and how to get a table. Ask Alfred on WhatsApp.",
+    keywords: "best steak in miami, best steakhouse miami, best steakhouses miami, papi steak reservation, cote miami, sunnys miami, daniels miami, steak miami beach, kosher steakhouse miami",
     intro: [
-      "Miami does steak like nowhere else — from David Grutman's viral Papi Steak to Cote's Korean-barbecue-meets-steakhouse hybrid and the old-guard power scenes at Prime 112 and Smith & Wollensky. Beef, theater, and a scene, all at once.",
-      "This guide is drawn from Alfred's active catalog. Send the date, time range, party size and any seating or private-room request so the concierge can check current options.",
-      "Here's the current ranking. Tap through to request your table via Alfred."
+      "For the food, start with Cote, Sunny's or Daniel's. For the show, Papi Steak or Gekko. For a table by the water, Smith and Wollensky or Klaw.",
+      "Daniel's in Coral Gables and Sunny's in Little River are both on the World's 101 Best Steak Restaurants lists for 2026. Cote, in the Design District, holds a Michelin star."
     ],
-    filter: function(r){
-      if(!r || r.is_active===false) return false;
-      if((r.city||"").toLowerCase().indexOf("miami") === -1) return false;
-      var c = (r.cuisine||"").toLowerCase(), n = (r.name||"").toLowerCase();
-      return c.indexOf("steak") !== -1 || /steak|prime|chophouse|papi|wollensky|meat|beef|cote|red the|carne/.test(n);
-    },
+    order: ["cote-miami", "sunnys-steakhouse", "daniels-miami-coral-gables", "papi-steak", "smith-and-wollensky-miami-beach", "gekko-miami", "klaw-miami", "la-grande-boucherie", "harbour-grill", "fuego-by-mana-north-miami-beach"],
+    filter: function(r){ return !!r && r.is_active !== false && LONGTAIL["steakhouses-miami"].order.indexOf(r.slug) !== -1; },
     faqs: [
-      { q: "What is the best steakhouse in Miami?", a: "The best fit depends on whether you want a classic steakhouse, a lively scene or a tasting format. Compare the active list and ask Alfred to check your preferred date." },
-      { q: "How do I request Papi Steak in Miami?", a: "Send Alfred the date, time range and party size. The concierge checks the current booking options and confirms any deposit or cancellation policy." },
-      { q: "Which Miami steakhouse has a Michelin star?", a: "Michelin distinctions can change. Check the current Michelin Guide for the official status, then use Alfred to request an available seating option." }
+      { q: "Where is the best steak in Miami?", a: "Daniel's in Coral Gables is number 40 on the World's 101 Best Steak Restaurants 2026, the highest of the ten here. Cote is the pick for Korean barbecue, with a Michelin star, and Sunny's for dry-aged steak in Little River." },
+      { q: "Which Miami steakhouse has a Michelin star?", a: "Cote Miami, the Korean steakhouse in the Design District. Daniel's is recommended in the Michelin Guide." },
+      { q: "How do I get a table at Papi Steak?", a: "Send Alfred your date, every time that works and your number of guests. A concierge asks about tables and cancellations, then confirms any deposit before you say yes." },
+      { q: "Which steakhouses in Miami are kosher?", a: "Harbour Grill in Surfside and Fuego by Mana in North Miami Beach." },
+      { q: "How far ahead should I book a steakhouse in Miami?", a: "Cote and Sunny's open their bookings 30 days ahead. Weekend dinners go first, so send Alfred your date early." }
     ],
     related: [
       { label: "Last Minute Tables in Miami", href: "/best/last-minute-restaurant-reservations-miami" },
@@ -897,14 +894,14 @@ MIAMI_CAR_PAGES.forEach(function(p){
   LONGTAIL[slug] = {
     table: "cars",
     city: "Miami",
+    make: noun === "Mercedes-Benz" ? "Mercedes" : noun,
     h1: h1,
     title: title,
     description: "Compare " + models + " for rent in Miami with daily prices and deposits, then ask Alfred to confirm the exact car, dates and delivery.",
     keywords: keywords,
     intro: [
-      "Browse " + models + " currently listed in Alfred's Miami catalog, with indicative daily prices and deposits. A listing does not guarantee live availability for your dates.",
-      "Send the dates, preferred model, delivery location, driver age and licence country. Alfred confirms the exact car or an agreed alternative, plus price, deposit, mileage, insurance and delivery terms.",
-      "Here's the current collection in Miami. Tap any car for specs, pricing and to request it through Alfred."
+      "Rent a " + noun + " in Miami by the day or the week. The list below has " + models + ", each with its daily price, weekly price and deposit.",
+      "Send Alfred your dates, the car, where you want it and the driver's age. You get the exact car, the full price, the deposit and the insurance terms in writing before you pay."
     ],
     filter: function(r){
       if(!r || r.is_active===false) return false;

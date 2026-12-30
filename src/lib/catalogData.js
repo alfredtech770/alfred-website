@@ -1,11 +1,16 @@
 /* Reading and cleaning catalog rows, shared by the list and detail pages.
  * Rule: a field that is empty in the database stays empty on the page. */
 import { atPeak } from "./carSeason.mjs";
+import { withFacts } from "./pageFacts.mjs";
 import { supabase } from "./supabase";
 var UUID = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i;
 
 /* One row by its slug. Venues without a slug are linked by their id. */
 export async function findRow(table, slug){
+  var row = await readRow(table, slug);
+  return row && (table === "restaurants" || table === "nightclubs") ? withFacts(row) : row;
+}
+async function readRow(table, slug){
   var res = await supabase.from(table).select("*").eq("slug", slug).limit(1).maybeSingle();
   if(res.data) return res.data;
   if(UUID.test(slug || "") || /^\d+$/.test(slug || "")){

@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import Photo from "../components/Photo";
 import SEOHead from "../components/SEOHead";
+import { withFacts, carGuideMeta } from "../lib/pageFacts.mjs";
 import { YachtPriceBands, YachtFleetTable } from "../components/YachtFleet";
 import { price4, yachtMoney, fleetFaqs, priceSummary, sortFleet, yachtLength, yachtPrices, yachtGuests } from "../lib/yachtFleet.mjs";
 import { CarSearch, CarResults, CarAfter, tripAsk } from "../components/CarMonth";
@@ -324,6 +325,7 @@ export default function LongTailPage(){
       var resp = await (cfg.city ? ask.ilike("city", "%" + cfg.city + "%") : ask);
       if(!alive) return;
       var all = resp.data || [];
+      if((cfg.table || "restaurants") === "restaurants") all = all.map(withFacts);
       var filtered = all.filter(cfg.filter);
       if(cfg.table==="yachts"){ setRows(sortFleet(filtered)); setLoading(false); return; }
       if(cfg.monthly){ setRows(monthlyFleet(filtered)); setLoading(false); return; }
@@ -366,8 +368,7 @@ export default function LongTailPage(){
   return (
     <div style={{minHeight:"100vh", background: C.bg, color: C.s1}}>
       <SEOHead
-        title={cfg.title}
-        description={cfg.description}
+        {...carGuideMeta(cfg, rows)}
         keywords={cfg.keywords}
         path={"/best/" + slug}
         jsonLd={jsonLd}

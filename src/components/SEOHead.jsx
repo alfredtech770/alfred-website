@@ -105,8 +105,8 @@ var COVERAGE_AREAS=[
 
 export var SEO={
   home:{
-    title:"Alfred Concierge — Restaurants, Hotels, Cars & Luxury Services",
-    description:"Request restaurants, hotels, cars, nightlife and more through Alfred Concierge in Miami, Paris, Ibiza, Saint-Tropez, Mykonos, Dubai and London.",
+    title:"Alfred Concierge App: Restaurants, Hotels, Cars and Yachts",
+    description:"The luxury concierge app for restaurant tables, hotels, cars, yachts and nightlife in Miami, Paris, Ibiza, Saint-Tropez, Mykonos, Dubai and London.",
     keywords:"luxury concierge app, Miami concierge, Paris concierge, Ibiza concierge, Saint Tropez concierge, Mykonos concierge, Dubai concierge, London concierge, restaurant requests, hotel requests, Alfred concierge, Alfred app",
     path:"/"
   },
