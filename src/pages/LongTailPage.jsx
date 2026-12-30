@@ -258,9 +258,22 @@ function YachtRoll({rows, city, lead}){
   </section>;
 }
 
+/* Places to go: the photo fills the card, the words sit on it. On phones each row is swiped. */
+function PlaceCards({block}){
+  return <section className="vc" aria-label={block.h}><div className="vc-head"><h2>{block.h}</h2>{block.p && <p>{block.p}</p>}</div>
+    <div className={"vc-grid" + (block.items.length === 5 ? " five" : "")}>{block.items.map(function(i){
+      return <Link key={i.label} to={i.href}><Photo src={smallImage(i.photo, 1000)} full={i.photo} alt={i.label}/><span><b>{i.label}</b><small>{i.note}</small></span></Link>; })}</div></section>;
+}
+function CarBanner({block}){
+  var c = block.car;
+  return <section className="vc" aria-label={block.h}><Link className="vc-car" to={block.items[0].href}>
+    <span className="ph"><Photo src={smallImage(c.photo, 1400)} full={c.photo} alt={c.alt}/></span>
+    <span className="tx"><h2>{block.h}</h2><p>{c.p}</p><i>{c.cta}</i></span></Link></section>;
+}
 function Picks({blocks, cards}){
   if(!blocks || !blocks.length) return null;
   if(blocks[0].img) return <PackageRoll blocks={blocks}/>;
+  if(blocks[0].items[0].photo) return <>{blocks.map(function(b){ return b.car ? <CarBanner key={b.h} block={b}/> : <PlaceCards key={b.h} block={b}/>; })}</>;
   var list = blocks.map(function(b){return (
     <section key={b.h} style={cards ? {background:C.el, border:"1px solid "+C.bd, borderRadius:20, padding:26, display:"flex", flexDirection:"column"} : {paddingTop:24, paddingBottom:20}} className={cards ? undefined : "al-text"}>
       <h2 style={{...wide(cards?20:24), color:C.s1, margin:"0 0 10px"}}>{b.h}</h2>

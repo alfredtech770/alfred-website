@@ -337,21 +337,21 @@ var LONGTAIL = {
     ],
     picks: [
       { h: "Where to have dinner", p: "Romantic rooms and tables by the water. Many Miami restaurants run a set menu on February 14: Alfred confirms the menu, price and deposit before you book.", items: [
-        { label: "Casa Tua", href: "/catalog/dining/casa-tua", note: "Italian in a 1920s villa in Miami Beach, with candlelit garden tables" },
-        { label: "Mandolin Aegean Bistro", href: "/catalog/dining/mandolin-aegean-bistro", note: "Greek and Turkish cooking in the courtyard of a converted house" },
-        { label: "Gianni's at The Villa", href: "/catalog/dining/giannis-at-the-villa", note: "Italian in the former Versace mansion on Ocean Drive" },
-        { label: "Kiki on the River", href: "/catalog/dining/kiki-on-the-river", note: "Greek on the Miami River, livelier than quiet" },
-        { label: "SeaSpice", href: "/catalog/dining/sea-spice", note: "Seafood with dockside tables on the Miami River" },
-        { label: "Klaw", href: "/catalog/dining/klaw-miami", note: "Steak and king crab overlooking Biscayne Bay" }
+        { label: "Casa Tua", href: "/catalog/dining/casa-tua", photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/restaurant-photos/CASA_TUA/new_photo_7.jpg", note: "Italian in a 1920s villa in Miami Beach, with candlelit garden tables" },
+        { label: "Mandolin Aegean Bistro", href: "/catalog/dining/mandolin-aegean-bistro", photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/venue-photos/restaurant-mandolin/photo-4.png", note: "Greek and Turkish cooking in the courtyard of a converted house" },
+        { label: "Gianni's at The Villa", href: "/catalog/dining/giannis-at-the-villa", photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/restaurant-photos/uploads/1787741353720-v3w3cv.png", note: "Italian in the former Versace mansion on Ocean Drive" },
+        { label: "Kiki on the River", href: "/catalog/dining/kiki-on-the-river", photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/venue-photos/google/restaurant-kiki-on-the-river/g-2.jpg", note: "Greek on the Miami River, livelier than quiet" },
+        { label: "SeaSpice", href: "/catalog/dining/sea-spice", photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/restaurant-photos/uploads/1780216643963-7ytr8i.png", note: "Seafood with dockside tables on the Miami River" },
+        { label: "Klaw", href: "/catalog/dining/klaw-miami", photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/restaurant-photos/uploads/1777277418589-n0yhxw.webp", note: "Steak and king crab overlooking Biscayne Bay" }
       ] },
       { h: "Hotels and spas for the weekend", items: [
-        { label: "Faena Hotel Miami Beach", href: "/catalog/hotels/faena-hotel-miami-beach-miami", note: "Mid-Beach" },
-        { label: "The Setai Miami Beach", href: "/catalog/hotels/the-setai-miami-beach", note: "South Beach" },
-        { label: "Four Seasons at The Surf Club", href: "/catalog/hotels/four-seasons-at-the-surf-club", note: "Surfside" },
-        { label: "Carillon Miami Wellness Resort", href: "/catalog/wellness/carillon-miami-wellness-resort-miami", note: "Large spa with a full thermal circuit, North Beach" },
-        { label: "The Standard Spa Miami Beach", href: "/catalog/wellness/the-standard-spa-miami-beach-miami", note: "Hammam, plunge pool and mud lounge" }
+        { label: "Faena Hotel Miami Beach", href: "/catalog/hotels/faena-hotel-miami-beach-miami", photo: "https://d13bre0qp8legl.cloudfront.net/hotels/805/2LBWsPeVmmpnnyiUeZggJQPvJc5CShTuIaAFPZ8E.jpg", note: "Mid-Beach" },
+        { label: "The Setai Miami Beach", href: "/catalog/hotels/the-setai-miami-beach", photo: "https://d13bre0qp8legl.cloudfront.net/hotels/7556/p1OEJDruIf0UhjjpwEpumD9kFNRcGiJvWCOy826Q.jpg", note: "South Beach" },
+        { label: "Four Seasons at The Surf Club", href: "/catalog/hotels/four-seasons-at-the-surf-club", photo: "https://d13bre0qp8legl.cloudfront.net/hotels/7326/aQSa4oFJdBAxLcw7gMRYgHNAP8LxzLRpRo4yxhvI.jpg", note: "Surfside" },
+        { label: "Carillon Miami Wellness Resort", href: "/catalog/wellness/carillon-miami-wellness-resort-miami", photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/wellness-images/uploads/1780073752136-gbr4q2.png", note: "Large spa with a full thermal circuit, North Beach" },
+        { label: "The Standard Spa Miami Beach", href: "/catalog/wellness/the-standard-spa-miami-beach-miami", photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/wellness-images/uploads/1780075203143-wg81ka.png", note: "Hammam, plunge pool and mud lounge" }
       ] },
-      { h: "A car for the day", items: [
+      { h: "A car for the day", car: { photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/car-photos/miami/ferrari-296-gts/1.jpeg", alt: "Red Ferrari 296 GTS in Miami", p: "Drive to dinner in a convertible. Every car has its price per day.", cta: "See the cars" }, items: [
         { label: "Exotic and convertible cars in Miami", href: "/best/exotic-car-rental-miami", note: "Prices per day for every car" }
       ] }
     ],
