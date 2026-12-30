@@ -270,8 +270,8 @@ export default function LongTailPage(){
       </section>
 
       <Picks blocks={cfg.packages} cards/>
-      {cfg.cities && isYachts && rows.length > 0 && <p className="al-body" style={{maxWidth:760,margin:"40px 0 0"}}>{priceSummary(rows, cfg.city, (cfg.yacht||{}).lead)}</p>}
       {isYachts && <div style={{maxWidth:1200, margin:"0 auto", padding:"24px clamp(18px,4.4vw,56px) 56px", minHeight: loading ? 600 : 0}}>
+        {cfg.cities && rows.length > 0 && <p style={{...sf(18,400), color: C.s3, lineHeight: 1.6, maxWidth: 760, margin: "8px 0 40px"}}>{priceSummary(rows, cfg.city, (cfg.yacht||{}).lead)}</p>}
         <YachtPriceBands rows={rows} city={cfg.city}/>
         <YachtFleetTable rows={rows} city={cfg.city} extras={cfg.extras}/>
       </div>}
