@@ -95,11 +95,10 @@ export function CarSearch({rows, trip, onTrip}){
 }
 
 var SORTS = {best:["Recommended", function(a, b, n, show){ function at(c){ var i = show.indexOf(carPath(c).split("/").pop()); return i < 0 ? 99 : i; } return at(a) - at(b) || totalFor(a, n) - totalFor(b, n); }], low:["Lowest price", function(a, b, n){ return totalFor(a, n) - totalFor(b, n); }], high:["Highest price", function(a, b, n){ return totalFor(b, n) - totalFor(a, n); }], power:["Most powerful", function(a, b){ return (b.hp || 0) - (a.hp || 0); }]};
-/* The label on a photo: our first picks, and the lowest price of each type, worked out from the prices on the page. */
-function marksFor(rows, show, days){
+/* The label on a photo: the lowest price of each type, worked out from the prices on the page. */
+function marksFor(rows, days){
   var out = {}; if(!rows.length) return out;
   BODIES.slice(1).forEach(function(b){ var low = rows.filter(function(c){ return bodyOf(c) === b[0]; }).sort(function(x, y){ return totalFor(x, days) - totalFor(y, days); })[0]; if(low) out[low.id] = "Lowest price"; });
-  rows.forEach(function(c){ if(show.slice(0, 3).indexOf(carPath(c).split("/").pop()) > -1) out[c.id] = "Alfred\u2019s pick"; });
   return out;
 }
 /* The car is never cut: a photo in another shape than 16:9 loses only empty space, or is shown whole on a blurred copy of itself. */
@@ -118,7 +117,7 @@ export function CarResults({rows, show, trip, onTrip}){
   var list = rows.filter(function(c){ return (!body || bodyOf(c) === body) && (!brand || c.brand === brand); }).sort(function(a, b){ return SORTS[sort][1](a, b, days, show || []) || carTitle(a).localeCompare(carTitle(b)); });
   /* The price per day drops at 30 days, so a slightly shorter rental can cost more than a month. */
   var better = set && days > 7 && days < 30 ? rows.filter(function(c){ return totalFor(c, 30) < totalFor(c, days); }).length : 0;
-  var marks = marksFor(rows, show || [], days);
+  var marks = marksFor(rows, days);
   function pick(f){ return function(v){ f(v); setN(12); }; }
   return <section className="cr" id="prices" aria-labelledby="cr-h">
     <div className="cr-top"><div><h2 id="cr-h" aria-live="polite">{list.length} {list.length === 1 ? "car" : "cars"} for {sayDays(days)}</h2>
