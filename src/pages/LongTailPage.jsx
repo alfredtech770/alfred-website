@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import Photo from "../components/Photo";
@@ -10,6 +10,10 @@ import { monthlyFleet, monthFaqs, orderFaqs } from "../lib/carMonth.mjs";
 import { SiteHeader, SiteFooter, PhotoHero, AskButton, MessageBar } from "../components/Site";
 import { askUrl, guidePhoto, smallImage } from "../lib/siteMedia";
 import { chosen } from "../lib/trip";
+import Roll from "../components/Roll";
+import { ruleRows, cardNote, TABLE_STEPS, CHECKED } from "../lib/tables.mjs";
+import { cropFor } from "../lib/imageCrop";
+import { cuisineLabel } from "../data/cuisines";
 import LONGTAIL from "../data/longtail";
 
 var wide=function(s){return{fontFamily:"var(--wide)",fontStretch:"120%",fontWeight:480,letterSpacing:"-.015em",lineHeight:1.12,textTransform:"uppercase",textWrap:"balance",fontSize:s}};
@@ -194,34 +198,6 @@ function PackIcon({label}){
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={hit ? hit[1] : "m5 12 5 5L20 7"}/></svg>;
 }
 
-/* A row of cards to swipe, with arrows. Used for the packages and the yachts. */
-function Roll({label, one, wide, kind, children}){
-  var track = useRef(null);
-  var [at, setAt] = useState({left:0, seen:1});
-  function read(){
-    var t = track.current; if(!t) return;
-    setAt({left: t.scrollLeft / Math.max(1, t.scrollWidth), seen: Math.min(1, t.clientWidth / t.scrollWidth)});
-  }
-  var count = children.length;
-  useEffect(function(){ read(); window.addEventListener("resize", read); return function(){ window.removeEventListener("resize", read); }; }, [count]);
-  function go(d){
-    var t = track.current, a = t.children[0], b = t.children[1];
-    var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var step = b ? b.offsetLeft - a.offsetLeft : t.clientWidth, side = parseFloat(getComputedStyle(t).paddingLeft) || 0;
-    /* Long rows move by everything in view, short ones by a card. */
-    var by = wide ? 1 : Math.max(1, Math.floor((t.clientWidth - side) / step));
-    t.scrollBy({left: d * by * step, behavior: calm ? "auto" : "smooth"});
-  }
-  var end = at.left + at.seen > .995;
-  return <div className={"al-packs " + (kind || (wide ? "" : "small"))}>
-    <div className="al-packs-roll" ref={track} onScroll={read} tabIndex={0} role="group" aria-label={label + ", swipe to see them all"}>{children}</div>
-    {at.seen < .995 && <div className="al-packs-ctl">
-      <div aria-hidden="true"><span style={{width: at.seen * 100 + "%", left: at.left * 100 + "%"}}/></div>
-      {[-1, 1].map(function(d){ return <button key={d} type="button" aria-label={(d < 0 ? "Previous " : "Next ") + one} disabled={d < 0 ? at.left < .005 : end} onClick={function(){ go(d); }}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={d < 0 ? "M20 12H4m6-6-6 6 6 6" : "M4 12h16m-6-6 6 6-6 6"}/></svg></button>; })}
-    </div>}
-  </div>;
-}
 function PackageRoll({blocks}){
   return <Roll label="Packages" one="package" wide>{blocks.map(function(b, k){return (
     <article key={b.h}>
@@ -310,6 +286,20 @@ function Picks({blocks, cards}){
   return cards ? <div style={{maxWidth:1200, margin:"0 auto", padding:"16px clamp(18px,4.4vw,56px) 56px", display:"grid", gap:16, gridTemplateColumns:"repeat(auto-fit,minmax(270px,1fr))"}}>{list}</div> : <>{list}</>;
 }
 
+/* Restaurants as photo cards, then the booking rules where we know them. */
+function TableRoll({title, rows}){
+  return <section className="vc roll" aria-label={title}><div className="vc-head"><h2>{title}</h2></div>
+    <Roll label={title} one="restaurants" kind="places">{rows.filter(function(r){ return r.hero_image_url; }).map(function(r){
+      return <article key={r.id}><Link to={"/catalog/dining/" + r.slug} draggable="false"><Photo src={smallImage(r.hero_image_url, 1000)} full={r.hero_image_url} alt={r.name} style={cropFor(r.image_crops, r.hero_image_url)}/><span><b>{String(r.name).trim()}</b><small>{cardNote(r) || [cuisineLabel(r), dollars(r.price_level)].filter(Boolean).join(", ")}</small></span></Link></article>; })}</Roll></section>;
+}
+function RuleTable({title, rows}){
+  var list = ruleRows(rows);
+  if(!list.length) return null;
+  return <section className="vc" aria-label={title}><div className="vc-head"><h2>{title}</h2></div>
+    <dl className="tr">{list.map(function(x){ return <div key={x.slug}><dt><Link to={"/catalog/dining/" + x.slug}>{x.name}</Link></dt><dd>{x.opens && <><small>Bookings open</small>{x.opens}</>}</dd><dd><small>If it is full</small>{x.full}</dd></div>; })}</dl>
+    <p className="tr-note">Checked in {CHECKED} with the restaurants, Resy and The Infatuation. Rules can change, so Alfred checks again for your date.</p></section>;
+}
+
 export default function LongTailPage(){
   var params = useParams();
   var slug = params.slug;
@@ -329,7 +319,9 @@ export default function LongTailPage(){
     if(!cfg){ setLoading(false); return; }
     var alive = true;
     (async function(){
-      var resp = await supabase.from(cfg.table || "restaurants").select("*").neq("is_active", false);
+      /* Only this city: quicker, and a table can hold more rows than one answer returns (1,000). */
+      var ask = supabase.from(cfg.table || "restaurants").select("*").neq("is_active", false);
+      var resp = await (cfg.city ? ask.ilike("city", "%" + cfg.city + "%") : ask);
       if(!alive) return;
       var all = resp.data || [];
       var filtered = all.filter(cfg.filter);
@@ -390,7 +382,13 @@ export default function LongTailPage(){
         {!cfg.monthly && <AskButton ask={ask}/>}
       </PhotoHero>
       {cfg.monthly && <><div><CarSearch rows={rows} trip={trip} onTrip={pickTrip}/>{loading ? <div style={{minHeight:1200}}/> : rows.length > 0 && <CarResults rows={rows} show={cfg.show} trip={trip} onTrip={pickTrip}/>}</div><CarAfter faqs={faqs} related={cfg.related} ask={ask}/></>}
-      {!cfg.monthly && <>
+      {cfg.cards && <>
+        {intro.length > 1 && <section className="al-text" style={{paddingTop:56, paddingBottom:8}}>{intro.slice(1).map(function(p){ return <p key={p} style={{...sf(18,400), color:C.s3, lineHeight:1.6, margin:"0 0 14px"}}>{p}</p>; })}</section>}
+        {loading ? <div style={{minHeight:620}}/> : rows.length > 0 && <TableRoll title={cfg.listTitle || cfg.h1} rows={rows}/>}
+        {cfg.rules && <RuleTable title={cfg.rules} rows={rows}/>}
+        <CarAfter steps={TABLE_STEPS} more={"More in " + cfg.city} faqs={faqs} related={cfg.related} ask={ask}/>
+      </>}
+      {!cfg.monthly && !cfg.cards && <>
       <section className="al-text" style={{paddingTop:56, paddingBottom:32}}>
         {intro.slice(1).map(function(p, i){
           return <p key={i} style={{...sf(18,400), color: C.s3, lineHeight: 1.6, marginBottom: 18}}>{p}</p>;

@@ -10,6 +10,8 @@ import { YachtPriceBands, YachtFleetTable, useCityYachts } from "../components/Y
 import LONGTAIL from "../data/longtail";
 import { SiteHeader, SiteFooter, PhotoHero, AskButton, MessageBar } from "../components/Site";
 import { servicePhoto } from "../lib/siteMedia";
+import CityPlaces, { CityGuides } from "../components/CityPlaces";
+import { cityServiceTitle, cityServiceDescription, extraFaqs } from "../lib/cityLists.mjs";
 import { fleetFaqs, priceSummary } from "../lib/yachtFleet.mjs";
 
 var APP_STORE=appStoreUrl();
@@ -75,9 +77,9 @@ export default function CityServicePage(){
   var request=requestUrl(city,service);
   var ask=decodeURIComponent(request.split("text=")[1]||"");
   var hasFleet=!!(yachts&&yachts.length);
-  var faqs=hasFleet?fleetFaqs(yachts,city.name).concat(service.faqs(city.name).slice(2)):service.faqs(city.name);
-  var title=service.label+" in "+city.name+" — Concierge Requests | Alfred";
-  var description="Browse "+service.label.toLowerCase()+" in "+city.name+" and ask Alfred to confirm current availability, pricing and provider terms for your dates.";
+  var faqs=hasFleet?fleetFaqs(yachts,city.name).concat(service.faqs(city.name).slice(2)):extraFaqs(serviceSlug,city.name).concat(service.faqs(city.name));
+  var title=cityServiceTitle(serviceSlug,service.label,city.name);
+  var description=cityServiceDescription(serviceSlug,service.label,city.name);
 
   return <div style={{minHeight:"100vh",background:T.bg,color:T.text}}>
     <SEOHead title={title} description={description} keywords={service.label+" in "+city.name+", "+service.singular+" request "+city.name+", concierge "+city.name} path={path} jsonLd={schemaFor(city,citySlug,service,faqs)}/>
@@ -88,6 +90,8 @@ export default function CityServicePage(){
     </PhotoHero>
 
     <main>
+      <CityPlaces service={serviceSlug} city={city.name}/>
+      <CityGuides city={city.name} service={serviceSlug}/>
       {hasFleet&&<div style={{padding:mobile?"56px 22px 0":"90px 56px 0",maxWidth:1200,margin:"0 auto"}}>
         {priceSummary(yachts,city.name)&&<p style={{...type.bodyLg(),color:T.textMid,maxWidth:820,marginBottom:44}}>{priceSummary(yachts,city.name)}{citySlug==="miami"&&<> <a href="/best/yacht-rental-miami-prices" style={{color:T.text}}>See the full Miami price guide</a>.</>}</p>}
         {citySlug==="miami"&&<div style={{display:"flex",flexWrap:"wrap",gap:10,marginBottom:44}}>{Object.keys(LONGTAIL).filter(function(k){return LONGTAIL[k].table==="yachts"&&LONGTAIL[k].city===city.name&&LONGTAIL[k].chip}).map(function(k){return <a key={k} href={"/best/"+k} style={{...type.small?.(),color:T.text,textDecoration:"none",border:"0.5px solid "+T.border2,borderRadius:999,padding:"10px 18px",fontSize:14}}>{LONGTAIL[k].chip}</a>})}</div>}

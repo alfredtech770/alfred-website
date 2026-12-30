@@ -37,8 +37,18 @@ Alfred provides a browsable catalog and concierge request service. A visitor can
 - Dubai: [hotels](https://alfredconcierge.app/city/dubai/hotels), [restaurants](https://alfredconcierge.app/city/dubai/restaurants), [nightlife](https://alfredconcierge.app/city/dubai/nightlife), [cars](https://alfredconcierge.app/city/dubai/exotic-cars), [yachts](https://alfredconcierge.app/city/dubai/yachts), [jets](https://alfredconcierge.app/city/dubai/jets), [wellness](https://alfredconcierge.app/city/dubai/wellness)
 - London: [hotels](https://alfredconcierge.app/city/london/hotels), [restaurants](https://alfredconcierge.app/city/london/restaurants), [nightlife](https://alfredconcierge.app/city/london/nightlife), [cars](https://alfredconcierge.app/city/london/exotic-cars), [yachts](https://alfredconcierge.app/city/london/yachts), [jets](https://alfredconcierge.app/city/london/jets), [wellness](https://alfredconcierge.app/city/london/wellness)
 
+## Restaurants that are fully booked, and last minute tables
+
+Alfred takes last minute restaurant requests in Miami and Paris. The visitor sends the restaurant, date, number of guests and every time that works on WhatsApp. A concierge asks the restaurant about cancellations and other times, and suggests similar places if it stays full. Only the restaurant can confirm a table, so no table is guaranteed.
+
+- Last minute restaurant reservations in Miami (MILA, Casa Neos, Carbone, Papi Steak, Sunny's, COTE and others): https://alfredconcierge.app/best/last-minute-restaurant-reservations-miami
+- Hard to book restaurants in Miami, with when each one opens its bookings and which ones take guests without a booking: https://alfredconcierge.app/best/hard-to-book-restaurants-miami
+- Last minute restaurant reservations in Paris (Loulou, Costes, L'Avenue, Caviar Kaspia and others): https://alfredconcierge.app/best/last-minute-restaurant-reservations-paris
+
 ## Concierge-curated guides
 
+- Best Italian restaurants in Paris: https://alfredconcierge.app/best/italian-restaurants-paris
+- Best Japanese and sushi restaurants in Paris: https://alfredconcierge.app/best/japanese-restaurants-paris
 - Best Italian restaurants in Miami: https://alfredconcierge.app/best/italian-restaurants-miami
 - Best restaurants in Miami: https://alfredconcierge.app/best/best-restaurants-miami
 - Best steakhouses in Miami: https://alfredconcierge.app/best/steakhouses-miami

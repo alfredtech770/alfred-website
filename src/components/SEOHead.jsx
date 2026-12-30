@@ -30,7 +30,7 @@ var STATIC_SEO=(function(){
 export default function SEOHead(p){
   var pathNow=typeof window!=="undefined"?window.location.pathname.replace(/\/+$/,""):"";
   var keepStatic=!p.noindex&&STATIC_SEO&&STATIC_SEO.path===pathNow;
-  var title=keepStatic?STATIC_SEO.title:(p.title||(SITE+" — Luxury Concierge App"));
+  var title=keepStatic?STATIC_SEO.title:(p.title&&p.title.replace(/\s+—\s+/g,": ")||(SITE+": Luxury Concierge App"));
   var desc=keepStatic&&STATIC_SEO.description?STATIC_SEO.description:p.description||"Browse restaurants, hotels, nightlife, exotic cars, yachts, private jets and wellness, then send your request to Alfred Concierge.";
   var path=p.path||(typeof window!=="undefined"?window.location.pathname:"/");
   var canonical=canonicalUrl(path);

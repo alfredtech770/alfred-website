@@ -140,15 +140,15 @@ export function CarResults({rows, show, trip, onTrip}){
 /* Under the cars: three short steps, the questions closed, and the other Miami car pages. */
 var STEPS = [["Choose", "Pick your dates and your car."], ["Confirm", "Alfred checks the car and sends the full price."], ["Drive", "Pick it up, or have it delivered to your home or hotel."]];
 function shortName(l){ var n = l.replace(/ Rental in Miami$| in Miami$/, ""); return {"Exotic Car":"Exotic cars", "Exotic & Luxury Car":"Exotic cars", "Convertible Car":"Convertibles", "Yacht Rental Prices":"Yachts"}[n] || n; }
-export function CarAfter({faqs, related, ask}){
+export function CarAfter({faqs, related, ask, steps, more}){
   var [all, setAll] = useState(false);
   return <div className="ca">
-    <ol className="ca-steps" aria-label="How it works">{STEPS.map(function(x, i){ return <li key={x[0]}><i aria-hidden="true">{i + 1}</i><h3>{x[0]}</h3><p>{x[1]}</p></li>; })}</ol>
+    <ol className="ca-steps" aria-label="How it works">{(steps || STEPS).map(function(x, i){ return <li key={x[0]}><i aria-hidden="true">{i + 1}</i><h3>{x[0]}</h3><p>{x[1]}</p></li>; })}</ol>
     <section className="ca-faq" aria-labelledby="ca-q">
       <div><h2 id="ca-q">Questions</h2><a href={askUrl(ask)} target="_blank" rel="noopener noreferrer">Ask Alfred on WhatsApp</a></div>
       <div>{faqs.map(function(f, i){ return <details key={f.q} hidden={!all && i > 5}><summary>{f.q}</summary><p>{f.a}</p></details>; })}
         {!all && faqs.length > 6 && <button type="button" onClick={function(){ setAll(true); }}>Show all {faqs.length} questions</button>}</div>
     </section>
-    {related && related.length > 0 && <nav className="ca-more" aria-label="More cars in Miami"><h2>More in Miami</h2><div>{related.map(function(r){ return <Link key={r.href} to={r.href}>{shortName(r.label)}</Link>; })}</div></nav>}
+    {related && related.length > 0 && <nav className="ca-more" aria-label={more || "More cars in Miami"}><h2>{more || "More in Miami"}</h2><div>{related.map(function(r){ return <Link key={r.href} to={r.href}>{shortName(r.label)}</Link>; })}</div></nav>}
   </div>;
 }

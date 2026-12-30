@@ -86,7 +86,7 @@ function shareImage(route) {
 
 function replaceMeta(html, route, meta) {
   const canonical = BASE + route;
-  const safeTitle = escapeHtml(meta.title.slice(0, 68));
+  const safeTitle = escapeHtml(meta.title.replace(/\s+—\s+/g, ": ").slice(0, 68));
   const safeDescription = escapeHtml(meta.description.slice(0, 165));
   const fallback = `<main data-static-seo="true" style="max-width:760px;margin:0 auto;padding:72px 24px;color:#F4F4F5;font:16px/1.65 system-ui,sans-serif"><h1>${escapeHtml(meta.h1)}</h1><p>${safeDescription}</p><p><a href="${escapeHtml(meta.parent)}" style="color:#F4F4F5">${escapeHtml(meta.parentLabel)} →</a></p></main>`;
   return html

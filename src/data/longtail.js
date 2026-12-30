@@ -21,9 +21,9 @@
 
 var LONGTAIL = {
   "italian-restaurants-miami": {
-    city: "Miami",
+    city: "Miami", cards: true,
     h1: "The Best Italian Restaurants in Miami",
-    title: "Best Italian Restaurants in Miami — Request a Table | Alfred",
+    title: "Best Italian Restaurants in Miami: Request a Table | Alfred",
     description: "Explore 15 Italian restaurants in Miami, compare styles and locations, and ask Alfred Concierge to check current table availability for your date and party size.",
     keywords: "best italian restaurants miami, italian restaurants miami beach, italian restaurants south beach, carbone miami reservation, casa tua miami, cipriani miami, where to eat italian in miami, miami italian restaurants 2026",
     maxItems: 15,
@@ -70,6 +70,7 @@ var LONGTAIL = {
       }
     ],
     related: [
+      { label: "Last Minute Tables in Miami", href: "/best/last-minute-restaurant-reservations-miami" },
       { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" },
       { label: "Best Restaurants in Miami", href: "/best/best-restaurants-miami" },
       { label: "Best Steakhouses in Miami", href: "/best/steakhouses-miami" },
@@ -79,13 +80,13 @@ var LONGTAIL = {
   },
 
   "best-restaurants-miami": {
-    city: "Miami",
+    city: "Miami", cards: true,
     h1: "The Best Restaurants in Miami",
-    title: "Best Restaurants in Miami — Request a Table | Alfred Concierge",
+    title: "Best Restaurants in Miami: Request a Table | Alfred Concierge",
     description: "Explore restaurants in Miami by cuisine, neighborhood and occasion, then ask Alfred Concierge to check current availability for your date and party size.",
     keywords: "best restaurants miami, best restaurants miami 2026, where to eat in miami, miami fine dining, best restaurants south beach, best restaurants miami beach, top restaurants miami, michelin restaurants miami",
     intro: [
-      "Miami's dining scene has quietly become one of the best in America — a mix of Michelin-starred rooms, celebrity-chef imports, and see-and-be-seen scenes where the reservation is as coveted as the food. Carbone, Zuma, Cote, Stubborn Seed, Los Felix, Ariete, Boia De and Cipriani all live here.",
+      "Miami's dining scene has quietly become one of the best in America, a mix of Michelin-starred rooms, celebrity-chef imports, and see-and-be-seen scenes where the reservation is as coveted as the food. Carbone, Zuma, Cote, Stubborn Seed, Los Felix, Ariete, Boia De and Cipriani all live here.",
       "This list is generated from Alfred's active Miami restaurant catalog. Send the concierge your date, time range, party size, dietary needs and preferred atmosphere to check current options.",
       "Below is the current ranking. Tap any restaurant to see its full Alfred page and request the table directly."
     ],
@@ -102,6 +103,8 @@ var LONGTAIL = {
       { q: "Can Alfred help with a same-night reservation in Miami?", a: "Yes, you can send a same-day request. Confirmation depends on current venue availability, party size and flexibility on time or neighborhood." }
     ],
     related: [
+      { label: "Hard to Book Restaurants in Miami", href: "/best/hard-to-book-restaurants-miami" },
+      { label: "Last Minute Tables in Miami", href: "/best/last-minute-restaurant-reservations-miami" },
       { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" },
       { label: "Best Steakhouses in Miami", href: "/best/steakhouses-miami" },
       { label: "Best Sushi in Miami", href: "/best/sushi-restaurants-miami" },
@@ -111,9 +114,9 @@ var LONGTAIL = {
   },
 
   "steakhouses-miami": {
-    city: "Miami",
+    city: "Miami", cards: true,
     h1: "The Best Steakhouses in Miami",
-    title: "Best Steakhouses in Miami — Request a Table | Alfred Concierge",
+    title: "Best Steakhouses in Miami: Request a Table | Alfred Concierge",
     description: "Explore steakhouses in Miami, compare locations and styles, and ask Alfred Concierge to check current table availability and venue terms.",
     keywords: "best steakhouse miami, best steakhouses miami, papi steak reservation, cote miami, prime 112 miami, smith and wollensky miami, steak miami beach, best steak in miami",
     intro: [
@@ -133,6 +136,7 @@ var LONGTAIL = {
       { q: "Which Miami steakhouse has a Michelin star?", a: "Michelin distinctions can change. Check the current Michelin Guide for the official status, then use Alfred to request an available seating option." }
     ],
     related: [
+      { label: "Last Minute Tables in Miami", href: "/best/last-minute-restaurant-reservations-miami" },
       { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" },
       { label: "Best Restaurants in Miami", href: "/best/best-restaurants-miami" },
       { label: "Best Italian Restaurants in Miami", href: "/best/italian-restaurants-miami" },
@@ -141,9 +145,9 @@ var LONGTAIL = {
   },
 
   "sushi-restaurants-miami": {
-    city: "Miami",
+    city: "Miami", cards: true,
     h1: "The Best Sushi & Japanese Restaurants in Miami",
-    title: "Best Sushi in Miami — Japanese Restaurants | Alfred Concierge",
+    title: "Best Sushi in Miami: Japanese Restaurants | Alfred Concierge",
     description: "Explore sushi and Japanese restaurants in Miami, from larger dining rooms to omakase counters, and ask Alfred to check current reservation options.",
     keywords: "best sushi miami, best japanese restaurant miami, nobu miami, zuma miami, makoto miami, omakase miami, sushi miami beach, best sushi in miami 2026",
     intro: [
@@ -164,6 +168,7 @@ var LONGTAIL = {
       { q: "Can I request Nobu or Zuma Miami through Alfred?", a: "You can send Alfred a request for any venue listed in the catalog. The concierge confirms current availability and, if needed, proposes comparable alternatives." }
     ],
     related: [
+      { label: "Last Minute Tables in Miami", href: "/best/last-minute-restaurant-reservations-miami" },
       { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" },
       { label: "Best Restaurants in Miami", href: "/best/best-restaurants-miami" },
       { label: "Best Steakhouses in Miami", href: "/best/steakhouses-miami" },
@@ -171,10 +176,144 @@ var LONGTAIL = {
     ]
   },
 
+  "last-minute-restaurant-reservations-miami": {
+    city: "Miami", cards: true,
+    h1: "Last Minute Restaurant Reservations in Miami",
+    title: "Last Minute Restaurant Reservations Miami: Tonight | Alfred",
+    description: "MILA, Casa Neos or Carbone fully booked? Send your date and times on WhatsApp. A concierge asks about cancellations, other times and similar tables in Miami.",
+    keywords: "last minute restaurant reservations miami, miami restaurant reservations tonight, mila miami fully booked, casa neos reservation, carbone miami last minute, restaurant concierge miami",
+    intro: [
+      "MILA, Casa Neos or Carbone fully booked? Send your date and every time that works. A concierge asks the restaurant about cancellations and other times.",
+      "Fully booked online does not always mean full. Guests cancel, often on the day itself, and some of the best rooms in Miami keep their bar or terrace for people without a booking. No table is guaranteed until the restaurant confirms it."
+    ],
+    ask: "Hi Alfred, I need a last minute table in Miami. Restaurant: , date: , times that work: , guests: ",
+    listTitle: "The tables people ask for",
+    order: ["mila", "casa-neos", "carbone", "papi-steak", "sunnys-steakhouse", "cote-miami", "gekko-miami", "sexy-fish", "queen-miami", "chateau-zzs-miami", "mandolin-aegean-bistro", "delilah-miami", "casa-tua", "mother-wolf-miami-miami", "zuma-miami-2", "nobu-miami", "kiki-on-the-river", "marion", "klaw-miami", "aviv"],
+    filter: function(r){ return ["mila", "casa-neos", "carbone", "papi-steak", "sunnys-steakhouse", "cote-miami", "gekko-miami", "sexy-fish", "queen-miami", "chateau-zzs-miami", "mandolin-aegean-bistro", "delilah-miami", "casa-tua", "mother-wolf-miami-miami", "zuma-miami-2", "nobu-miami", "kiki-on-the-river", "marion", "klaw-miami", "aviv"].indexOf(r && r.slug) !== -1; },
+    rules: "What to do when it is full",
+    faqs: [
+      { q: "How do I get a last minute restaurant reservation in Miami?", a: "Send Alfred the restaurant, your date, your number of guests and every time that works on WhatsApp. A concierge asks the restaurant about cancellations and other times, then suggests similar places if it stays full." },
+      { q: "MILA is fully booked. How can I still get in?", a: "The bar at MILA takes guests without a booking, first come, first served. For a table, ask about cancellations on the day. Alfred can ask MILA for you and suggest similar places." },
+      { q: "Casa Neos is fully booked. What can I do?", a: "Try a weekday, or a later time: dinner on the river runs late. Alfred can ask Casa Neos about cancellations and suggest other waterfront tables, such as Kiki on the River." },
+      { q: "Which hard to book restaurants in Miami take guests without a booking?", a: "MILA, Nobu Miami, Marion, Queen Miami and Aviv take guests at the bar. Sunny's takes them at the indoor bar and on the terrace, and Mandolin welcomes them, usually inside. Rules checked in December 2026." },
+      { q: "What time should I ask for a same day table?", a: "Early or late. The first seating and tables after 9:30 PM open up more often than 8 PM. A group of two is easier to place than a group of six." },
+      { q: "Can Alfred guarantee a table?", a: "No. Only the restaurant can confirm a table. Alfred asks, tells you the answer, and offers other places if the first choice stays full." }
+    ],
+    related: [
+      { label: "Hard to Book Restaurants in Miami", href: "/best/hard-to-book-restaurants-miami" },
+      { label: "Best Restaurants in Miami", href: "/best/best-restaurants-miami" },
+      { label: "Best Steakhouses in Miami", href: "/best/steakhouses-miami" },
+      { label: "Restaurants in Miami", href: "/city/miami/restaurants" },
+      { label: "Nightlife in Miami", href: "/city/miami/nightlife" }
+    ]
+  },
+  "hard-to-book-restaurants-miami": {
+    city: "Miami", cards: true,
+    h1: "Hard to Book Restaurants in Miami",
+    title: "Hard to Book Restaurants in Miami: When Tables Open | Alfred",
+    description: "When Carbone, MILA, COTE, Sunny's and Mandolin open their bookings, which ones take guests without a booking, and how to ask for a table on WhatsApp.",
+    keywords: "hard to book restaurants miami, hardest reservations miami, carbone miami reservation, mila miami reservation, cote miami reservation, sunny's steakhouse reservation, papi steak reservation",
+    intro: [
+      "When Miami's most wanted tables open for booking, and what to do when they are gone.",
+      "Carbone, COTE and Aviv open 30 days ahead at 10 AM. Mandolin opens 60 days ahead, MILA 3 months ahead and Daniel's about 4 months ahead. Good times go quickly, so tell Alfred your date as soon as you know it."
+    ],
+    ask: "Hi Alfred, I'd like a table in Miami. Restaurant: , date: , times that work: , guests: ",
+    listTitle: "The most wanted tables",
+    order: ["carbone", "mila", "sunnys-steakhouse", "cote-miami", "casa-neos", "papi-steak", "daniels-miami-coral-gables", "mandolin-aegean-bistro", "gekko-miami", "chateau-zzs-miami", "queen-miami", "aviv"],
+    filter: function(r){ return ["carbone", "mila", "sunnys-steakhouse", "cote-miami", "casa-neos", "papi-steak", "daniels-miami-coral-gables", "mandolin-aegean-bistro", "gekko-miami", "chateau-zzs-miami", "queen-miami", "aviv"].indexOf(r && r.slug) !== -1; },
+    rules: "When bookings open",
+    faqs: [
+      { q: "What is the hardest restaurant to book in Miami?", a: "Carbone, Sunny's, COTE and MILA are among the tables that go fastest. Weekend evenings between 7 PM and 9:30 PM are the hardest. Weekdays, lunch and late tables are easier." },
+      { q: "How far in advance does Carbone Miami take reservations?", a: "30 days ahead, at 10 AM. Weekdays are easier than weekends, and very early or late tables open up more often. Checked in December 2026." },
+      { q: "How far in advance can I book MILA Miami?", a: "3 months ahead. The bar takes guests without a booking, first come, first served. Checked in December 2026." },
+      { q: "How do I get into COTE Miami without a reservation?", a: "Tables without a booking come only from cancellations. Lunch is easier than dinner. Alfred can ask about cancellations for your date." },
+      { q: "Can a concierge get me a table when it is sold out?", a: "Sometimes. A concierge can ask the restaurant about cancellations and other times, but only the restaurant can confirm. Alfred never presents a table as booked before that." }
+    ],
+    related: [
+      { label: "Last Minute Tables in Miami", href: "/best/last-minute-restaurant-reservations-miami" },
+      { label: "Best Restaurants in Miami", href: "/best/best-restaurants-miami" },
+      { label: "Best Italian Restaurants in Miami", href: "/best/italian-restaurants-miami" },
+      { label: "Best Sushi in Miami", href: "/best/sushi-restaurants-miami" },
+      { label: "Restaurants in Miami", href: "/city/miami/restaurants" }
+    ]
+  },
+  "last-minute-restaurant-reservations-paris": {
+    city: "Paris", cards: true,
+    h1: "Last Minute Restaurant Reservations in Paris",
+    title: "Last Minute Restaurant Reservations Paris: Tonight | Alfred",
+    description: "Loulou, Costes or L'Avenue fully booked tonight? Send your date and times on WhatsApp. A concierge asks about cancellations, other times and similar tables in Paris.",
+    keywords: "last minute restaurant reservations paris, paris restaurant tonight, loulou paris reservation, hotel costes reservation, l'avenue paris reservation, restaurant concierge paris",
+    intro: [
+      "Loulou, Costes or L'Avenue fully booked? Send your date and every time that works. A concierge asks the restaurant about cancellations and other times.",
+      "In Paris a call often finds what the booking page does not show: a late table, a cancellation, a seat inside when the terrace is full. No table is guaranteed until the restaurant confirms it."
+    ],
+    ask: "Hi Alfred, I need a last minute table in Paris. Restaurant: , date: , times that work: , guests: ",
+    listTitle: "The tables people ask for",
+    order: ["loulou", "costes", "l-avenue", "caviar-kaspia", "laperouse", "langosteria", "siena", "kinugawa", "diep", "sadelle-s-by-kith", "la-soci-t", "kong", "le-stresa", "l-ami-louis", "anahi", "noto"],
+    filter: function(r){ return ["loulou", "costes", "l-avenue", "caviar-kaspia", "laperouse", "langosteria", "siena", "kinugawa", "diep", "sadelle-s-by-kith", "la-soci-t", "kong", "le-stresa", "l-ami-louis", "anahi", "noto"].indexOf(r && r.slug) !== -1; },
+    faqs: [
+      { q: "How do I get a last minute restaurant reservation in Paris?", a: "Send Alfred the restaurant, your date, your number of guests and every time that works on WhatsApp. A concierge asks the restaurant about cancellations and other times, then suggests similar places if it stays full." },
+      { q: "How far in advance does Loulou Paris take reservations?", a: "Loulou opens its bookings two weeks ahead. If your date is full, ask about lunch, a late table or a seat inside. Checked in December 2026." },
+      { q: "What time do people eat dinner in Paris?", a: "Most dinners start between 7:30 PM and 9 PM. Asking for 7 PM, or after 10 PM where the kitchen stays open, gives you a better chance on a full night." },
+      { q: "Is it harder to book in Paris during fashion week?", a: "Yes. The rooms around Avenue Montaigne, Rue Saint-Honoré and the Tuileries fill first. Send your dates early and give a second choice." },
+      { q: "Can Alfred guarantee a table?", a: "No. Only the restaurant can confirm a table. Alfred asks, tells you the answer, and offers other places if the first choice stays full." }
+    ],
+    related: [
+      { label: "Hard to Book Restaurants in Paris", href: "/best/hard-to-book-restaurants-paris" },
+      { label: "Best Restaurants in Paris", href: "/best/best-restaurants-paris" },
+      { label: "Best Italian Restaurants in Paris", href: "/best/italian-restaurants-paris" },
+      { label: "Best Japanese Restaurants in Paris", href: "/best/japanese-restaurants-paris" },
+      { label: "Restaurants in Paris", href: "/city/paris/restaurants" }
+    ]
+  },
+  "italian-restaurants-paris": {
+    city: "Paris", cards: true,
+    h1: "The Best Italian Restaurants in Paris",
+    title: "Best Italian Restaurants in Paris: Request a Table | Alfred",
+    description: "Italian restaurants in Paris, from Langosteria and Il Carpaccio to Siena and Conti, with prices and addresses. Ask Alfred for a table on WhatsApp.",
+    keywords: "best italian restaurants paris, italian restaurant paris, langosteria paris, il carpaccio paris, siena paris, le stresa paris",
+    intro: ["From Langosteria above the Seine to Siena near Place Vendôme. Pick a place, send your date, and Alfred asks for the table."],
+    listTitle: "Italian tables in Paris",
+    order: ["langosteria","il-carpaccio","siena","le-stresa","conti","giulia-paris","rosario","giulio-rebellato","iossa","zefferino","l-atillio","gloria-osteria-paris"],
+    filter: function(r){ return ["langosteria","il-carpaccio","siena","le-stresa","conti","giulia-paris","rosario","giulio-rebellato","iossa","zefferino","l-atillio","gloria-osteria-paris"].indexOf(r && r.slug) !== -1; },
+    faqs: [
+      { q: "What is the best Italian restaurant in Paris?", a: "It depends on the evening. Langosteria is for seafood with a view of the Seine, Conti and Le Stresa are for classic dining rooms, and Siena is for a livelier night. Tell Alfred the mood and the budget." },
+      { q: "How do I book an Italian restaurant in Paris?", a: "Send Alfred the restaurant, your date, a range of times and your number of guests on WhatsApp. A concierge checks with the restaurant and confirms with you." },
+      { q: "What if the restaurant is full?", a: "Alfred asks about cancellations and other times, then suggests another Italian table in Paris. Only the restaurant can confirm a table." }
+    ],
+    related: [
+      { label: "Last Minute Tables in Paris", href: "/best/last-minute-restaurant-reservations-paris" },
+      { label: "Best Restaurants in Paris", href: "/best/best-restaurants-paris" },
+      { label: "Best Japanese Restaurants in Paris", href: "/best/japanese-restaurants-paris" },
+      { label: "Restaurants in Paris", href: "/city/paris/restaurants" }
+    ]
+  },
+  "japanese-restaurants-paris": {
+    city: "Paris", cards: true,
+    h1: "The Best Japanese Restaurants in Paris",
+    title: "Best Japanese and Sushi Restaurants in Paris | Alfred",
+    description: "Sushi and Japanese restaurants in Paris, from Matsuhisa and Kinugawa to Sushi Shunei and Noto, with prices and addresses. Ask Alfred for a table on WhatsApp.",
+    keywords: "best sushi paris, best japanese restaurant paris, matsuhisa paris, kinugawa paris, sushi shunei, noto paris, akira back paris",
+    intro: ["Matsuhisa, Kinugawa, Sushi Shunei, Noto. Small rooms fill first, so send your date early and a second choice."],
+    listTitle: "Japanese tables in Paris",
+    order: ["matsuhisa","kinugawa","noto","sushi-shunei","akira-back","kong","saint-laurent-sushi-park-paris","uni-paris","maku-paris","ojji-sushi","dragon","saku-vendome"],
+    filter: function(r){ return ["matsuhisa","kinugawa","noto","sushi-shunei","akira-back","kong","saint-laurent-sushi-park-paris","uni-paris","maku-paris","ojji-sushi","dragon","saku-vendome"].indexOf(r && r.slug) !== -1; },
+    faqs: [
+      { q: "What is the best sushi restaurant in Paris?", a: "For a counter and a set menu, look at Sushi Shunei and Noto. For a larger room and a group, look at Matsuhisa or Kinugawa. Tell Alfred your budget and your number of guests." },
+      { q: "How do I book a sushi counter in Paris?", a: "Counters have few seats, so give several dates. Send Alfred your dates and number of guests on WhatsApp and a concierge checks with the restaurant." },
+      { q: "What if the restaurant is full?", a: "Alfred asks about cancellations and other times, then suggests another Japanese table in Paris. Only the restaurant can confirm a table." }
+    ],
+    related: [
+      { label: "Last Minute Tables in Paris", href: "/best/last-minute-restaurant-reservations-paris" },
+      { label: "Best Restaurants in Paris", href: "/best/best-restaurants-paris" },
+      { label: "Best Italian Restaurants in Paris", href: "/best/italian-restaurants-paris" },
+      { label: "Restaurants in Paris", href: "/city/paris/restaurants" }
+    ]
+  },
   "hard-to-book-restaurants-paris": {
-    city: "Paris",
+    city: "Paris", cards: true,
     h1: "Hard-to-Book Restaurants in Paris: What People Ask For Most",
-    title: "Hard-to-Book Restaurants in Paris — Most Requested | Alfred",
+    title: "Hard-to-Book Restaurants in Paris: Most Requested | Alfred",
     description: "The Paris tables people ask Alfred's concierge for most, ranked by real requests: Diep, Sadelle's at Kith, Cult Café and more. See which ones take reservations.",
     keywords: "hard to book restaurants paris, hardest reservations paris, diep paris reservation, sadelles paris reservation, trendy restaurants paris, restaurant concierge paris",
     intro: [
@@ -193,6 +332,7 @@ var LONGTAIL = {
       { q: "Can Alfred guarantee a table?", a: "No. Alfred requests the table and confirms it only once the restaurant has. If your first choice is full, the concierge can suggest other times or similar restaurants." }
     ],
     related: [
+      { label: "Last Minute Tables in Paris", href: "/best/last-minute-restaurant-reservations-paris" },
       { label: "Diep Paris: reservations and hours", href: "/catalog/dining/diep" },
       { label: "Best Restaurants in Paris", href: "/best/best-restaurants-paris" },
       { label: "Restaurants in Paris", href: "/city/paris/restaurants" }
@@ -200,15 +340,15 @@ var LONGTAIL = {
   },
 
   "best-restaurants-paris": {
-    city: "Paris",
+    city: "Paris", cards: true,
     h1: "The Best Restaurants in Paris",
-    title: "Best Restaurants in Paris — Request a Table | Alfred Concierge",
+    title: "Best Restaurants in Paris: Request a Table | Alfred Concierge",
     description: "Explore restaurants in Paris, from fine dining to neo-bistros, then ask Alfred Concierge to check current reservation options for your date and party size.",
     keywords: "best restaurants paris, best restaurants paris 2026, where to eat in paris, paris fine dining, michelin restaurants paris, le cinq paris, septime paris, best restaurant paris",
     intro: [
-      "Paris still sets the standard — three-Michelin-star temples like Le Cinq, L'Ambroisie and Guy Savoy on one end, and the natural-wine neo-bistros like Septime and Clamato that reshaped modern dining on the other. The best tables are booked weeks out.",
+      "Paris still sets the standard: three-Michelin-star temples like Le Cinq, L'Ambroisie and Guy Savoy on one end, and the natural-wine neo-bistros like Septime and Clamato that reshaped modern dining on the other. The best tables are booked weeks out.",
       "This guide is drawn from Alfred's active Paris catalog. Send your date, time range, party size, budget and preferred style so the concierge can check current options.",
-      "The current ranking is below — tap any restaurant to request the table through Alfred."
+      "The current ranking is below. Tap any restaurant to request the table through Alfred."
     ],
     filter: function(r){
       if(!r || r.is_active===false) return false;
@@ -222,9 +362,11 @@ var LONGTAIL = {
       { q: "Can I request a Michelin-starred restaurant in Paris?", a: "Yes. Use the current Michelin Guide for official distinctions, then send Alfred the restaurant, date, time range and party size. Confirmation depends on the venue's availability and policies." }
     ],
     related: [
+      { label: "Last Minute Tables in Paris", href: "/best/last-minute-restaurant-reservations-paris" },
       { label: "Hard-to-Book Restaurants in Paris", href: "/best/hard-to-book-restaurants-paris" },
       { label: "Best Restaurants in Miami", href: "/best/best-restaurants-miami" },
-      { label: "Best Italian Restaurants in Miami", href: "/best/italian-restaurants-miami" }
+      { label: "Best Italian Restaurants in Paris", href: "/best/italian-restaurants-paris" },
+      { label: "Best Japanese Restaurants in Paris", href: "/best/japanese-restaurants-paris" }
     ]
   },
 
@@ -573,7 +715,7 @@ var LONGTAIL = {
     table: "cars",
     city: "Miami",
     h1: "Exotic & Luxury Car Rental in Miami",
-    title: "Exotic Car Rental Miami — Ferrari, Lamborghini & More | Alfred",
+    title: "Exotic Car Rental Miami: Ferrari, Lamborghini & More | Alfred",
     description: "Compare exotic and luxury cars in Miami, view indicative pricing and ask Alfred to confirm the exact vehicle, dates, delivery options and supplier terms.",
     keywords: "exotic car rental miami, luxury car rental miami, supercar rental miami, rent a ferrari miami, rent a lamborghini miami, rolls royce rental miami, sports car rental miami, exotic car rental miami beach",
     intro: [
@@ -604,7 +746,7 @@ var LONGTAIL = {
     table: "cars",
     city: "Miami",
     h1: "Lamborghini Rental in Miami",
-    title: "Lamborghini Rental Miami — Huracán, Urus & More | Alfred",
+    title: "Lamborghini Rental Miami: Huracán, Urus & More | Alfred",
     description: "Compare Lamborghini models listed in Miami and ask Alfred to confirm the exact car, dates, pricing, delivery options and supplier terms.",
     keywords: "lamborghini rental miami, rent a lamborghini miami, lamborghini huracan rental miami, lamborghini urus rental miami, lambo rental miami, lamborghini rental miami beach, exotic car rental miami",
     intro: [
@@ -634,7 +776,7 @@ var LONGTAIL = {
     table: "cars",
     city: "Miami",
     h1: "Ferrari Rental in Miami",
-    title: "Ferrari Rental Miami — SF90, Roma, 296 & More | Alfred",
+    title: "Ferrari Rental Miami: SF90, Roma, 296 & More | Alfred",
     description: "Compare Ferrari models listed in Miami and ask Alfred to confirm the exact car, dates, pricing, delivery options and supplier terms.",
     keywords: "ferrari rental miami, rent a ferrari miami, ferrari sf90 rental miami, ferrari roma rental miami, ferrari 296 rental, ferrari rental miami beach, exotic car rental miami",
     intro: [
@@ -664,7 +806,7 @@ var LONGTAIL = {
     table: "cars",
     city: "Miami",
     h1: "Rolls-Royce Rental in Miami",
-    title: "Rolls-Royce Rental Miami — Cullinan, Ghost, Spectre | Alfred",
+    title: "Rolls-Royce Rental Miami: Cullinan, Ghost, Spectre | Alfred",
     description: "Compare Rolls-Royce models listed in Miami and ask Alfred to confirm the exact car, dates, pricing, chauffeur or delivery options, and supplier terms.",
     keywords: "rolls royce rental miami, rent a rolls royce miami, rolls royce cullinan rental miami, rolls royce ghost rental, chauffeur rolls royce miami, luxury car rental miami, rolls royce rental miami beach",
     intro: [

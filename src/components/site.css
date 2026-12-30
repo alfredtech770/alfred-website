@@ -68,7 +68,7 @@ body{font-family:-apple-system,"SF Pro Display","Helvetica Neue",sans-serif}
 .al-plan h3{font-size:22px;font-weight:600;letter-spacing:-.02em;margin:0 0 6px}.al-plan p{font-size:15px;color:var(--dim);margin:0 0 18px;line-height:1.5}
 .al-plan ul{margin:0 0 26px;padding:0;list-style:none;flex:1}.al-plan li{font-size:16px;line-height:1.45;color:var(--mid);padding:8px 0}
 .al-foot{border-top:1px solid var(--line);margin-top:clamp(56px,8vw,108px);padding-top:48px;padding-bottom:44px;color:var(--dim)}
-.al-foot-g{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.3fr 1fr;gap:32px}
+.al-foot-g{display:grid;grid-template-columns:1.4fr .8fr .8fr 1.2fr 1.2fr .8fr;gap:32px 26px}
 .al-foot h2{font-size:15px;font-weight:600;color:#fff;margin:0 0 10px;letter-spacing:0}
 .al-foot a{display:block;color:var(--mid);text-decoration:none;font-size:15px;padding:5px 0}.al-foot a:hover{color:#fff}
 .al-foot a.al-logo{display:block;color:#fff;padding:4px 0 0;margin:0}
@@ -277,3 +277,9 @@ body{font-family:-apple-system,"SF Pro Display","Helvetica Neue",sans-serif}
 
 /* Phones: links with enough room for a thumb. */
 @media(max-width:760px){.al-foot a:not(.al-logo){padding:9px 0}.al-crumbs a{padding:12px 0;margin:-12px 0}}
+/* Booking rules, one line per restaurant. */
+.tr{margin:26px 0 0}.tr>div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(0,2fr);gap:8px 28px;padding:20px 0;border-top:1px solid rgba(239,238,234,.18)}.tr>div:last-child{border-bottom:1px solid rgba(239,238,234,.18)}
+.tr dt a{display:inline-block;font-family:var(--wide);font-stretch:112%;font-weight:560;font-size:19px;line-height:1.25;color:#fff;text-decoration:none;padding:6px 0}.tr dt a:hover{text-decoration:underline;text-underline-offset:5px}.tr dd{margin:0;font-size:17px;line-height:1.45;color:#EFEEEA}.tr dd small{display:block;font-size:15px;color:rgba(239,238,234,.66);margin-bottom:3px}
+.tr-note{font-size:15px;line-height:1.5;color:rgba(239,238,234,.66);margin:16px 0 0}
+.city-pills{display:flex;flex-wrap:wrap;gap:8px}.city-pills a{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:99px;background:rgba(239,238,234,.09);color:#EFEEEA;font-size:16px;font-weight:500;text-decoration:none;transition:background .2s}.city-pills a:hover{background:rgba(239,238,234,.18)}
+@media(max-width:760px){.tr>div{grid-template-columns:minmax(0,1fr);gap:4px;padding:14px 0}.tr dd{font-size:16px}.tr dd:nth-of-type(1){font-weight:600}.tr dd:nth-of-type(1) small{display:inline;font-size:inherit;font-weight:600;color:inherit;margin:0}.tr dd:nth-of-type(1) small:after{content:" "}.tr dd:nth-of-type(1):empty,.tr dd:nth-of-type(2) small{display:none}}
