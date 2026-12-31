@@ -457,7 +457,8 @@ var LONGTAIL = {
       { h: "How the price works", p: "Each package has a price range. Alfred sends you the exact price with every detail, and you confirm before anything is booked.", steps: [["Choose a package", "Each one shows its price range."], ["Get your exact price", "Alfred sends it on WhatsApp with every detail."], ["You confirm", "Nothing is booked before you say yes."]] }
     ],
     picks: [
-      { h: "A little extra", p: "Add a spa for two to any package.", car: { half: true, photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/venue-photos/wellness/molitor-spa-by-clarins-paris/p-1.jpg", alt: "Spa room with two treatment beds in Paris", p: "Add a spa for two to any package.", cta: "Ask for the price", ask: "Hi Alfred, I'd like to add a spa for two to my Valentine's Day package in Paris." }, items: [] }
+      { h: "A little extra", p: "Add a spa for two to any package.", car: { half: true, photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/venue-photos/wellness/molitor-spa-by-clarins-paris/p-1.jpg", alt: "Spa room with two treatment beds in Paris", p: "Add a spa for two to any package.", cta: "Ask for the price", ask: "Hi Alfred, I'd like to add a spa for two to my Valentine's Day package in Paris." }, items: [] },
+      { h: "Hôtel SAX", p: "Add a stay at Hôtel SAX, with dinner on a boat.", car: { half: true, photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/venue-photos/google/restaurant-h-tel-sax/g-1.jpg", alt: "Courtyard of Hôtel SAX in Paris at night", p: "Add a stay at Hôtel SAX, with dinner on a boat.", cta: "Ask for the price", ask: "Hi Alfred, I'd like to add Hôtel SAX with a boat dinner to my Valentine's Day package in Paris." }, items: [] }
     ],
     order: ["laperouse","costes","maxime-s","le-cinq-at-four-seasons-george-v","loulou","h-tel-sax","ralph-s"],
     filter: function(r){
@@ -502,8 +503,8 @@ var LONGTAIL = {
       { h: "Package 3", name: "The sunset yacht", p: "A private boat for the evening. Watch the sun go down, then have dinner on the water.", img: "val-miami-3", pictured: "60' Azimut", price: "$3,000 to $4,000", ask: "Hi Alfred, I'd like Valentine's Day package 3 in Miami ($3,000 to $4,000). Our ideas: ", items: [
         { label: "Private yacht at sunset" }, { label: "Dinner on board" }, { label: "Flower bouquet" }, { label: "Champagne" }
       ] },
-      { h: "Package 4", name: "The hotel suite", p: "A premium dinner, a suite for the night and breakfast in the room.", img: "val-miami-4", pictured: "The Setai", price: "$3,500 to $6,000", ask: "Hi Alfred, I'd like Valentine's Day package 4 in Miami ($3,500 to $6,000). Our ideas: ", items: [
-        { label: "Suite in a 5 star hotel" }, { label: "Premium dinner" }, { label: "Flower bouquet" }, { label: "Champagne" }, { label: "Breakfast in the room" }, { label: "Private driver" }, { label: "Late check out, if available" }
+      { h: "Package 4", name: "The hotel suite", p: "A table at a premium restaurant, a suite for the night and breakfast in the room.", img: "val-miami-4", pictured: "The Setai", price: "$3,500 to $6,000", ask: "Hi Alfred, I'd like Valentine's Day package 4 in Miami ($3,500 to $6,000). Our ideas: ", items: [
+        { label: "Suite in a 5 star hotel" }, { label: "Premium restaurant table, meal not included" }, { label: "Flower bouquet" }, { label: "Champagne" }, { label: "Breakfast in the room" }, { label: "Private driver" }, { label: "Late check out, if available" }
       ] }
     ],
     picks: [
@@ -538,8 +539,8 @@ var LONGTAIL = {
       return !!r && r.is_active!==false && r.city==="Miami" && !!r.slug && Number(r.size_ft)<60 && !!r.price_4hr;
     },
     faqs: [
-      { q: "How much does a Valentine's Day package in Miami cost with Alfred?", a: "Package 1, a restaurant table with roses, champagne and a driver, is $350 to $500. Package 2, with a VIP table and nightclub access, is $600 to $1,500. Package 3, a private sunset yacht with dinner on board, is $3,000 to $4,000. Package 4, with a suite in a 5 star hotel, is $3,500 to $6,000. In packages 1 and 2 the meal at the restaurant is not included." },
-      { q: "Is the meal included?", a: "In packages 1 and 2, the price includes the table, not the meal. Package 3 includes dinner on board the yacht. For package 4, Alfred confirms the menu and the exact price before you book." },
+      { q: "How much does a Valentine's Day package in Miami cost with Alfred?", a: "Package 1, a restaurant table with roses, champagne and a driver, is $350 to $500. Package 2, with a VIP table and nightclub access, is $600 to $1,500. Package 3, a private sunset yacht with dinner on board, is $3,000 to $4,000. Package 4, with a suite in a 5 star hotel, is $3,500 to $6,000. In packages 1, 2 and 4 the meal at the restaurant is not included." },
+      { q: "Is the meal included?", a: "In packages 1, 2 and 4, the price includes the table, not the meal. Package 3 includes dinner on board the yacht." },
       { q: "What time is sunset in Miami on Valentine's Day?", a: "At about 6:15 PM. A 4 hour charter that leaves at about 3 PM gives you time on the water before the sun goes down." },
       { q: "Can Alfred help with a proposal on a yacht?", a: "Yes. Tell Alfred the date, your budget and what you have in mind, such as flowers, music or a photographer. A concierge checks what the yacht allows and sends you the quote." },
       { q: "When should we book?", a: "As early as you can. In 2027 Valentine's Day, the Presidents' Day weekend and the Miami International Boat Show fall in the same week." }

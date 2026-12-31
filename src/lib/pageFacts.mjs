@@ -161,6 +161,16 @@ export var FACTS = {
     description:"Little Room, 68 Rue Pierre Charron, Paris 8. Open Thursday to Saturday until 6 AM. Table prices, age and how to get on the guest list.",
     qa:[["How much is a table at Little Room Paris?", "One booking site lists tables from €1,200. The price changes with the night, so Alfred asks the club for yours."], ["Which nights is Little Room open?", "Thursday, Friday and Saturday, from around 11 PM to 6 AM."]],
     fr:"Little Room, 68 rue Pierre Charron, Paris 8e : club ouvert du jeudi au samedi, de 23h à 6h environ, dès 18 ans. Pour une table ou la guest list, écrivez à Alfred."
+  },
+  "h-tel-sax": {
+    src:"hilton.com, gaultmillau.com",
+    fix:{address:"55 Avenue de Saxe, 75007 Paris", phone_number:null,
+      alfred_note:"The dining room sits in the former Ségur telephone exchange, built in 1899, on avenue de Saxe."},
+    title:"Le SAX Paris: Restaurant Table at Hôtel SAX | Alfred",
+    description:"Le SAX is the brasserie of SAX Paris, 55 Avenue de Saxe, Paris 7. Ask Alfred for a table, or for Kinugawa on the rooftop facing the Eiffel Tower.",
+    qa:[["Where is Hôtel SAX in Paris?", "At 55 Avenue de Saxe, 75007 Paris. The closest metro stations are Sèvres-Lecourbe and Duroc."],
+      ["Is there a rooftop at Hôtel SAX?", "Yes. Kinugawa, the Japanese restaurant of the hotel, has a rooftop facing the Eiffel Tower. It is separate from Le SAX, so tell Alfred which one you want."]],
+    fr:"Le SAX est la brasserie de l'hôtel SAX Paris, 55 avenue de Saxe, Paris 7e, dans un ancien central téléphonique de 1899. Pour une table, envoyez à Alfred la date, l'heure et le nombre de personnes."
   }
 };
 /* Miami car guides: the price goes in the title and the description. */
