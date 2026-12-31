@@ -217,7 +217,7 @@ var SMALL_PHOTO = ["55-searay-flybridge-miami"];
 /* Boats that sit low in their photo: moved up so the text stays clear of them. */
 var LOW_BOAT = /^(27-|38-monterey|38-axopar|40-vandutch|47-carver|50-sealine|53-azimut|55-princess|55-searay-sundancer)/;
 /* The best looking boats open the row, the others follow by size, biggest first. */
-var BEST_FIRST = ["40-vandutch-sb", "55-azimut-flybridge", "38-pardo", "50-sunseeker-manhattan-flybridge", "50-meridian-flybridge", "48-searay-flybridge-blue", "58-aicon-flybridge", "55-princess-viking-flybridge", "55-searay-sundancer", "53-azimut-flybridge"];
+var BEST_FIRST = ["66-azimut-flybridge", "62-sunseeker-flybridge", "68-galeon", "66-azimut-flybridge-miami-3", "74-sunseeker-manhattan-flybridge", "64-pershing", "40-vandutch-sb", "55-azimut-flybridge", "38-pardo", "50-sunseeker-manhattan-flybridge", "50-meridian-flybridge", "48-searay-flybridge-blue", "58-aicon-flybridge", "55-princess-viking-flybridge", "55-searay-sundancer", "53-azimut-flybridge"];
 function yachtRank(y){ var i = BEST_FIRST.indexOf(String(y.slug).replace(/-miami$/, "")); return i === -1 ? 99 : i; }
 function YachtRoll({rows, city, lead}){
   rows = rows.filter(function(y){ return SMALL_PHOTO.indexOf(y.slug) === -1; }).sort(function(a, b){ return yachtRank(a) - yachtRank(b) || (b.size_ft || 0) - (a.size_ft || 0); });

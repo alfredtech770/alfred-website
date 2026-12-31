@@ -529,14 +529,15 @@ var LONGTAIL = {
       ] }
     ],
     sections: [
-      { h: "Which yacht for two?", p: "Under 40 ft is private and has the lowest price. From 50 ft you get a cabin, shade and room for a table on deck. The price is for the whole boat, not per person. Food and alcoholic drinks are extra when you book a yacht on its own. Package 3 includes the yacht, dinner, flowers and champagne.", sizes: [
-        { max: 39, h: "Under 40 ft", p: "Private, and the lowest price", photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/yacht-images/uploads/1782669777407-165bov.jpg", alt: "27 ft Monterey boat in front of the Miami skyline" },
-        { min: 50, h: "50 ft and over", p: "A cabin, shade and room for a table on deck", photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/yacht-photos/heroes/50-meridian-flybridge.jpg", alt: "50 ft Meridian yacht in Miami" }
+      { h: "Which yacht for two?", p: "Under 40 ft is private and has the lowest price. From 50 ft you get a cabin, shade and room for a table on deck. From 60 ft you get the most space. The price is for the whole boat, not per person. Food and alcoholic drinks are extra when you book a yacht on its own. Package 3 includes the yacht, dinner, flowers and champagne.", sizes: [
+        { min: 60, h: "60 ft and over", p: "The most space, inside and on deck", photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/yacht-images/uploads/1782673330544-p7uvbr.jpg", alt: "66 ft Azimut yacht at sea" },
+        { min: 50, max: 59, h: "50 to 59 ft", p: "A cabin and a table on deck", photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/yacht-images/uploads/1782672521205-334zhm.jpg", alt: "55 ft Azimut yacht in Miami" },
+        { max: 39, h: "Under 40 ft", p: "Private, and the lowest price", photo: "https://fbdgbnnkgyljehtccgaq.supabase.co/storage/v1/object/public/yacht-photos/pardo-38/photo-8.jpg", alt: "38 ft Pardo boat in Miami, seen from above" }
       ], notes: ["The price is for the whole boat, not per person.", "Food and alcoholic drinks are extra when you book a yacht on its own.", "Package 3 includes the yacht, dinner, flowers and champagne."] },
       { h: "How the price works", p: "Each package has a price range. Alfred sends you the exact price with every detail, and you confirm before anything is booked.", steps: [["Choose a package", "Each one shows its price range."], ["Get your exact price", "Alfred sends it on WhatsApp with every detail."], ["You confirm", "Nothing is booked before you say yes."]] }
     ],
     filter: function(r){
-      return !!r && r.is_active!==false && r.city==="Miami" && !!r.slug && Number(r.size_ft)<60 && !!r.price_4hr;
+      return !!r && r.is_active!==false && r.city==="Miami" && !!r.slug && !!r.price_4hr && (Number(r.size_ft)<60 || ["60-rodman-flybridge-miami","62-sunseeker-flybridge-miami","64-pershing-miami","66-azimut-flybridge-miami","66-azimut-flybridge-miami-3","68-galeon-miami","74-sunseeker-manhattan-flybridge-miami"].indexOf(r.slug)!==-1);
     },
     faqs: [
       { q: "How much does a Valentine's Day package in Miami cost with Alfred?", a: "Package 1, a restaurant table with roses, champagne and a driver, is $350 to $500. Package 2, with a VIP table and nightclub access, is $600 to $1,500. Package 3, a private sunset yacht with dinner on board, is $3,000 to $4,000. Package 4, with a suite in a 5 star hotel, is $3,500 to $6,000. In packages 1, 2 and 4 the meal at the restaurant is not included." },

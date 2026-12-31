@@ -132,20 +132,19 @@ export function MessageBar({ask}){
   return <div className="al-root" style={{display:"contents"}}><div className={"al-bar" + (on ? " on" : "")}><AskButton ask={ask}/></div></div>;
 }
 
+/* Short on purpose: what we book, where, and the guides folded away (their links stay in the page). */
 export function SiteFooter(){
-  var col = function(title, links){
-    return <div><h2>{title}</h2>{links.map(function(l){ return <a key={l[1]} href={l[1]}>{l[0]}</a>; })}</div>;
-  };
+  var links = function(list){ return list.map(function(l){ return <a key={l[1]} href={l[1]}>{l[0]}</a>; }); };
+  var fold = function(title, list){ return <details name="footer"><summary>{title}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary><div>{links(list)}</div></details>; };
   return <footer className="al-root al-foot"><div className="al-wrap">
-    <div className="al-foot-g">
-      <div><Logo/><p>Restaurants, yachts, cars, hotels and nightlife in seven cities.</p></div>
-      {col("Cities", CITIES.map(function(c){ return [c.name, "/city/" + c.slug]; }))}
-      {col("Catalog", [["Yachts","/catalog/yachts"],["Restaurants","/catalog/dining"],["Hotels","/catalog/hotels"],["Cars","/catalog/exotic-cars"],["Nightlife","/catalog/nightlife"],["Wellness","/catalog/wellness"],["Private jets","/catalog/jets"]])}
-      {col("Miami guides", [["Monthly car rentals","/best/monthly-car-rental-miami"],["Yacht rental prices","/best/yacht-rental-miami-prices"],["Valentine's Day","/best/valentines-day-miami"],["Birthday on a yacht","/best/birthday-yacht-party-miami"],["Sunset cruise","/best/sunset-cruise-miami"],["Haulover sandbar","/best/haulover-sandbar-yacht-miami"],["Last minute tables","/best/last-minute-restaurant-reservations-miami"],["Hard to book restaurants","/best/hard-to-book-restaurants-miami"],["Dinner parties","/best/dinner-party-restaurants-miami"],["Best restaurants","/best/best-restaurants-miami"]])}
-      {col("Paris guides", [["Last minute tables","/best/last-minute-restaurant-reservations-paris"],["Hard to book restaurants","/best/hard-to-book-restaurants-paris"],["Best restaurants","/best/best-restaurants-paris"],["Italian restaurants","/best/italian-restaurants-paris"],["Japanese restaurants","/best/japanese-restaurants-paris"],["Car rental","/city/paris/exotic-cars"]])}
-      {col("Alfred", [["About","/about"],["How it works","/how-it-works"],["Membership","/pricing"],["For business","/business"],["Contact","/contact"],["iPhone app",appStoreUrl()],["Instagram","https://www.instagram.com/askalfred.app"],["TikTok","https://www.tiktok.com/@alfred.app"]])}
+    <nav className="al-foot-big" aria-label="Catalog">{links([["Yachts","/catalog/yachts"],["Restaurants","/catalog/dining"],["Hotels","/catalog/hotels"],["Cars","/catalog/exotic-cars"],["Nightlife","/catalog/nightlife"],["Wellness","/catalog/wellness"],["Private jets","/catalog/jets"]])}</nav>
+    <nav className="al-foot-city" aria-label="Cities">{links(CITIES.map(function(c){ return [c.name, "/city/" + c.slug]; }))}</nav>
+    <div className="al-foot-more">
+      {fold("Miami guides", [["Monthly car rentals","/best/monthly-car-rental-miami"],["Yacht rental prices","/best/yacht-rental-miami-prices"],["Valentine's Day","/best/valentines-day-miami"],["Birthday on a yacht","/best/birthday-yacht-party-miami"],["Sunset cruise","/best/sunset-cruise-miami"],["Haulover sandbar","/best/haulover-sandbar-yacht-miami"],["Last minute tables","/best/last-minute-restaurant-reservations-miami"],["Hard to book restaurants","/best/hard-to-book-restaurants-miami"],["Dinner parties","/best/dinner-party-restaurants-miami"],["Best restaurants","/best/best-restaurants-miami"]])}
+      {fold("Paris guides", [["Last minute tables","/best/last-minute-restaurant-reservations-paris"],["Hard to book restaurants","/best/hard-to-book-restaurants-paris"],["Best restaurants","/best/best-restaurants-paris"],["Italian restaurants","/best/italian-restaurants-paris"],["Japanese restaurants","/best/japanese-restaurants-paris"],["Car rental","/city/paris/exotic-cars"]])}
+      {fold("About Alfred", [["About","/about"],["How it works","/how-it-works"],["Membership","/pricing"],["For business","/business"],["Contact","/contact"],["iPhone app",appStoreUrl()]])}
     </div>
     <Wordmark/>
-    <div className="al-legal"><span>© {new Date().getFullYear()} Alfred Concierge Inc.</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+    <div className="al-legal"><span>© {new Date().getFullYear()} Alfred Concierge Inc.</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a className="end" href="https://www.instagram.com/askalfred.app">Instagram</a><a href="https://www.tiktok.com/@alfred.app">TikTok</a></div>
   </div></footer>;
 }
