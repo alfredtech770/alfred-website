@@ -1,21 +1,28 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import SEOHead from "../components/SEOHead";
 import { supabase } from "../lib/supabase";
+import AdminShell, { AlfredMark } from "./admin/AdminShell";
+import AdminHome from "./admin/AdminHome";
+import AdminPlaces from "./admin/AdminPlaces";
+import AdminMoney from "./admin/AdminMoney";
+import AdminMemberships from "./admin/AdminMemberships";
 
 /* ═══ Admin Supabase Client (browser-safe key; RLS must enforce access) ═══ */
 var SUPA_URL = import.meta.env.VITE_SUPABASE_URL || "https://fbdgbnnkgyljehtccgaq.supabase.co";
 var SUPA_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZiZGdibm5rZ3lsamVodGNjZ2FxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjY3NjA5MzgsImV4cCI6MjA4MjMzNjkzOH0.NmlSkGMDZ-DmhV0bmSCFPQmuFNo4E5H-Sz1cjRyYs8Q";
 
 /* ═══ Design Tokens ═══ */
+/* Big bold text takes the wide Archivo of the website, everything else the system font. */
 var sf = function(size, weight){
-  return {fontFamily:"-apple-system,'SF Pro Display','Helvetica Neue',sans-serif", fontSize:size, fontWeight:weight||400, WebkitFontSmoothing:"antialiased"};
+  var wide = size>=17 && weight>=600;
+  return {fontFamily:wide?"var(--wide)":"-apple-system,'SF Pro Text','Helvetica Neue',sans-serif", fontStretch:wide?"114%":"100%",
+    fontSize:Math.max(size,11.5), fontWeight:wide?500:weight||400, WebkitFontSmoothing:"antialiased"};
 };
 var C = {
-  bg:"#09090B", bg2:"#0F0F12", el:"#18181B", srf:"#1F1F23", bd:"#2C2C31", bd2:"#3F3F46",
-  s1:"#F4F4F5", s2:"#E4E4E7", s3:"#D4D4D8", s4:"#A1A1AA",
-  s5:"#71717A", s6:"#52525B", s7:"#3F3F46",
-  gn:"#34C759", rd:"#FF3B30", gd:"#ECECEF", bl:"#007AFF", or:"#FF9500",
-  gdGrad:"linear-gradient(135deg,#F4F4F5 0%,#B8B8BF 50%,#F4F4F5 100%)"
+  bg:"#0A0A0B", bg2:"#0F0F11", el:"#161618", srf:"#1D1D20", bd:"#2A2A2D", bd2:"#46464A",
+  s1:"#F6F5F1", s2:"#EFEEEA", s3:"#CFCECA", s4:"#ABAAA7",
+  s5:"#949390", s6:"#868583", s7:"#46464A",
+  gn:"#5BD08A", rd:"#FF7B6E", gd:"#EFEEEA", bl:"#9CC2FF", or:"#F2B45C"
 };
 
 /* Slack webhook URLs must never be exposed through VITE_ variables. Admin
@@ -93,7 +100,7 @@ var CATS = [
       {k:"closed_weekdays",l:"Closed Weekdays (date validation)",t:"weekdays",wide:true},
       {k:"closed_months",l:"Closed Months (seasonal)",t:"months",wide:true},
       {k:"category",l:"Primary Category",t:"select",opts:["restaurant","cafe","brunch","bakery","beach_club","bar","lounge"]},
-      {k:"categories",l:"Categories (multiple — a venue can be several: breakfast, lunch, bar…)",t:"multiselect",wide:true,opts:["restaurant","breakfast","lunch","dinner","brunch","cafe","bakery","bar","beach_club","lounge","late_night","dessert","cocktails"]},
+      {k:"categories",l:"Categories (multiple, a venue can be several: breakfast, lunch, bar…)",t:"multiselect",wide:true,opts:["restaurant","breakfast","lunch","dinner","brunch","cafe","bakery","bar","beach_club","lounge","late_night","dessert","cocktails"]},
       {k:"chef_name",l:"Chef Name",t:"text"},
       {k:"alfred_note",l:"Alfred Note",t:"textarea",wide:true},
       {k:"alfred_tip",l:"Alfred Tip",t:"textarea",wide:true},
@@ -284,7 +291,7 @@ var CATS = [
       {k:"tag",l:"Tag",t:"select",opts:["F1","Tennis","Racing","Nightlife","Football","Yachting","Golf","Festival"]},
       {k:"date",l:"Date (free text)",t:"text"},
       {k:"city",l:"City (blank = shows in all cities)",t:"select",opts:["Paris","Miami","Ibiza","Saint-Tropez","Mykonos","New York","London","Monaco","Madrid"]},
-      {k:"end_date",l:"End Date (YYYY-MM-DD — auto-hides after this date)",t:"text"},
+      {k:"end_date",l:"End Date (YYYY-MM-DD, auto-hides after this date)",t:"text"},
       {k:"location",l:"Location",t:"text"},
       {k:"venue",l:"Venue / Hospitality",t:"text",wide:true},
       {k:"description",l:"Description",t:"textarea",wide:true},
@@ -305,7 +312,7 @@ var CATS = [
       {k:"full_name",l:"Name",t:"text"},
       {k:"phone",l:"Phone / WhatsApp",t:"text"},
       {k:"requested_tier",l:"Tier",t:"text"},
-      {k:"status",l:"Status — set to “approved” to grant the tier",t:"select",opts:["pending","approved","declined"]},
+      {k:"status",l:"Status, set to “approved” to grant the tier",t:"select",opts:["pending","approved","declined"]},
       {k:"note",l:"Note (internal)",t:"textarea",wide:true},
       {k:"created_at",l:"Requested At",t:"text"},
     ]
@@ -317,7 +324,7 @@ var btn = function(bg,color,opts){
   return {
     padding:(opts&&opts.sm)?"6px 12px":"10px 18px",
     background:bg||C.srf,border:"1px solid "+(opts&&opts.bd||C.bd),
-    borderRadius:(opts&&opts.sm)?8:10,...sf((opts&&opts.sm)?12:14,(opts&&opts.sm)?500:600),
+    borderRadius:99,...sf((opts&&opts.sm)?12:14,(opts&&opts.sm)?500:600),
     color:color||C.s3,cursor:"pointer",transition:"all 0.15s",
     display:"inline-flex",alignItems:"center",gap:6,whiteSpace:"nowrap",
     ...(opts&&opts.extra||{})
@@ -365,50 +372,30 @@ function AuthGate({onAuth}){
     onAuth();
   }
 
-  var inputStyle={width:"100%",boxSizing:"border-box",background:C.srf,border:"1px solid "+(err?C.rd:C.bd),borderRadius:12,padding:"14px 16px",...sf(15),color:C.s1,outline:"none",marginBottom:err?8:16,transition:"border-color 0.2s"};
-  var submitStyle={width:"100%",padding:"14px",background:C.gd,border:"none",borderRadius:12,...sf(15,700),color:"#000",cursor:busy?"default":"pointer",opacity:busy?0.6:1,transition:"opacity 0.2s"};
-
   return(
-    <div style={{minHeight:"100vh",background:C.bg,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
-      <div style={{width:"100%",maxWidth:420,background:C.el,border:"1px solid "+C.bd,borderRadius:24,padding:"48px 40px"}}>
-        <div style={{textAlign:"center",marginBottom:36}}>
-          <div style={{...sf(12,700),letterSpacing:4,textTransform:"uppercase",background:C.gdGrad,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",marginBottom:16}}>ALFRED</div>
-          <h1 style={{...sf(28,600),color:C.s1,margin:0}}>Admin Portal</h1>
-          <p style={{...sf(14),color:C.s5,marginTop:10}}>{step==="email"?"Sign in with your approved admin email":"Enter the code sent to "+email}</p>
-        </div>
+    <div className="adm adm-gate">
+      <div className="adm-gate-pic"><img src="/img/hero-home.webp" alt=""/></div>
+      <div className="adm-gate-in">
+        <AlfredMark/>
+        <h1>{step==="email"?"Team sign in":"Your code"}</h1>
+        <p>{step==="email"?"We email you a code. Only approved addresses can enter.":"Sent to "+email}</p>
         {step==="email"?(
           <form onSubmit={sendCode}>
-            <input type="email" placeholder="you@alfredconcierge.app" value={email} autoFocus required
-              onChange={function(e){setEmail(e.target.value);setErr("");}} style={inputStyle}/>
-            {err&&<p style={{...sf(13),color:C.rd,marginBottom:12,textAlign:"center"}}>{err}</p>}
-            <button type="submit" disabled={busy} style={submitStyle}>{busy?"Sending…":"Email me a code"}</button>
+            <input type="email" aria-label="Email" autoComplete="email" placeholder="you@alfredconcierge.app" value={email} autoFocus required
+              onChange={function(e){setEmail(e.target.value);setErr("");}}/>
+            {err&&<p className="err" role="alert">{err}</p>}
+            <button type="submit" className="adm-btn white" disabled={busy}>{busy?"Sending":"Email me a code"}</button>
           </form>
         ):(
           <form onSubmit={verify}>
-            <input type="text" inputMode="numeric" autoComplete="one-time-code" placeholder="6-digit code" value={code} autoFocus required
-              onChange={function(e){setCode(e.target.value);setErr("");}} style={{...inputStyle,letterSpacing:6,textAlign:"center",...sf(20,600)}}/>
-            {err&&<p style={{...sf(13),color:C.rd,marginBottom:12,textAlign:"center"}}>{err}</p>}
-            <button type="submit" disabled={busy} style={submitStyle}>{busy?"Verifying…":"Sign In"}</button>
-            <button type="button" onClick={function(){setStep("email");setCode("");setErr("");}}
-              style={{width:"100%",marginTop:12,background:"none",border:"none",...sf(13),color:C.s5,cursor:"pointer"}}>← Use another email</button>
+            <input type="text" className="code" aria-label="Code" inputMode="numeric" autoComplete="one-time-code" placeholder="Code" value={code} autoFocus required
+              onChange={function(e){setCode(e.target.value);setErr("");}}/>
+            {err&&<p className="err" role="alert">{err}</p>}
+            <button type="submit" className="adm-btn white" disabled={busy}>{busy?"Checking":"Sign in"}</button>
+            <button type="button" className="adm-link" onClick={function(){setStep("email");setCode("");setErr("");}}>Use another email</button>
           </form>
         )}
       </div>
-    </div>
-  );
-}
-
-/* ═══ Stat Card ═══ */
-function StatCard({label,value,icon,color}){
-  return(
-    <div style={{background:C.el,border:"1px solid "+C.bd,borderRadius:16,padding:"20px 24px",flex:"1 1 180px",minWidth:160}}>
-      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}}>
-        <span style={{...sf(12,600),color:C.s5,letterSpacing:1,textTransform:"uppercase"}}>{label}</span>
-        <div style={{width:36,height:36,borderRadius:10,background:(color||C.gd)+"15",display:"flex",alignItems:"center",justifyContent:"center"}}>
-          <Icon name={icon} size={18} color={color||C.gd}/>
-        </div>
-      </div>
-      <div style={{...sf(32,700),color:C.s1,letterSpacing:-1}}>{value}</div>
     </div>
   );
 }
@@ -503,7 +490,7 @@ function ContactsView({onOpenChat}){
     <div>
       <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",gap:12,marginBottom:20,flexWrap:"wrap"}}>
         <div>
-          <h2 style={{...sf(24,600),color:C.s1,margin:0}}>WhatsApp contacts ({rows.length})</h2>
+          <h2 className="adm-h" style={{margin:0}}>WhatsApp contacts ({rows.length})</h2>
           <p style={{...sf(13),color:C.s5,margin:"6px 0 0"}}>{fresh} new in the last 7 days · {members} already have an app account</p>
         </div>
         <button onClick={exportCsv} disabled={!filtered.length} style={btn(C.gd,"#000")}>Download list</button>
@@ -571,10 +558,12 @@ function ContactsView({onOpenChat}){
 }
 
 /* ═══ WhatsApp Inbox ═══ */
-function InboxView({initialPhone}){
+function InboxView({initialPhone,initialFilter,paused,onChanged}){
   var [msgs,setMsgs]=useState([]);
   var [users,setUsers]=useState([]);
   var [contactNames,setContactNames]=useState({});
+  var [contactStatus,setContactStatus]=useState({});
+  var [show,setShow]=useState(initialFilter||"all");
   var [loading,setLoading]=useState(true);
   var [activePhone,setActivePhone]=useState(initialPhone||null);
   var [draft,setDraft]=useState("");
@@ -602,9 +591,9 @@ function InboxView({initialPhone}){
       .select("id,user_id,phone,direction,kind,body,status,created_at").order("created_at",{ascending:false}).order("id");});
     var u=await fetchAllRows(function(){return supabase.from("users")
       .select("id,first_name,last_name,whatsapp_country_code,whatsapp_number").order("id");});
-    var c=await fetchAllRows(function(){return supabase.from("whatsapp_contacts").select("phone,name").order("phone");});
-    var names={}; c.rows.forEach(function(x){if(x.name)names[x.phone]=x.name;});
-    setContactNames(names);
+    var c=await fetchAllRows(function(){return supabase.from("whatsapp_contacts").select("phone,name,status").order("phone");});
+    var names={},states={}; c.rows.forEach(function(x){if(x.name)names[x.phone]=x.name;states[x.phone]=x.status;});
+    setContactNames(names); setContactStatus(states);
     setMsgs(m.rows.slice().reverse()); setUsers(u.rows); setLoading(false);
   }
   useEffect(function(){
@@ -626,7 +615,7 @@ function InboxView({initialPhone}){
   // Group into conversations keyed by phone.
   var convos={};
   msgs.forEach(function(m){
-    if(!m.phone)return;
+    if(!m.phone||m.kind==="ezi_lead_alert")return;
     if(!convos[m.phone])convos[m.phone]={phone:m.phone,items:[],last:null,lastInbound:null,name:null,uid:null};
     var c=convos[m.phone];
     c.items.push(m);
@@ -639,7 +628,20 @@ function InboxView({initialPhone}){
     return c;
   }).sort(function(a,b){return new Date(b.last.created_at)-new Date(a.last.created_at);});
 
+  // Same rule as the number on the home page: the client wrote last and the chat is not closed.
+  function isWaiting(c){return c.last.direction==="inbound"&&contactStatus[c.phone]!=="closed";}
+  var off={}; paused.forEach(function(p){off[p]=true;});
+  async function setStatus(phone,status){
+    var before=contactStatus[phone];
+    setContactStatus(function(p){return {...p,[phone]:status};});
+    var r=await supabase.from("whatsapp_contacts").update({status:status,updated_at:new Date().toISOString()}).eq("phone",phone).select("phone");
+    if(r.error||!(r.data||[]).length){setContactStatus(function(p){return {...p,[phone]:before};});setSendMsg("Could not save the status: "+(r.error?r.error.message:"no access"));return;}
+    onChanged&&onChanged();
+  }
+
   var filtered=convoList.filter(function(c){
+    if(show==="waiting"&&!isWaiting(c))return false;
+    if(show==="off"&&!off[c.phone])return false;
     if(!search)return true;
     var q=search.toLowerCase();
     return ((c.name||"")+" "+c.phone+" "+(c.last.body||"")).toLowerCase().indexOf(q)>=0;
@@ -668,9 +670,9 @@ function InboxView({initialPhone}){
       if(resp.ok&&d.ok){
         setDraft(""); load();
       } else if(d.reason==="missing_env"||d.skipped){
-        setSendMsg("WhatsApp isn't fully connected yet (pending business verification) — the message wasn't sent. It will work once WhatsApp goes live.");
+        setSendMsg("WhatsApp is not connected, the message was not sent.");
       } else if(d.error==="outside_window"){
-        setSendMsg("Outside the 24-hour window — you'll need to send an approved template to re-open this chat.");
+        setSendMsg("Not sent: more than 24 hours since their last message. Answer from Slack.");
       } else {
         setSendMsg("Couldn't send: "+(d.detail||d.error||("HTTP "+resp.status)));
       }
@@ -686,20 +688,25 @@ function InboxView({initialPhone}){
     return Math.floor(s/86400)+"d";
   }
   var kindLabel={welcome:"Welcome",booking_confirmation:"Confirmation",booking_reminder:"Reminder",
-    verification:"Code",auto_ack:"Auto-reply",agent_reply:"You",post_visit_checkin:"Check-in",campaign:"Offer"};
+    verification:"Code",auto_ack:"Auto-reply",agent_reply:"Admin",team_slack:"Team, from Slack",concierge_ai:"Alfred AI",post_visit_checkin:"Check-in",campaign:"Offer"};
 
   if(loading)return <div style={{padding:"60px",textAlign:"center",color:C.s5}}>Loading conversations…</div>;
 
   return(
     <div>
       <div style={{display:"flex",alignItems:"baseline",gap:12,marginBottom:16,flexWrap:"wrap"}}>
-        <h2 style={{...sf(24,600),color:C.s1,margin:0}}>WhatsApp Inbox</h2>
+        <h2 className="adm-h" style={{margin:0}}>Messages</h2>
         <span style={{...sf(12),color:C.s5}}>{convoList.length} conversation{convoList.length===1?"":"s"}</span>
       </div>
 
-      <div style={{display:"flex",gap:16,height:"calc(100vh - 200px)",minHeight:480}}>
+      <div className="adm-chips" role="group" aria-label="Show" style={{marginBottom:14}}>
+        {[["all","All",convoList.length],["waiting","No reply yet",convoList.filter(isWaiting).length],["off","AI is off",convoList.filter(function(c){return off[c.phone];}).length]].map(function(f){
+          return <button key={f[0]} type="button" className="adm-chip" aria-pressed={show===f[0]} onClick={function(){setShow(f[0]);}}>{f[1]} · {f[2]}</button>;
+        })}
+      </div>
+      <div className={"adm-inbox"+(active?" open":"")}>
         {/* ── Conversation list ── */}
-        <div style={{width:320,flexShrink:0,background:C.el,border:"1px solid "+C.bd,borderRadius:16,
+        <div className="list" style={{background:C.el,borderRadius:14,
           display:"flex",flexDirection:"column",overflow:"hidden"}}>
           <div style={{padding:12,borderBottom:"1px solid "+C.bd}}>
             <input value={search} onChange={function(e){setSearch(e.target.value);}} placeholder="Search chats…"
@@ -726,18 +733,18 @@ function InboxView({initialPhone}){
                     </div>
                     <div style={{...sf(11),color:inbound?C.s3:C.s5,overflow:"hidden",textOverflow:"ellipsis",
                       whiteSpace:"nowrap",marginTop:2}}>
-                      {c.last.direction==="outbound"?"↩ ":""}{c.last.body||"—"}</div>
+                      {c.last.direction==="outbound"?"↩ ":""}{c.last.body||"-"}</div>
                   </div>
                 </div>
               );
             })}
             {!filtered.length&&<p style={{...sf(12),color:C.s5,padding:16,textAlign:"center"}}>
-              No conversations yet. They'll appear here when members message your WhatsApp line.</p>}
+              {search||show!=="all"?"Nothing here.":"No conversations yet."}</p>}
           </div>
         </div>
 
         {/* ── Thread ── */}
-        <div style={{flex:1,background:C.el,border:"1px solid "+C.bd,borderRadius:16,
+        <div className="thread" style={{flex:1,minWidth:0,background:C.el,borderRadius:14,
           display:"flex",flexDirection:"column",overflow:"hidden"}}>
           {!active?(
             <div style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",...sf(13),color:C.s5}}>
@@ -745,9 +752,17 @@ function InboxView({initialPhone}){
             </div>
           ):(
             <>
-              <div style={{padding:"14px 18px",borderBottom:"1px solid "+C.bd}}>
-                <div style={{...sf(14,600),color:C.s1}}>{active.name||("+"+active.phone)}</div>
-                <div style={{...sf(11),color:C.s5}}>+{active.phone}{active.name?"":" · unrecognised number"}</div>
+              <div style={{padding:"12px 16px",borderBottom:"1px solid "+C.bd,display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
+                <button type="button" className="adm-btn adm-back" onClick={function(){setActivePhone(null);}}>Back</button>
+                <div style={{flex:"1 1 140px",minWidth:0}}>
+                  <div style={{...sf(15,600),color:C.s1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{active.name||("+"+active.phone)}</div>
+                  <div style={{...sf(12.5),color:C.s5}}>+{active.phone}{off[active.phone]?" · AI is off, a person must reply":""}</div>
+                </div>
+                {contactStatus[active.phone]&&<select aria-label="Status of this client" value={contactStatus[active.phone]} onChange={function(e){setStatus(active.phone,e.target.value);}}
+                  style={{minHeight:40,padding:"0 12px",borderRadius:99,border:"1px solid "+C.bd2,background:C.srf,color:C.s2,...sf(13)}}>
+                  {CONTACT_STATUS.map(function(x){return <option key={x.v} value={x.v}>{x.l}</option>;})}
+                </select>}
+                <a className="adm-btn" href={"https://wa.me/"+active.phone} target="_blank" rel="noopener noreferrer">WhatsApp</a>
               </div>
 
               <div ref={threadRef} style={{flex:1,overflowY:"auto",padding:"16px 18px",display:"flex",flexDirection:"column",gap:8}}>
@@ -759,13 +774,13 @@ function InboxView({initialPhone}){
                         background:out?"rgba(228,228,231,0.16)":C.srf,
                         border:"1px solid "+(out?"rgba(228,228,231,0.25)":C.bd),
                         ...sf(13),color:C.s1,whiteSpace:"pre-wrap",wordBreak:"break-word"}}>
-                        {m.body||"—"}
+                        {m.body||"-"}
                       </div>
                       <div style={{...sf(9),color:C.s6,marginTop:3,textAlign:out?"right":"left",display:"flex",
                         gap:6,justifyContent:out?"flex-end":"flex-start"}}>
                         {kindLabel[m.kind]&&<span style={{color:C.s5}}>{kindLabel[m.kind]}</span>}
                         <span>{new Date(m.created_at).toLocaleString()}</span>
-                        {out&&<span style={{color:m.status==="failed"?C.rd:C.s6}}>· {m.status}</span>}
+                        {out&&<span style={{color:m.status==="failed"?C.rd:C.s6}}>· {m.status==="failed"?"not delivered":m.status}</span>}
                       </div>
                     </div>
                   );
@@ -776,15 +791,14 @@ function InboxView({initialPhone}){
               <div style={{borderTop:"1px solid "+C.bd,padding:12}}>
                 {!windowOpen&&(
                   <p style={{...sf(11),color:C.or,margin:"0 0 8px"}}>
-                    ⏳ Outside the 24-hour reply window. To message first, send an approved template
-                    (welcome, offer, etc.). Free-form replies re-enable once the member writes again.
+                    More than 24 hours since their last message, so WhatsApp blocks a normal reply from here. Answer from the client's Slack channel, it uses the approved template.
                   </p>
                 )}
                 {sendMsg&&<p style={{...sf(11),color:C.rd,margin:"0 0 8px"}}>{sendMsg}</p>}
                 <div style={{display:"flex",gap:8,alignItems:"flex-end"}}>
                   <textarea value={draft} onChange={function(e){setDraft(e.target.value);}}
                     onKeyDown={function(e){if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){send();}}}
-                    placeholder={windowOpen?"Type a reply…  (⌘/Ctrl+Enter to send)":"Reply window closed"}
+                    placeholder={windowOpen?"Type a reply":"Reply from Slack"}
                     disabled={!windowOpen||sending} rows={2}
                     style={{flex:1,resize:"none",padding:"10px 12px",borderRadius:12,border:"1px solid "+C.bd,
                       background:C.srf,color:C.s2,...sf(13),opacity:windowOpen?1:0.6}}/>
@@ -827,6 +841,7 @@ var REQ_STATUS={
 function RequestsView({onOpenChat}){
   var [intents,setIntents]=useState([]);
   var [replies,setReplies]=useState([]);
+  var [names,setNames]=useState({});
   var [users,setUsers]=useState([]);
   var [loading,setLoading]=useState(true);
   var [err,setErr]=useState(null);
@@ -844,7 +859,9 @@ function RequestsView({onOpenChat}){
       .gte("created_at",since).order("updated_at",{ascending:false}).limit(1000);
     if(i.error){setErr(i.error.message);setLoading(false);return;}
     var r=await supabase.from("whatsapp_messages").select("phone,kind,created_at")
-      .eq("direction","outbound").in("kind",TEAM_REPLY_KINDS).gte("created_at",since).limit(5000);
+      .eq("direction","outbound").in("kind",TEAM_REPLY_KINDS).gte("created_at",since).order("created_at",{ascending:false}).limit(1000);
+    var c=await fetchAllRows(function(){return supabase.from("whatsapp_contacts").select("phone,name").not("name","is",null).order("phone");});
+    var known={}; c.rows.forEach(function(x){known[x.phone]=x.name;}); setNames(known);
     var u=await supabase.from("users").select("id,first_name,last_name");
     setIntents(i.data||[]); setReplies(r.data||[]); setUsers(u.data||[]); setErr(null); setLoading(false);
   }
@@ -865,7 +882,7 @@ function RequestsView({onOpenChat}){
     if(n)return n;
     var u=it.user_id?byUser[it.user_id]:null;
     if(u){n=((u.first_name||"")+" "+(u.last_name||"")).trim(); if(n)return n;}
-    return null;
+    return names[it.phone]||null;
   }
   function stateOf(it){
     if(it.booking_id)return "booked";
@@ -964,7 +981,7 @@ function RequestsView({onOpenChat}){
   return(
     <div>
       <div style={{display:"flex",alignItems:"baseline",gap:12,marginBottom:6,flexWrap:"wrap"}}>
-        <h2 style={{...sf(24,600),color:C.s1,margin:0}}>Requests</h2>
+        <h2 className="adm-h" style={{margin:0}}>Requests</h2>
         <span style={{...sf(12),color:C.s5}}>WhatsApp requests from the last 60 days · repeats of the same request are folded together</span>
       </div>
       {counts.waiting>0&&(
@@ -993,7 +1010,7 @@ function RequestsView({onOpenChat}){
         <div style={{flex:"1 1 520px",minWidth:0,background:C.el,border:"1px solid "+C.bd,borderRadius:16,overflow:"hidden"}}>
           {!shown.length&&(
             <p style={{...sf(13),color:C.s5,padding:28,textAlign:"center",margin:0}}>
-              {filter==="waiting"?"Nobody is waiting on the team right now. 👌":"No requests match."}
+              {filter==="waiting"?"Nobody is waiting on the team right now. ":"No requests match."}
             </p>
           )}
           {shown.map(function(r){
@@ -1074,7 +1091,7 @@ function RequestsView({onOpenChat}){
               )}
               {pl&&(
                 <div style={{marginTop:12,padding:"10px 12px",borderRadius:10,background:C.srf,border:"1px solid "+C.bd,...sf(12),color:C.s2}}>
-                  💳 Payment link {it.booking_id?"paid":"sent, not paid yet"}
+                  Payment link {it.booking_id?"paid":"sent, not paid yet"}
                   {pl.amount_cents?" · "+(String(pl.currency||"usd").toUpperCase())+" "+Math.round(pl.amount_cents/100).toLocaleString("en-US"):""}
                   {pl.created_by?" · by "+pl.created_by:""}
                 </div>
@@ -1105,7 +1122,7 @@ function RequestsView({onOpenChat}){
                       <div key={m.id} style={{alignSelf:out?"flex-end":"flex-start",maxWidth:"88%"}}>
                         <div style={{padding:"7px 11px",borderRadius:12,background:out?"rgba(228,228,231,0.16)":C.srf,
                           border:"1px solid "+(out?"rgba(228,228,231,0.25)":C.bd),...sf(12),color:C.s1,whiteSpace:"pre-wrap",wordBreak:"break-word"}}>
-                          {m.body||"—"}
+                          {m.body||"-"}
                         </div>
                         <div style={{...sf(9),color:C.s6,marginTop:2,textAlign:out?"right":"left"}}>{new Date(m.created_at).toLocaleString()}</div>
                       </div>
@@ -1203,7 +1220,7 @@ function GiftsView(){
         var r=l.data||{};
         setMsg({ok:true,text:"Sent to "+(r.notified||0)+" member(s) · "+(r.pushed||0)+" push notification(s) delivered."});
       } else {
-        setMsg({ok:true,text:"Draft saved — nobody notified yet."});
+        setMsg({ok:true,text:"Draft saved, nobody notified yet."});
       }
       setPicked({}); setMessage("");
       load();
@@ -1231,13 +1248,13 @@ function GiftsView(){
 
   return(
     <div>
-      <h2 style={{...sf(24,600),color:C.s1,margin:"0 0 6px"}}>Gift Drops</h2>
+      <h2 className="adm-h" style={{margin:"0 0 6px"}}>Gift Drops</h2>
       <p style={{...sf(12),color:C.s5,margin:"0 0 20px"}}>
         Hand-pick who receives a gift and how long they have to claim it. Everyone else never sees it.
       </p>
 
       {msg&&(
-        <div style={{background:msg.ok?"rgba(52,199,89,0.08)":"rgba(255,59,48,0.08)",
+        <div style={{background:msg.ok?"rgba(91,208,138,0.08)":"rgba(255,123,110,0.08)",
           border:"1px solid "+(msg.ok?C.gn:C.rd),borderRadius:12,padding:"12px 16px",marginBottom:18}}>
           <p style={{...sf(12),color:msg.ok?C.gn:C.rd,margin:0}}>{msg.text}</p>
         </div>
@@ -1407,8 +1424,9 @@ function PointsView(){
     setLoading(true);
     var t=await supabase.from("point_transactions").select("*").order("created_at",{ascending:false}).limit(1000);
     var b=await supabase.from("member_points").select("*").order("balance",{ascending:false});
-    var u=await supabase.from("users").select("id,email,full_name,tier");
-    setTx(t.data||[]); setBalances(b.data||[]); setUsers(u.data||[]);
+    var u=await supabase.from("users").select("id,email,first_name,last_name,tier");
+    setTx(t.data||[]); setBalances(b.data||[]);
+    setUsers((u.data||[]).map(function(x){return {...x,full_name:((x.first_name||"")+" "+(x.last_name||"")).trim()};}));
     var chk=await supabase.rpc("points_integrity_check");
     if(chk.error){setIssuesErr(chk.error.message||"Integrity check failed");setIssues(null);}
     else {setIssues(chk.data||[]);setIssuesErr("");}
@@ -1421,7 +1439,7 @@ function PointsView(){
   function who(id){
     var u=userById[id];
     if(!u)return {label:"(deleted user)",sub:String(id||"").slice(0,8),missing:true};
-    return {label:u.full_name||u.email||"—",sub:u.email||"",tier:u.tier};
+    return {label:u.full_name||u.email||"-",sub:u.email||"",tier:u.tier};
   }
 
   // Totals come from the ledger, not the cache — if they ever disagree the
@@ -1471,7 +1489,7 @@ function PointsView(){
   return(
     <div>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:12,marginBottom:20}}>
-        <h2 style={{...sf(24,600),color:C.s1,margin:0}}>Points & Loyalty</h2>
+        <h2 className="adm-h" style={{margin:0}}>Points & Loyalty</h2>
         <button onClick={load}
           style={{padding:"7px 14px",borderRadius:10,border:"1px solid "+C.bd,background:"none",...sf(12),color:C.s4,cursor:"pointer"}}>
           Re-run checks
@@ -1480,7 +1498,7 @@ function PointsView(){
 
       {/* ── Integrity tripwire ── */}
       <div style={{
-        background:issuesErr?C.el:(critical.length?"rgba(255,59,48,0.08)":(warnings.length?"rgba(255,149,0,0.07)":"rgba(52,199,89,0.07)")),
+        background:issuesErr?C.el:(critical.length?"rgba(255,123,110,0.08)":(warnings.length?"rgba(242,180,92,0.07)":"rgba(91,208,138,0.07)")),
         border:"1px solid "+(issuesErr?C.bd:(critical.length?C.rd:(warnings.length?C.or:C.gn))),
         borderRadius:16,padding:"18px 22px",marginBottom:20
       }}>
@@ -1491,7 +1509,7 @@ function PointsView(){
           </div>
         ):(!issues||issues.length===0)?(
           <div>
-            <p style={{...sf(14,600),color:C.gn,margin:0}}>✓ Ledger reconciles — no anomalies</p>
+            <p style={{...sf(14,600),color:C.gn,margin:0}}>✓ Ledger reconciles, no anomalies</p>
             <p style={{...sf(12),color:C.s5,margin:"6px 0 0"}}>
               Every balance equals the sum of that member's transactions. No phantom balances,
               no over-credited bookings, no duplicate welcome bonuses, no unattributed rows.
@@ -1562,8 +1580,8 @@ function PointsView(){
           return(
             <div key={r.user_id} style={{display:"flex",alignItems:"center",gap:12,padding:"10px 18px",borderTop:ix?"1px solid "+C.bd:"none"}}>
               <span style={{...sf(11),color:C.s6,width:20}}>{ix+1}</span>
-              <span style={{...sf(13),color:w.missing?C.rd:C.s2,flex:1}}>{w.label}</span>
-              <span style={{...sf(11),color:C.s5,flex:1}}>{w.sub}</span>
+              <span style={{...sf(13),color:w.missing?C.rd:C.s2,flex:1,minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{w.label}</span>
+              <span style={{...sf(11),color:C.s5,flex:1,minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{w.sub}</span>
               <span style={{...sf(11),color:C.s5}}>earned {(r.lifetime_earned||0).toLocaleString()}</span>
               <span style={{...sf(13,600),color:C.gd,minWidth:90,textAlign:"right"}}>{(r.balance||0).toLocaleString()} pts</span>
             </div>
@@ -1606,7 +1624,7 @@ function PointsView(){
                 <span style={{...sf(12,600),color:(r.delta||0)>0?C.gn:C.rd,width:80,textAlign:"right"}}>
                   {(r.delta||0)>0?"+":""}{(r.delta||0).toLocaleString()}
                 </span>
-                <span style={{...sf(11),color:C.s5,flex:2,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{r.description||"—"}</span>
+                <span style={{...sf(11),color:C.s5,flex:2,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{r.description||"-"}</span>
                 <span style={{...sf(10),color:r.source?C.s5:C.or,width:130}}>{r.source||"unattributed"}</span>
               </div>
             );
@@ -1617,221 +1635,9 @@ function PointsView(){
 
       {/* ── Earn rates reference ── */}
       <p style={{...sf(11),color:C.s6,marginTop:14}}>
-        Earn rates — Dining 100 · Wellness 300 · Nightlife 300 · Cars 1,000 · Yachts 1,000 · Hotels 1,000.
-        Membership welcome — Gold 2,500 · Platinum 10,000 · Centurion 25,000 (once per tier, trials excluded).
+        Earn rates, Dining 100 · Wellness 300 · Nightlife 300 · Cars 1,000 · Yachts 1,000 · Hotels 1,000.
+        Membership welcome, Gold 2,500 · Platinum 10,000 · Centurion 25,000 (once per tier, trials excluded).
       </p>
-    </div>
-  );
-}
-
-function DashboardView({counts,onNav}){
-  var [analytics,setAnalytics]=useState({users:0,bookings:[],recentBookings:[],totalCommission:0,totalGross:0,monthCommission:0,monthGross:0,confirmedBookings:0,cancelledBookings:0,avgPartySize:0,topRestaurants:[],citySplit:{},byCategory:{}});
-
-  useEffect(function(){
-    async function load(){
-      var {data:bookings}=await supabase.from("bookings").select("*").order("created_at",{ascending:false});
-      var {data:users}=await supabase.from("users").select("*").order("created_at",{ascending:false});
-      bookings=bookings||[];users=users||[];
-
-      var totalCommission=0,totalGross=0,monthCommission=0,monthGross=0;
-      var now=new Date();
-      var monthStart=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-01";
-      var nextMonthStart=(now.getMonth()===11?(now.getFullYear()+1):now.getFullYear())+"-"+String((now.getMonth()+2-1)%12+1).padStart(2,"0")+"-01";
-      var byCategory={}; // {svc:{count,commission,gross}}
-      bookings.forEach(function(b){
-        var c=Number(b.commission_amount)||0;
-        var g=Number(b.gross_amount)||0;
-        totalCommission+=c;totalGross+=g;
-        if(b.reservation_date&&b.reservation_date>=monthStart&&b.reservation_date<nextMonthStart){
-          monthCommission+=c;monthGross+=g;
-        }
-        var cat=b.service_type||"Dining";
-        if(!byCategory[cat])byCategory[cat]={count:0,commission:0,gross:0};
-        byCategory[cat].count++;byCategory[cat].commission+=c;byCategory[cat].gross+=g;
-      });
-      var confirmed=bookings.filter(function(b){return b.status==="confirmed"||b.status==="completed";}).length;
-      var cancelled=bookings.filter(function(b){return b.status==="cancelled"||b.status==="no_show";}).length;
-      var avgParty=bookings.length?Math.round(bookings.reduce(function(s,b){return s+(b.party_size||0);},0)/bookings.length*10)/10:0;
-
-      var restCount={};
-      bookings.forEach(function(b){if(b.restaurant_name){restCount[b.restaurant_name]=(restCount[b.restaurant_name]||0)+1;}});
-      var topRestaurants=Object.entries(restCount).sort(function(a,b){return b[1]-a[1];}).slice(0,5);
-
-      var citySplit={};
-      bookings.forEach(function(b){if(b.city){citySplit[b.city]=(citySplit[b.city]||0)+1;}});
-
-      setAnalytics({users:users.length,bookings:bookings,recentBookings:bookings.slice(0,5),totalCommission:totalCommission,totalGross:totalGross,monthCommission:monthCommission,monthGross:monthGross,confirmedBookings:confirmed,cancelledBookings:cancelled,avgPartySize:avgParty,topRestaurants:topRestaurants,citySplit:citySplit,byCategory:byCategory,usersList:users});
-    }
-    load();
-  },[]);
-
-  var a=analytics;
-  var monthLabel=new Date().toLocaleDateString("en-US",{month:"long",year:"numeric"});
-  var avgCommission=a.bookings.length?a.totalCommission/a.bookings.length:0;
-  var categoryRows=Object.keys(a.byCategory).map(function(k){return {k:k,count:a.byCategory[k].count,commission:a.byCategory[k].commission,gross:a.byCategory[k].gross};}).sort(function(x,y){return y.commission-x.commission||y.count-x.count;});
-  var maxCatCommission=categoryRows.reduce(function(m,r){return Math.max(m,r.commission);},1);
-
-  return(
-    <div>
-      <h2 style={{...sf(24,600),color:C.s1,marginBottom:8,marginTop:0}}>Dashboard</h2>
-      <p style={{...sf(14),color:C.s5,marginBottom:28}}>Alfred Admin — real-time platform overview</p>
-
-      {/* Revenue Row (highlighted) */}
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:12,marginBottom:16}}>
-        <RevCard label="Revenue (Commission)" value={money(a.totalCommission)} sub={a.bookings.length+" booking"+(a.bookings.length!==1?"s":"")+" all-time"} color={C.gd} hi/>
-        <RevCard label="Gross Booking Value" value={money(a.totalGross)} sub={"Avg "+money(avgCommission)+" commission/booking"} color={C.bl}/>
-        <RevCard label={"This Month — "+monthLabel.split(" ")[0]} value={money(a.monthCommission)} sub={"of "+money(a.monthGross)+" gross"} color={C.gn}/>
-        <button onClick={function(){onNav("bookings");}} style={{background:C.el,border:"1px dashed "+C.bd2,borderRadius:14,padding:"16px 18px",cursor:"pointer",textAlign:"left",transition:"all 0.15s"}}
-          onMouseEnter={function(e){e.currentTarget.style.borderColor=C.gd;}}
-          onMouseLeave={function(e){e.currentTarget.style.borderColor=C.bd2;}}>
-          <p style={{...sf(11,600),color:C.s5,letterSpacing:0.8,textTransform:"uppercase",margin:"0 0 8px"}}>Bookings & Revenue</p>
-          <p style={{...sf(20,700),color:C.gd,margin:0,display:"flex",alignItems:"center",gap:8}}>Open tab <Icon name="bookings" size={18} color={C.gd}/></p>
-          <p style={{...sf(11),color:C.s5,margin:"6px 0 0"}}>Filter, edit, export, add manual reservations</p>
-        </button>
-      </div>
-
-      {/* Top Stats Row */}
-      <div style={{display:"flex",flexWrap:"wrap",gap:16,marginBottom:24}}>
-        <StatCard label="Total Members" value={a.users} icon="clients" color={C.gd}/>
-        <StatCard label="Bookings" value={a.bookings.length} icon="bookings" color={C.bl}/>
-        <StatCard label="Confirmed / Completed" value={a.confirmedBookings} icon="check" color={C.gn}/>
-        <StatCard label="Cancelled / No-show" value={a.cancelledBookings} icon="close" color={C.rd}/>
-        <StatCard label="Avg Party" value={a.avgPartySize} icon="clients" color={C.or}/>
-      </div>
-
-      {/* Revenue by Category */}
-      {categoryRows.length>0&&(
-        <div style={{background:C.el,border:"1px solid "+C.bd,borderRadius:16,padding:"20px 24px",marginBottom:24}}>
-          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:14}}>
-            <h3 style={{...sf(15,600),color:C.s2,margin:0}}>Revenue by Category</h3>
-            <span style={{...sf(11),color:C.s5}}>{money(a.totalCommission)} total commission</span>
-          </div>
-          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:14}}>
-            {categoryRows.map(function(r){
-              var meta=svcMeta(r.k);
-              var pct=maxCatCommission?r.commission/maxCatCommission*100:0;
-              return(
-                <div key={r.k}>
-                  <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:6}}>
-                    <span style={{...sf(12,500),color:C.s2,display:"flex",alignItems:"center",gap:6}}>
-                      <Icon name={meta.icon} size={13} color={meta.color}/>{meta.label}
-                      <span style={{...sf(10),color:C.s5}}>({r.count})</span>
-                    </span>
-                    <span style={{...sf(13,700),color:C.gd}}>{money(r.commission)}</span>
-                  </div>
-                  <div style={{height:6,background:C.srf,borderRadius:3,overflow:"hidden"}}>
-                    <div style={{height:"100%",width:pct+"%",background:meta.color,borderRadius:3,transition:"width 0.4s"}}/>
-                  </div>
-                  {r.gross>0&&<p style={{...sf(10),color:C.s5,margin:"3px 0 0"}}>{money(r.gross)} gross</p>}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Inventory Stats */}
-      <div style={{display:"flex",flexWrap:"wrap",gap:16,marginBottom:32}}>
-        <StatCard label="Restaurants" value={counts.restaurants||0} icon="restaurant" color={C.gn}/>
-        <StatCard label="Yachts" value={counts.yachts||0} icon="yacht" color={C.bl}/>
-        <StatCard label="Wellness" value={counts.wellness||0} icon="wellness" color={C.or}/>
-        <StatCard label="Cars" value={counts.cars||0} icon="car" color={C.rd}/>
-        <StatCard label="Activities" value={counts.activities||0} icon="activities" color={C.gd}/>
-      </div>
-
-      {/* Two Column Layout */}
-      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20,marginBottom:32}}>
-        {/* Recent Bookings */}
-        <div style={{background:C.el,border:"1px solid "+C.bd,borderRadius:16,padding:"20px 24px",gridColumn:window.innerWidth<=768?"1/-1":"auto"}}>
-          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:16}}>
-            <h3 style={{...sf(15,600),color:C.s2,margin:0}}>Recent Bookings</h3>
-            <button onClick={function(){onNav("bookings");}} style={{...sf(12,500),color:C.gd,background:"none",border:"none",cursor:"pointer"}}>View All</button>
-          </div>
-          {a.recentBookings.length===0?<p style={{...sf(13),color:C.s5}}>No bookings yet</p>:
-          a.recentBookings.map(function(b,i){
-            var sc={confirmed:C.gn,completed:C.s2,cancelled:C.rd,pending:C.or,requested:C.bl,no_show:"#8E8E93"}[b.status]||C.s5;
-            var meta=svcMeta(b.service_type);
-            return(
-              <div key={b.id||i} style={{display:"flex",alignItems:"center",gap:10,padding:"10px 0",borderBottom:i<a.recentBookings.length-1?"1px solid "+C.bd:"none"}}>
-                <div title={meta.label} style={{width:28,height:28,borderRadius:8,background:meta.color+"15",display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
-                  <Icon name={meta.icon} size={13} color={meta.color}/>
-                </div>
-                <div style={{minWidth:0,flex:1,overflow:"hidden"}}>
-                  <p style={{...sf(13,500),color:C.s2,margin:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{b.restaurant_name}</p>
-                  <p style={{...sf(11),color:C.s5,margin:"2px 0 0",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{b.reservation_date} · {b.party_size||1} {b.party_size===1?"guest":"guests"}{b.city?" · "+b.city:""}</p>
-                </div>
-                {b.commission_amount?<span style={{...sf(12,700),color:C.gd,flexShrink:0,whiteSpace:"nowrap"}}>{money(b.commission_amount)}</span>:null}
-                <span style={{...sf(11,600),padding:"3px 10px",borderRadius:20,background:sc+"15",color:sc,textTransform:"capitalize",flexShrink:0,whiteSpace:"nowrap"}}>{(b.status||"pending").replace("_"," ")}</span>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Top Venues & City Split */}
-        <div style={{background:C.el,border:"1px solid "+C.bd,borderRadius:16,padding:"20px 24px",gridColumn:window.innerWidth<=768?"1/-1":"auto"}}>
-          <h3 style={{...sf(15,600),color:C.s2,margin:"0 0 16px"}}>Top Booked Venues</h3>
-          {a.topRestaurants.length===0?<p style={{...sf(13),color:C.s5}}>No data yet</p>:
-          a.topRestaurants.map(function(t,i){
-            var maxCount=a.topRestaurants[0][1];
-            return(
-              <div key={t[0]} style={{marginBottom:12}}>
-                <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
-                  <span style={{...sf(13,500),color:C.s2}}>{t[0]}</span>
-                  <span style={{...sf(12,600),color:C.gd}}>{t[1]} booking{t[1]!==1?"s":""}</span>
-                </div>
-                <div style={{height:6,background:C.srf,borderRadius:3,overflow:"hidden"}}>
-                  <div style={{height:"100%",width:(t[1]/maxCount*100)+"%",background:C.gd,borderRadius:3,transition:"width 0.5s"}}/>
-                </div>
-              </div>
-            );
-          })}
-
-          <h3 style={{...sf(15,600),color:C.s2,margin:"24px 0 12px"}}>Bookings by City</h3>
-          <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
-            {Object.entries(a.citySplit).map(function(e){
-              return <div key={e[0]} style={{background:C.srf,border:"1px solid "+C.bd,borderRadius:10,padding:"8px 16px",textAlign:"center"}}>
-                <p style={{...sf(18,700),color:C.s1,margin:0}}>{e[1]}</p>
-                <p style={{...sf(11),color:C.s5,margin:"2px 0 0"}}>{e[0]}</p>
-              </div>;
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Recent Users */}
-      {a.usersList&&a.usersList.length>0&&(
-        <div style={{background:C.el,border:"1px solid "+C.bd,borderRadius:16,padding:"20px 24px",marginBottom:32}}>
-          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:16}}>
-            <h3 style={{...sf(15,600),color:C.s2,margin:0}}>Members</h3>
-            <button onClick={function(){onNav("clients");}} style={{...sf(12,500),color:C.gd,background:"none",border:"none",cursor:"pointer"}}>View All</button>
-          </div>
-          <div style={{display:"flex",gap:16,flexWrap:"wrap"}}>
-            {a.usersList.slice(0,6).map(function(u){
-              return <div key={u.id} style={{background:C.srf,border:"1px solid "+C.bd,borderRadius:12,padding:"12px 16px",minWidth:160,flex:"1 1 160px"}}>
-                <p style={{...sf(13,600),color:C.s1,margin:0}}>{(u.first_name||"")+" "+(u.last_name||"")}</p>
-                <p style={{...sf(11),color:C.s5,margin:"4px 0 0"}}>{u.email}</p>
-                <p style={{...sf(11),color:C.s4,margin:"2px 0 0"}}>{u.preferred_city||"No city"}{u.instagram_handle?" · @"+u.instagram_handle:""}</p>
-              </div>;
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Quick Actions */}
-      <h3 style={{...sf(16,600),color:C.s2,marginBottom:16}}>Quick Actions</h3>
-      <div style={{display:"flex",flexWrap:"wrap",gap:10}}>
-        {CATS.map(function(c){
-          return <button key={c.id} onClick={function(){onNav(c.id);}} style={btn(C.srf,C.s2,{bd:C.bd})}>
-            <Icon name={c.icon} size={16} color={C.gd}/> Manage {c.label}
-          </button>;
-        })}
-        <button onClick={function(){onNav("bookings");}} style={btn(C.srf,C.s2,{bd:C.bd})}>
-          <Icon name="bookings" size={16} color={C.gd}/> View Bookings
-        </button>
-        <button onClick={function(){onNav("images");}} style={btn(C.srf,C.s2,{bd:C.bd})}>
-          <Icon name="images" size={16} color={C.gd}/> Image Library
-        </button>
-      </div>
     </div>
   );
 }
@@ -2093,7 +1899,7 @@ function ImageGalleryManager({record,cat,onUpdate}){
                 {!isHero&&<button onClick={function(){setHero(url);}} style={{width:26,height:26,borderRadius:6,background:"rgba(228,228,231,0.3)",border:"none",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}} title="Set as hero">
                   <Icon name="star" size={14} color={C.gd}/>
                 </button>}
-                <button onClick={function(){removeImage(url);}} style={{width:26,height:26,borderRadius:6,background:"rgba(255,59,48,0.3)",border:"none",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}} title="Remove">
+                <button onClick={function(){removeImage(url);}} style={{width:26,height:26,borderRadius:6,background:"rgba(255,123,110,0.3)",border:"none",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}} title="Remove">
                   <Icon name="del" size={14} color={C.rd}/>
                 </button>
               </div>
@@ -2227,7 +2033,7 @@ function FieldInput({field,value,record,onChange}){
               var active=slots.indexOf(s)>=0;
               return <button key={s} type="button" onClick={function(){toggleSlot(s);}}
                 style={{padding:"6px 12px",borderRadius:8,border:"1px solid "+(active?C.gn+"60":C.bd),
-                  background:active?"rgba(52,199,89,0.12)":C.srf,...sf(12,active?600:400),
+                  background:active?"rgba(91,208,138,0.12)":C.srf,...sf(12,active?600:400),
                   color:active?C.gn:C.s5,cursor:"pointer",transition:"all 0.15s",minWidth:52,textAlign:"center"}}>
                 {s}
               </button>;
@@ -2259,7 +2065,7 @@ function FieldInput({field,value,record,onChange}){
     if(!Array.isArray(vip))vip=[];
     if(!bookable.length){
       return <p style={{...sf(12),color:C.s5,margin:0,padding:"10px 14px",border:"1px dashed "+C.bd,borderRadius:10}}>
-        Set "Available Booking Time Slots" first — VIP slots are chosen from that list.
+        Set "Available Booking Time Slots" first, VIP slots are chosen from that list.
       </p>;
     }
     function toggleVip(s){
@@ -2292,7 +2098,7 @@ function FieldInput({field,value,record,onChange}){
         <p style={{...sf(11),color:C.s5,marginTop:6}}>
           {vip.length===0
             ? "All slots are standard-priced"
-            : vip.length+" VIP slot"+(vip.length===1?"":"s")+" — charged at premium price"}
+            : vip.length+" VIP slot"+(vip.length===1?"":"s")+", charged at premium price"}
         </p>
       </div>
     );
@@ -2449,7 +2255,7 @@ function FieldInput({field,value,record,onChange}){
                 <div style={{display:"flex",gap:6}}>
                   <button type="button" onClick={function(){rMove(i,-1);}} title="Move up" style={{background:C.bg2,border:"1px solid "+C.bd,borderRadius:6,color:C.s4,cursor:"pointer",padding:"4px 9px"}}>↑</button>
                   <button type="button" onClick={function(){rMove(i,1);}} title="Move down" style={{background:C.bg2,border:"1px solid "+C.bd,borderRadius:6,color:C.s4,cursor:"pointer",padding:"4px 9px"}}>↓</button>
-                  <button type="button" onClick={function(){rDel(i);}} title="Remove room" style={{background:"rgba(255,59,48,0.12)",border:"1px solid rgba(255,59,48,0.35)",borderRadius:6,color:C.rd,cursor:"pointer",padding:"4px 10px",...sf(11,600)}}>Remove</button>
+                  <button type="button" onClick={function(){rDel(i);}} title="Remove room" style={{background:"rgba(255,123,110,0.12)",border:"1px solid rgba(255,123,110,0.35)",borderRadius:6,color:C.rd,cursor:"pointer",padding:"4px 10px",...sf(11,600)}}>Remove</button>
                 </div>
               </div>
             </div>
@@ -2481,7 +2287,7 @@ function FieldInput({field,value,record,onChange}){
                 <div key={i} style={{display:"flex",gap:8,alignItems:"center"}}>
                   <span style={{...sf(11,600),color:C.s5,width:16,textAlign:"right",flexShrink:0}}>{i+1}</span>
                   <input value={addr||""} onChange={function(e){updateAddr(i,e.target.value);}}
-                    placeholder={"Branch "+(i+1)+" — e.g. 123 Ocean Dr, Miami Beach"}
+                    placeholder={"Branch "+(i+1)+", e.g. 123 Ocean Dr, Miami Beach"}
                     style={{...inputStyle,flex:1}}
                     onFocus={function(e){e.target.style.borderColor=C.gd;}}
                     onBlur={function(e){e.target.style.borderColor=C.bd;}}/>
@@ -2553,7 +2359,7 @@ function EditModal({cat,record,onClose,onSave}){
   // Auto-save image fields immediately to DB so uploads don't require "Save Changes"
   async function handleImageAutoSave(updates){
     handleImageUpdate(updates);
-    if(!(record&&record.id))return; // new record — fall through to normal save
+    if(!(record&&record.id))return; // new record, fall through to normal save
     var payload={};
     Object.keys(updates).forEach(function(k){payload[k]=updates[k]===""?null:updates[k];});
     var {error}=await supabase.from(cat.table).update(payload).eq("id",record.id);
@@ -2589,7 +2395,7 @@ function EditModal({cat,record,onClose,onSave}){
         {/* Body */}
         <div style={{overflowY:"auto",padding:"20px 24px",flex:1}}>
           {tab==="details"?(
-            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
+            <div className="two-up" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
               {cat.fields.map(function(field){
                 return(
                   <div key={field.k} style={{gridColumn:field.wide?"1 / -1":"auto"}}>
@@ -2604,7 +2410,7 @@ function EditModal({cat,record,onClose,onSave}){
           ):(
             <ImageGalleryManager record={form} cat={cat} onUpdate={handleImageAutoSave}/>
           )}
-          {saveErr&&<p style={{...sf(13),color:C.rd,marginTop:12,padding:"10px 14px",background:"rgba(255,59,48,0.08)",borderRadius:10}}>{saveErr}</p>}
+          {saveErr&&<p style={{...sf(13),color:C.rd,marginTop:12,padding:"10px 14px",background:"rgba(255,123,110,0.08)",borderRadius:10}}>{saveErr}</p>}
         </div>
 
         {/* Footer */}
@@ -2632,7 +2438,7 @@ function DeleteModal({table,id,name,onCancel,onDone}){
   return(
     <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.8)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:1001,padding:16,backdropFilter:"blur(6px)"}}>
       <div style={{background:C.el,border:"1px solid "+C.bd,borderRadius:18,padding:"32px",width:"100%",maxWidth:380,textAlign:"center"}}>
-        <div style={{width:48,height:48,borderRadius:"50%",background:"rgba(255,59,48,0.1)",display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 16px"}}>
+        <div style={{width:48,height:48,borderRadius:"50%",background:"rgba(255,123,110,0.1)",display:"flex",alignItems:"center",justifyContent:"center",margin:"0 auto 16px"}}>
           <Icon name="del" size={24} color={C.rd}/>
         </div>
         <p style={{...sf(16,600),color:C.s1,marginBottom:8}}>Delete {name||"this record"}?</p>
@@ -2657,31 +2463,31 @@ function CellVal({col,row}){
   if(col==="time_slots"){
     var n=Array.isArray(v)?v.length:0;
     return n>0
-      ? <span style={{...sf(11,600),padding:"3px 10px",borderRadius:20,background:"rgba(52,199,89,0.1)",color:C.gn,letterSpacing:0.4}}>{n} slot{n===1?"":"s"}</span>
-      : <span style={{...sf(11,600),padding:"3px 10px",borderRadius:20,background:"rgba(255,149,0,0.10)",color:C.or,letterSpacing:0.4}}>Not set</span>;
+      ? <span style={{...sf(11,600),padding:"3px 10px",borderRadius:20,background:"rgba(91,208,138,0.1)",color:C.gn,letterSpacing:0.4}}>{n} slot{n===1?"":"s"}</span>
+      : <span style={{...sf(11,600),padding:"3px 10px",borderRadius:20,background:"rgba(242,180,92,0.10)",color:C.or,letterSpacing:0.4}}>Not set</span>;
   }
   if(col==="peak_price_per_person"){
     return v>0
       ? <span style={{color:C.gd,...sf(13,600)}}>${v}</span>
-      : <span style={{...sf(11),color:C.s5}}>—</span>;
+      : <span style={{...sf(11),color:C.s5}}>-</span>;
   }
   if(v===undefined||v===null)return <span style={{color:C.s6}}>-</span>;
   if(col==="is_active"||col==="available")return(
     <span style={{...sf(11,600),padding:"3px 10px",borderRadius:20,letterSpacing:0.5,
-      background:v?"rgba(52,199,89,0.1)":"rgba(255,59,48,0.08)",color:v?C.gn:C.rd}}>
+      background:v?"rgba(91,208,138,0.1)":"rgba(255,123,110,0.08)",color:v?C.gn:C.rd}}>
       {v?"Active":"Inactive"}
     </span>
   );
   if(col==="reservation_required")return(
     <span style={{...sf(11,600),padding:"3px 10px",borderRadius:20,letterSpacing:0.5,
-      background:v?"rgba(52,199,89,0.1)":"rgba(228,228,231,0.12)",color:v?C.gn:C.gd}}>
+      background:v?"rgba(91,208,138,0.1)":"rgba(228,228,231,0.12)",color:v?C.gn:C.gd}}>
       {v?"Reserve":"Walk-in"}
     </span>
   );
   if(col==="kosher")return v?(
     <span style={{...sf(11,600),padding:"3px 10px",borderRadius:20,letterSpacing:0.5,
-      background:"rgba(0,122,255,0.12)",color:"#5AC8FA"}}>Kosher</span>
-  ):<span style={{color:C.s6}}>—</span>;
+      background:"rgba(228,228,231,0.12)",color:"#EFEEEA"}}>Kosher</span>
+  ):<span style={{color:C.s6}}>-</span>;
   if(col==="price_level")return <span style={{color:C.gd}}>{"$".repeat(Number(v))||"-"}</span>;
   if(col==="rating"&&v>0)return <span style={{color:C.gd}}>{"★ "+v}</span>;
   if(typeof v==="number"&&(col.includes("price")||col.includes("deposit")))return <span>${v.toLocaleString()}</span>;
@@ -2703,6 +2509,7 @@ function CityOverviewView({city,onClearCity}){
   var [data,setData]=useState({});
   var [loading,setLoading]=useState(true);
   var [activeCat,setActiveCat]=useState("all");
+  var [limit,setLimit]=useState(120);
   var [search,setSearch]=useState("");
   // Filters that apply to every list, regardless of category tab.
   var [statusFilter,setStatusFilter]=useState("active");   // "all"|"active"|"inactive"
@@ -2737,6 +2544,15 @@ function CityOverviewView({city,onClearCity}){
 
   var cityLabel=city==="__other__"?"Other cities":city;
 
+  // All the places of this city, also when there are more than 1,000.
+  function cityRows(c){
+    return fetchAllRows(function(){
+      var q=supabase.from(c.table).select("*").order("name").order("id");
+      if(city==="__other__")return q.or("city.is.null,city.not.in.("+PRIMARY_CITIES.map(function(x){return '"'+x+'"';}).join(",")+")");
+      return q.eq("city",city);
+    });
+  }
+
   // Build a flat list of every loaded venue, tagged with its category.
   // We carry the resolved CAT config on each row so the edit modal can
   // open against the right form even when "All" is the active tab.
@@ -2759,13 +2575,7 @@ function CityOverviewView({city,onClearCity}){
         return CATS.find(function(c){return c.id===cc.catId;});
       }).filter(Boolean);
       var promises=cityCats.map(function(c){
-        var q=supabase.from(c.table).select("*").order("name");
-        if(city==="__other__"){
-          q=q.not("city","in","("+PRIMARY_CITIES.map(function(c){return'"'+c+'"';}).join(",")+")");
-        }else{
-          q=q.eq("city",city);
-        }
-        return q.then(function(r){return{catId:c.id,rows:r.data||[]};});
+        return cityRows(c).then(function(r){return{catId:c.id,rows:r.rows};});
       });
       var results=await Promise.all(promises);
       var byId={};
@@ -2779,14 +2589,8 @@ function CityOverviewView({city,onClearCity}){
   // Refetch just one category — used after a save so the list reflects
   // the new state without re-querying the other 5 tables.
   function refreshCategory(c){
-    var q=supabase.from(c.table).select("*").order("name");
-    if(city==="__other__"){
-      q=q.not("city","in","("+PRIMARY_CITIES.map(function(c){return'"'+c+'"';}).join(",")+")");
-    }else{
-      q=q.eq("city",city);
-    }
-    q.then(function(r){
-      setData(function(p){var n={...p};n[c.id]=r.data||[];return n;});
+    cityRows(c).then(function(r){
+      setData(function(p){var n={...p};n[c.id]=r.rows;return n;});
     });
   }
 
@@ -2861,9 +2665,9 @@ function CityOverviewView({city,onClearCity}){
   // closure can reference the parent's state setters directly.
   function Chip({on,onClick,tone,children}){
     var goldOn=tone!=="kosher";
-    var onBg=goldOn?"rgba(228,228,231,0.12)":"rgba(90,200,250,0.12)";
-    var onBorder=goldOn?C.gd:"#5AC8FA";
-    var onColor=goldOn?C.gd:"#5AC8FA";
+    var onBg=goldOn?"rgba(228,228,231,0.12)":"rgba(228,228,231,0.12)";
+    var onBorder=goldOn?C.gd:"#EFEEEA";
+    var onColor=goldOn?C.gd:"#EFEEEA";
     return(
       <button onClick={onClick}
         style={{...sf(12,600),padding:"6px 11px",borderRadius:18,
@@ -2913,9 +2717,9 @@ function CityOverviewView({city,onClearCity}){
         <div style={{display:"flex",alignItems:"center",gap:10,flexShrink:0}}>
           {row.rating>0&&<span style={{...sf(12,600),color:C.gd}}>★ {row.rating}</span>}
           {row.is_active===false?(
-            <span style={{...sf(10,600),padding:"3px 9px",borderRadius:12,background:"rgba(255,59,48,0.08)",color:C.rd,letterSpacing:0.4}}>OFF</span>
+            <span style={{...sf(10,600),padding:"3px 9px",borderRadius:12,background:"rgba(255,123,110,0.08)",color:C.rd,letterSpacing:0.4}}>OFF</span>
           ):(
-            <span style={{...sf(10,600),padding:"3px 9px",borderRadius:12,background:"rgba(52,199,89,0.10)",color:C.gn,letterSpacing:0.4}}>Active</span>
+            <span style={{...sf(10,600),padding:"3px 9px",borderRadius:12,background:"rgba(91,208,138,0.10)",color:C.gn,letterSpacing:0.4}}>Active</span>
           )}
         </div>
       </button>
@@ -2927,7 +2731,7 @@ function CityOverviewView({city,onClearCity}){
       {/* Header */}
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:12,marginBottom:6}}>
         <div style={{display:"flex",alignItems:"baseline",gap:14,flexWrap:"wrap"}}>
-          <h2 style={{...sf(28,700),color:C.s1,margin:0,letterSpacing:-0.5}}>{cityLabel}</h2>
+          <h2 className="adm-h" style={{margin:0,letterSpacing:-0.5}}>{cityLabel}</h2>
           <span style={{...sf(13),color:C.s5}}>{loading?"Loading…":(totalCount+" venues")}</span>
         </div>
         <button onClick={function(){setShowAdd(true);}}
@@ -3071,7 +2875,8 @@ function CityOverviewView({city,onClearCity}){
         </div>
       ):(
         <div style={{background:C.el,border:"1px solid "+C.bd,borderRadius:14,overflow:"hidden"}}>
-          {visible.map(renderRow)}
+          {visible.slice(0,limit).map(renderRow)}
+          {visible.length>limit&&<button type="button" className="adm-btn adm-more" style={{marginBottom:22}} onClick={function(){setLimit(limit+200);}}>Show more ({visible.length-limit} left)</button>}
         </div>
       )}
 
@@ -3119,17 +2924,19 @@ function CategoryView({cat,globalCity,onClearCity}){
   // Restaurants + Hotels: kosher pill filter.
   // ""=all | "kosher" | "non_kosher"
   var [kosherFilter,setKosherFilter]=useState("");
-  var [sortCol,setSortCol]=useState("name");
-  var [sortDir,setSortDir]=useState("asc");
+  var [sortCol,setSortCol]=useState(cat.id==="membership_requests"?"created_at":"name");
+  var [sortDir,setSortDir]=useState(cat.id==="membership_requests"?"desc":"asc");
   var [editRec,setEditRec]=useState(null);
   var [showAdd,setShowAdd]=useState(false);
   var [deleteRec,setDeleteRec]=useState(null);
   var [selected,setSelected]=useState([]);
+  var [limit,setLimit]=useState(100);
 
   async function load(){
     setLoading(true);
-    var {data}=await supabase.from(cat.table).select("*").order("name");
-    setRecords(data||[]);
+    var all=await fetchAllRows(function(){return supabase.from(cat.table).select("*").order(cat.table==="membership_requests"?"created_at":"name",{ascending:cat.table!=="membership_requests"}).order("id");});
+    if(all.error)alert("Could not load everything: "+all.error.message);
+    setRecords(all.rows);
     setLoading(false);
   }
   useEffect(function(){load();setSelected([]);},[cat.id]);
@@ -3198,13 +3005,13 @@ function CategoryView({cat,globalCity,onClearCity}){
   async function bulkDelete(){
     if(!selected.length)return;
     await supabase.from(cat.table).delete().in("id",selected);
-    notifySlack("bulk",cat.label,selected.length+" records","*Action:* Bulk delete — "+selected.length+" records removed");
+    notifySlack("bulk",cat.label,selected.length+" records","*Action:* Bulk delete, "+selected.length+" records removed");
     setSelected([]);load();
   }
   async function bulkToggle(val){
     if(!selected.length)return;
     await supabase.from(cat.table).update({is_active:val}).in("id",selected);
-    notifySlack("bulk",cat.label,selected.length+" records","*Action:* Bulk "+(val?"activate":"deactivate")+" — "+selected.length+" records");
+    notifySlack("bulk",cat.label,selected.length+" records","*Action:* Bulk "+(val?"activate":"deactivate")+", "+selected.length+" records");
     setSelected([]);load();
   }
 
@@ -3222,7 +3029,7 @@ function CategoryView({cat,globalCity,onClearCity}){
     <div>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:12,marginBottom:24}}>
         <div style={{display:"flex",alignItems:"baseline",gap:14,flexWrap:"wrap"}}>
-          <h2 style={{...sf(24,600),color:C.s1,margin:0}}>{cat.label}</h2>
+          <h2 className="adm-h" style={{margin:0}}>{cat.label}</h2>
           {globalCity&&(
             <span style={{...sf(12,500),color:C.s5}}>
               in <span style={{color:C.gd,fontWeight:600}}>{globalCityLabel}</span>
@@ -3329,8 +3136,8 @@ function CategoryView({cat,globalCity,onClearCity}){
             var on=kosherFilter===opt.v;
             return(
               <button key={opt.v||"all"} onClick={function(){setKosherFilter(opt.v);}}
-                style={{...sf(12,600),padding:"6px 12px",borderRadius:20,border:"1px solid "+(on?"#5AC8FA":C.bd),
-                  background:on?"rgba(90,200,250,0.12)":"transparent",color:on?"#5AC8FA":C.s3,
+                style={{...sf(12,600),padding:"6px 12px",borderRadius:20,border:"1px solid "+(on?"#EFEEEA":C.bd),
+                  background:on?"rgba(228,228,231,0.12)":"transparent",color:on?"#EFEEEA":C.s3,
                   cursor:"pointer",letterSpacing:0.3,transition:"all 0.15s"}}>
                 {opt.l}
               </button>
@@ -3343,9 +3150,9 @@ function CategoryView({cat,globalCity,onClearCity}){
       {selected.length>0&&(
         <div style={{display:"flex",gap:8,alignItems:"center",marginBottom:16,padding:"10px 14px",background:C.srf,borderRadius:10,border:"1px solid "+C.bd}}>
           <span style={{...sf(13,600),color:C.s2}}>{selected.length} selected</span>
-          <button onClick={function(){bulkToggle(true);}} style={btn("rgba(52,199,89,0.1)",C.gn,{sm:true,bd:"rgba(52,199,89,0.2)"})}>Activate</button>
-          <button onClick={function(){bulkToggle(false);}} style={btn("rgba(255,149,0,0.1)",C.or,{sm:true,bd:"rgba(255,149,0,0.2)"})}>Deactivate</button>
-          <button onClick={bulkDelete} style={btn("rgba(255,59,48,0.1)",C.rd,{sm:true,bd:"rgba(255,59,48,0.2)"})}>Delete</button>
+          <button onClick={function(){bulkToggle(true);}} style={btn("rgba(91,208,138,0.1)",C.gn,{sm:true,bd:"rgba(91,208,138,0.2)"})}>Activate</button>
+          <button onClick={function(){bulkToggle(false);}} style={btn("rgba(242,180,92,0.1)",C.or,{sm:true,bd:"rgba(242,180,92,0.2)"})}>Deactivate</button>
+          <button onClick={bulkDelete} style={btn("rgba(255,123,110,0.1)",C.rd,{sm:true,bd:"rgba(255,123,110,0.2)"})}>Delete</button>
           <button onClick={function(){setSelected([]);}} style={btn("none",C.s5,{sm:true})}>Clear</button>
         </div>
       )}
@@ -3384,7 +3191,7 @@ function CategoryView({cat,globalCity,onClearCity}){
               <tbody>
                 {filtered.length===0?(
                   <tr><td colSpan={cat.cols.length+3} style={{padding:"40px",textAlign:"center",...sf(14),color:C.s5}}>No records found</td></tr>
-                ):filtered.map(function(row){
+                ):filtered.slice(0,limit).map(function(row){
                   var sel=selected.includes(row.id);
                   return(
                     <tr key={row.id} style={{borderBottom:"1px solid "+C.bd,background:sel?C.srf:"transparent",transition:"background 0.1s"}}
@@ -3418,9 +3225,9 @@ function CategoryView({cat,globalCity,onClearCity}){
                           Edit
                         </button>
                         <button onClick={function(){setDeleteRec(row);}}
-                          style={btn("rgba(255,59,48,0.08)",C.rd,{sm:true,bd:"rgba(255,59,48,0.2)"})}
-                          onMouseEnter={function(e){e.currentTarget.style.background="rgba(255,59,48,0.16)";}}
-                          onMouseLeave={function(e){e.currentTarget.style.background="rgba(255,59,48,0.08)";}}>
+                          style={btn("rgba(255,123,110,0.08)",C.rd,{sm:true,bd:"rgba(255,123,110,0.2)"})}
+                          onMouseEnter={function(e){e.currentTarget.style.background="rgba(255,123,110,0.16)";}}
+                          onMouseLeave={function(e){e.currentTarget.style.background="rgba(255,123,110,0.08)";}}>
                           Delete
                         </button>
                       </td>
@@ -3432,6 +3239,7 @@ function CategoryView({cat,globalCity,onClearCity}){
           </div>
         </div>
       )}
+      {!loading&&filtered.length>limit&&<button type="button" className="adm-btn adm-more" onClick={function(){setLimit(limit+200);}}>Show more ({filtered.length-limit} left)</button>}
 
       {editRec&&<EditModal cat={cat} record={editRec} onClose={function(){setEditRec(null);}} onSave={function(){setEditRec(null);load();}}/>}
       {showAdd&&<EditModal cat={cat} record={null} onClose={function(){setShowAdd(false);}} onSave={function(){setShowAdd(false);load();}}/>}
@@ -3444,13 +3252,13 @@ function CategoryView({cat,globalCity,onClearCity}){
 // Service-type metadata for the Bookings tab. `id` matches the
 // `service_type` column in public.bookings.
 var SERVICE_TYPES=[
-  {id:"Dining",         label:"Dining",     icon:"restaurant", color:"#FF9500"},
-  {id:"Nightlife",      label:"Nightlife",  icon:"nightlife",  color:"#AF52DE"},
-  {id:"Yachts",         label:"Yachts",     icon:"yacht",      color:"#007AFF"},
-  {id:"Wellness",       label:"Wellness",   icon:"wellness",   color:"#34C759"},
-  {id:"Cars",           label:"Cars",       icon:"car",        color:"#FF3B30"},
-  {id:"Jets",           label:"Jets",       icon:"yacht",      color:"#5AC8FA"},
-  {id:"Accommodations", label:"Hotels",     icon:"star",       color:"#C7C7CC"}
+  {id:"Dining",         label:"Dining",     icon:"restaurant", color:"#CFCECA"},
+  {id:"Nightlife",      label:"Nightlife",  icon:"nightlife",  color:"#CFCECA"},
+  {id:"Yachts",         label:"Yachts",     icon:"yacht",      color:"#CFCECA"},
+  {id:"Wellness",       label:"Wellness",   icon:"wellness",   color:"#CFCECA"},
+  {id:"Cars",           label:"Cars",       icon:"car",        color:"#CFCECA"},
+  {id:"Jets",           label:"Jets",       icon:"yacht",      color:"#CFCECA"},
+  {id:"Accommodations", label:"Hotels",     icon:"star",       color:"#CFCECA"}
 ];
 var STATUSES=["pending","requested","confirmed","completed","cancelled","no_show"];
 
@@ -3502,7 +3310,7 @@ function BookingsView(){
     var channel=supabase.channel("new-bookings-notify")
       .on("postgres_changes",{event:"INSERT",schema:"public",table:"bookings"},function(payload){
         var bk=payload.new;
-        notifySlack("booking","New Booking 🎉",bk.restaurant_name||"","*Status:* "+(bk.status||"pending")+" | *Date:* "+(bk.reservation_date||"-")+" "+(bk.reservation_time?("at "+bk.reservation_time.slice(0,5)):"")+" | *Party:* "+(bk.party_size||1)+(bk.city?" | *City:* "+bk.city:"")+(bk.occasion?" | *Occasion:* "+bk.occasion:""));
+        notifySlack("booking","New Booking ",bk.restaurant_name||"","*Status:* "+(bk.status||"pending")+" | *Date:* "+(bk.reservation_date||"-")+" "+(bk.reservation_time?("at "+bk.reservation_time.slice(0,5)):"")+" | *Party:* "+(bk.party_size||1)+(bk.city?" | *City:* "+bk.city:"")+(bk.occasion?" | *Occasion:* "+bk.occasion:""));
         load();
       })
       .subscribe();
@@ -3543,14 +3351,16 @@ function BookingsView(){
     else if(s==="cancelled")metrics.cancelledCount++;
     else if(s==="no_show")metrics.noShowCount++;
     else if(s==="pending"||s==="requested")metrics.pendingCount++;
-    var gross=num(b.gross_amount);
-    var commission=num(b.commission_amount);
+    // A cancelled booking brings no money.
+    var lost=s==="cancelled"||s==="no_show";
+    var gross=lost?0:num(b.gross_amount);
+    var commission=lost?0:num(b.commission_amount);
     metrics.totalGross+=gross;
     metrics.totalCommission+=commission;
     metrics.totalGuests+=num(b.party_size);
     var cat=b.service_type||"Dining";
     var city=b.city||"Unknown";
-    var venue=b.restaurant_name||"—";
+    var venue=b.restaurant_name||"-";
     if(!metrics.byCategory[cat])metrics.byCategory[cat]={count:0,gross:0,commission:0};
     metrics.byCategory[cat].count++;metrics.byCategory[cat].gross+=gross;metrics.byCategory[cat].commission+=commission;
     if(!metrics.byCity[city])metrics.byCity[city]={count:0,gross:0,commission:0};
@@ -3604,7 +3414,7 @@ function BookingsView(){
       setBookings(function(prev){return prev.map(function(x){return x.id===b.id?{...x,commission_received:!next}:x;});});
       alert("Couldn't update commission status: "+error.message);return;
     }
-    notifySlack("booking","Bookings",b.restaurant_name||"",next?("Commission received ✅ "+money(b.commission_amount||0)):"Commission marked as awaiting");
+    notifySlack("booking","Bookings",b.restaurant_name||"",next?("Commission received "+money(b.commission_amount||0)):"Commission marked as awaiting");
   }
   async function addNote(id,note){
     await supabase.from("bookings").update({notes:note,updated_at:new Date().toISOString()}).eq("id",id);
@@ -3665,7 +3475,7 @@ function BookingsView(){
     <div>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:12,marginBottom:20}}>
         <div>
-          <h2 style={{...sf(24,600),color:C.s1,margin:0}}>Reservations</h2>
+          <h2 className="adm-h" style={{margin:0}}>Bookings</h2>
           <p style={{...sf(12),color:C.s5,margin:"4px 0 0"}}>{filtered.length} of {bookings.length} reservation{bookings.length!==1?"s":""}{anyFilter?" · filtered":""}</p>
         </div>
         <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
@@ -3752,7 +3562,7 @@ function BookingsView(){
           var color=s?(statusColors[s]||C.s5):C.s2;
           return <button key={s||"all"} onClick={function(){setStatusFilter(s);}}
             style={{padding:"6px 12px",background:active?C.srf:"none",border:"1px solid "+(active?color+"50":"transparent"),
-              borderRadius:8,...sf(12,active?600:500),color:active?C.s1:C.s5,cursor:"pointer",textTransform:"capitalize",display:"flex",alignItems:"center",gap:6}}>
+              borderRadius:99,...sf(12,active?600:500),color:active?C.s1:C.s5,cursor:"pointer",textTransform:"capitalize",display:"flex",alignItems:"center",gap:6}}>
             {label}<span style={{...sf(10,600),color:active?color:C.s6,background:active?color+"15":C.srf,padding:"1px 6px",borderRadius:8}}>{count}</span>
           </button>;
         })}
@@ -3761,7 +3571,7 @@ function BookingsView(){
       {/* Category chips */}
       <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:10,alignItems:"center"}}>
         <button onClick={function(){setCategoryFilter("");}}
-          style={{padding:"6px 12px",background:categoryFilter===""?C.srf:"none",border:"1px solid "+(categoryFilter===""?C.bd:"transparent"),borderRadius:8,...sf(12,categoryFilter===""?600:500),color:categoryFilter===""?C.s1:C.s5,cursor:"pointer"}}>
+          style={{padding:"6px 12px",background:categoryFilter===""?C.srf:"none",border:"1px solid "+(categoryFilter===""?C.bd:"transparent"),borderRadius:99,...sf(12,categoryFilter===""?600:500),color:categoryFilter===""?C.s1:C.s5,cursor:"pointer"}}>
           All Categories
         </button>
         {SERVICE_TYPES.map(function(t){
@@ -3769,7 +3579,7 @@ function BookingsView(){
           var count=bookings.filter(function(b){return (b.service_type||"Dining")===t.id;}).length;
           if(count===0&&!active)return null;
           return <button key={t.id} onClick={function(){setCategoryFilter(t.id);}}
-            style={{padding:"6px 12px",background:active?C.srf:"none",border:"1px solid "+(active?t.color+"50":"transparent"),borderRadius:8,...sf(12,active?600:500),color:active?C.s1:C.s5,cursor:"pointer",display:"flex",alignItems:"center",gap:6}}>
+            style={{padding:"6px 12px",background:active?C.srf:"none",border:"1px solid "+(active?t.color+"50":"transparent"),borderRadius:99,...sf(12,active?600:500),color:active?C.s1:C.s5,cursor:"pointer",display:"flex",alignItems:"center",gap:6}}>
             <Icon name={t.icon} size={11} color={t.color}/>{t.label}
             <span style={{...sf(10,600),color:active?t.color:C.s6,background:active?t.color+"15":C.srf,padding:"1px 6px",borderRadius:8}}>{count}</span>
           </button>;
@@ -3856,7 +3666,7 @@ function BookingsView(){
                               {b.party_size>1&&<p style={{...sf(10,500),color:C.s5,margin:"3px 0 0"}}>{b.party_size} pax</p>}
                             </>
                           ):(
-                            <p style={{...sf(13,600),color:C.s4,margin:0,lineHeight:1.1}}>—</p>
+                            <p style={{...sf(13,600),color:C.s4,margin:0,lineHeight:1.1}}>-</p>
                           )}
                         </div>
                         {/* Category icon — col 2, rows 1-2 */}
@@ -3865,7 +3675,7 @@ function BookingsView(){
                         </div>
                         {/* Venue line — col 3, row 1 */}
                         <div style={{minWidth:0,overflow:"hidden"}}>
-                          <p style={{...sf(14,600),color:C.s1,margin:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{b.restaurant_name||"—"}</p>
+                          <p style={{...sf(14,600),color:C.s1,margin:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{b.restaurant_name||"-"}</p>
                         </div>
                         {/* Revenue — col 4, row 1 */}
                         <div style={{textAlign:"right",whiteSpace:"nowrap"}}>
@@ -3875,7 +3685,7 @@ function BookingsView(){
                             <p style={{...sf(13,600),color:C.s3,margin:0,lineHeight:1.1}}>{money(b.gross_amount)}</p>
                           ):b.payment_amount?(
                             <p style={{...sf(12,500),color:C.s5,margin:0,lineHeight:1.1}}>{money(b.payment_amount)} dep.</p>
-                          ):<p style={{...sf(11),color:C.s6,margin:0,lineHeight:1.1}}>—</p>}
+                          ):<p style={{...sf(11),color:C.s6,margin:0,lineHeight:1.1}}>-</p>}
                         </div>
                         {/* Guest line — col 3, row 2 */}
                         <div style={{minWidth:0,overflow:"hidden",display:"flex",alignItems:"center",gap:8}}>
@@ -3888,7 +3698,7 @@ function BookingsView(){
                           {b.seating_preference&&<span style={{...sf(10,500),padding:"1px 7px",borderRadius:5,background:C.srf,border:"1px solid "+C.bd,color:C.s4,whiteSpace:"nowrap",flexShrink:0}}>{b.seating_preference}</span>}
                           {b.status==="completed"&&(
                             <span onClick={function(e){e.stopPropagation();toggleCommission(b);}}
-                              title={b.commission_received?"Commission received — click to mark as awaiting":"Guest paid; commission not yet collected — click when received"}
+                              title={b.commission_received?"Commission received, click to mark as awaiting":"Guest paid; commission not yet collected, click when received"}
                               style={{...sf(10,600),padding:"1px 8px",borderRadius:5,whiteSpace:"nowrap",flexShrink:0,cursor:"pointer",
                                 background:(b.commission_received?C.gn:C.or)+"18",
                                 border:"1px solid "+(b.commission_received?C.gn:C.or)+"55",
@@ -3951,7 +3761,7 @@ function DeleteBookingConfirm({booking,onCancel,onConfirm}){
         </div>
         <h3 style={{...sf(18,600),color:C.s1,margin:"0 0 8px"}}>Delete reservation?</h3>
         <p style={{...sf(13),color:C.s4,margin:"0 0 20px",lineHeight:1.5}}>
-          {booking.restaurant_name||"This booking"} · {booking.reservation_date||"—"}{booking.reservation_time?" at "+booking.reservation_time.slice(0,5):""}. This cannot be undone.
+          {booking.restaurant_name||"This booking"} · {booking.reservation_date||"-"}{booking.reservation_time?" at "+booking.reservation_time.slice(0,5):""}. This cannot be undone.
         </p>
         <div style={{display:"flex",gap:10,justifyContent:"flex-end"}}>
           <button onClick={onCancel} style={btn("none",C.s3,{bd:C.bd})}>Cancel</button>
@@ -4015,8 +3825,8 @@ function BookingDetailModal({booking,user,users,statusColors,onClose,onUpdateSta
               <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4}}>
                 <span style={{...sf(10,600),padding:"2px 8px",borderRadius:6,background:meta.color+"15",color:meta.color,textTransform:"uppercase",letterSpacing:0.6}}>{meta.label}</span>
               </div>
-              <h2 style={{...sf(20,600),color:C.s1,margin:"0 0 4px",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{b.restaurant_name||"—"}</h2>
-              <p style={{...sf(13),color:C.s5,margin:0}}>{b.reservation_date||"—"}{b.end_date&&b.end_date!==b.reservation_date?" → "+b.end_date:""}{b.reservation_time&&b.reservation_time.slice(0,5)!=="00:00"?" at "+b.reservation_time.slice(0,5):""} · {b.city||"—"}</p>
+              <h2 style={{...sf(20,600),color:C.s1,margin:"0 0 4px",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{b.restaurant_name||"-"}</h2>
+              <p style={{...sf(13),color:C.s5,margin:0}}>{b.reservation_date||"-"}{b.end_date&&b.end_date!==b.reservation_date?" → "+b.end_date:""}{b.reservation_time&&b.reservation_time.slice(0,5)!=="00:00"?" at "+b.reservation_time.slice(0,5):""} · {b.city||"-"}</p>
             </div>
           </div>
           <button onClick={onClose} style={{background:"none",border:"none",color:C.s5,cursor:"pointer",fontSize:22,padding:0,lineHeight:1}}>×</button>
@@ -4025,7 +3835,7 @@ function BookingDetailModal({booking,user,users,statusColors,onClose,onUpdateSta
         <div style={{padding:"24px",display:"grid",gap:20}}>
           {editMode?(
             <div style={{display:"grid",gap:16}}>
-              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
+              <div className="two-up" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
                 <div style={{gridColumn:"1/-1"}}>
                   <label style={labelStyle}>Category</label>
                   <select value={form.service_type||"Dining"} onChange={function(e){set("service_type",e.target.value);}} style={{...inputStyle,appearance:"auto"}}>
@@ -4039,7 +3849,7 @@ function BookingDetailModal({booking,user,users,statusColors,onClose,onUpdateSta
                 <div>
                   <label style={labelStyle}>Member (optional)</label>
                   <select value={form.user_id||""} onChange={function(e){set("user_id",e.target.value);}} style={{...inputStyle,appearance:"auto"}}>
-                    <option value="">— Walk-in / off-app —</option>
+                    <option value="">Walk-in, no app account</option>
                     {(users||[]).map(function(u){return <option key={u.id} value={u.id}>{(u.first_name||"")+" "+(u.last_name||"")+" ("+(u.email||"")+")"}</option>;})}
                   </select>
                 </div>
@@ -4071,7 +3881,7 @@ function BookingDetailModal({booking,user,users,statusColors,onClose,onUpdateSta
                 <div>
                   <label style={labelStyle}>Payment status</label>
                   <select value={form.payment_status||""} onChange={function(e){set("payment_status",e.target.value);}} style={{...inputStyle,appearance:"auto"}}>
-                    <option value="">—</option><option value="pending">pending</option><option value="paid">paid</option><option value="refunded">refunded</option><option value="failed">failed</option>
+                    <option value="">-</option><option value="pending">pending</option><option value="paid">paid</option><option value="refunded">refunded</option><option value="failed">failed</option>
                   </select>
                 </div>
                 <div><label style={labelStyle}>Occasion</label><input value={form.occasion||""} onChange={function(e){set("occasion",e.target.value);}} style={inputStyle}/></div>
@@ -4108,27 +3918,27 @@ function BookingDetailModal({booking,user,users,statusColors,onClose,onUpdateSta
               </div>
               <div style={{background:C.srf,borderRadius:14,padding:"16px 20px",border:"1px solid "+C.bd}}>
                 <p style={{...sf(11,600),color:C.s5,letterSpacing:1,textTransform:"uppercase",marginBottom:10}}>Revenue</p>
-                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10}}>
-                  <div><span style={{...sf(10),color:C.s5}}>Gross</span><p style={{...sf(18,700),color:C.s1,margin:"4px 0 0"}}>{b.gross_amount?money(b.gross_amount):"—"}</p></div>
-                  <div><span style={{...sf(10),color:C.s5}}>Commission</span><p style={{...sf(18,700),color:C.gd,margin:"4px 0 0"}}>{b.commission_amount?money(b.commission_amount):"—"}</p></div>
-                  <div><span style={{...sf(10),color:C.s5}}>Stripe deposit</span><p style={{...sf(14,600),color:C.s3,margin:"4px 0 0"}}>{b.payment_amount?money(b.payment_amount):"—"}{b.payment_status?" · "+b.payment_status:""}</p></div>
+                <div className="two-up" style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10}}>
+                  <div><span style={{...sf(10),color:C.s5}}>Gross</span><p style={{...sf(18,700),color:C.s1,margin:"4px 0 0"}}>{b.gross_amount?money(b.gross_amount):"-"}</p></div>
+                  <div><span style={{...sf(10),color:C.s5}}>Commission</span><p style={{...sf(18,700),color:C.gd,margin:"4px 0 0"}}>{b.commission_amount?money(b.commission_amount):"-"}</p></div>
+                  <div><span style={{...sf(10),color:C.s5}}>Stripe deposit</span><p style={{...sf(14,600),color:C.s3,margin:"4px 0 0"}}>{b.payment_amount?money(b.payment_amount):"-"}{b.payment_status?" · "+b.payment_status:""}</p></div>
                 </div>
               </div>
               <div style={{background:C.srf,borderRadius:14,padding:"16px 20px",border:"1px solid "+C.bd}}>
                 <p style={{...sf(11,600),color:C.s5,letterSpacing:1,textTransform:"uppercase",marginBottom:10}}>Guest Information</p>
-                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
-                  <div><span style={{...sf(10),color:C.s5}}>Name</span><p style={{...sf(14,600),color:C.s1,margin:"2px 0 0"}}>{((user.first_name||"")+" "+(user.last_name||"")).trim()||b.guest_name||"—"}</p></div>
-                  <div><span style={{...sf(10),color:C.s5}}>Email</span><p style={{...sf(13),color:C.s3,margin:"2px 0 0"}}>{user.email||b.guest_email||"—"}</p></div>
-                  <div><span style={{...sf(10),color:C.s5}}>Instagram</span><p style={{...sf(13),color:C.s3,margin:"2px 0 0"}}>{user.instagram_handle?"@"+user.instagram_handle:b.guest_instagram?"@"+b.guest_instagram:"—"}</p></div>
-                  <div><span style={{...sf(10),color:C.s5}}>Phone</span><p style={{...sf(13),color:C.s3,margin:"2px 0 0"}}>{user.phone_number||b.guest_phone||"—"}</p></div>
-                  <div><span style={{...sf(10),color:C.s5}}>City</span><p style={{...sf(13),color:C.s3,margin:"2px 0 0"}}>{user.preferred_city||b.city||"—"}</p></div>
+                <div className="two-up" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+                  <div><span style={{...sf(10),color:C.s5}}>Name</span><p style={{...sf(14,600),color:C.s1,margin:"2px 0 0"}}>{((user.first_name||"")+" "+(user.last_name||"")).trim()||b.guest_name||"-"}</p></div>
+                  <div><span style={{...sf(10),color:C.s5}}>Email</span><p style={{...sf(13),color:C.s3,margin:"2px 0 0"}}>{user.email||b.guest_email||"-"}</p></div>
+                  <div><span style={{...sf(10),color:C.s5}}>Instagram</span><p style={{...sf(13),color:C.s3,margin:"2px 0 0"}}>{user.instagram_handle?"@"+user.instagram_handle:b.guest_instagram?"@"+b.guest_instagram:"-"}</p></div>
+                  <div><span style={{...sf(10),color:C.s5}}>Phone</span><p style={{...sf(13),color:C.s3,margin:"2px 0 0"}}>{user.phone_number||b.guest_phone||"-"}</p></div>
+                  <div><span style={{...sf(10),color:C.s5}}>City</span><p style={{...sf(13),color:C.s3,margin:"2px 0 0"}}>{user.preferred_city||b.city||"-"}</p></div>
                   {b.user_id&&<div><span style={{...sf(10),color:C.s5}}>User ID</span><p style={{...sf(10),color:C.s6,margin:"2px 0 0",fontFamily:"monospace",wordBreak:"break-all"}}>{b.user_id}</p></div>}
                 </div>
-                {!user.id&&b.user_id&&<p style={{...sf(11),color:C.or,marginTop:8,marginBottom:0}}>⚠ No user profile found — user may not have completed onboarding yet.</p>}
+                {!user.id&&b.user_id&&<p style={{...sf(11),color:C.or,marginTop:8,marginBottom:0}}>No user profile found, user may not have completed onboarding yet.</p>}
               </div>
-              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
+              <div className="two-up" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
                 <div><span style={{...sf(10),color:C.s5,textTransform:"uppercase",letterSpacing:1}}>Party Size</span><p style={{...sf(18,700),color:C.s1,margin:"4px 0 0"}}>{b.party_size} guest{b.party_size!==1?"s":""}</p></div>
-                <div><span style={{...sf(10),color:C.s5,textTransform:"uppercase",letterSpacing:1}}>Time</span><p style={{...sf(18,700),color:C.s1,margin:"4px 0 0"}}>{b.reservation_time?b.reservation_time.slice(0,5):"—"}</p></div>
+                <div><span style={{...sf(10),color:C.s5,textTransform:"uppercase",letterSpacing:1}}>Time</span><p style={{...sf(18,700),color:C.s1,margin:"4px 0 0"}}>{b.reservation_time?b.reservation_time.slice(0,5):"-"}</p></div>
                 {b.occasion&&<div><span style={{...sf(10),color:C.s5,textTransform:"uppercase",letterSpacing:1}}>Occasion</span><p style={{...sf(14),color:C.s3,margin:"4px 0 0"}}>{b.occasion}</p></div>}
                 {b.seating_preference&&<div><span style={{...sf(10),color:C.s5,textTransform:"uppercase",letterSpacing:1}}>Seating</span><p style={{...sf(14),color:C.s3,margin:"4px 0 0"}}>{b.seating_preference}</p></div>}
               </div>
@@ -4190,7 +4000,7 @@ function BookingAddModal({users,onClose,onSave}){
           <h2 style={{...sf(18,600),color:C.s1,margin:0}}>New Reservation</h2>
           <button onClick={onClose} style={{background:"none",border:"none",color:C.s5,cursor:"pointer",fontSize:20}}>×</button>
         </div>
-        <div style={{padding:"20px 24px",display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
+        <div className="two-up" style={{padding:"20px 24px",display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
           <div style={{gridColumn:"1/-1"}}>
             <label style={labelStyle}>Category</label>
             <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
@@ -4204,9 +4014,9 @@ function BookingAddModal({users,onClose,onSave}){
             </div>
           </div>
           <div style={{gridColumn:"1/-1"}}>
-            <label style={labelStyle}>Member (optional — leave blank for walk-in / off-app)</label>
+            <label style={labelStyle}>Member (optional, leave blank for walk-in / off-app)</label>
             <select value={form.user_id} onChange={function(e){set("user_id",e.target.value);}} style={{...inputStyle,appearance:"auto"}}>
-              <option value="">— Walk-in / off-app —</option>
+              <option value="">Walk-in, no app account</option>
               {users.map(function(u){return <option key={u.id} value={u.id}>{(u.first_name||"")+" "+(u.last_name||"")+" ("+(u.email||"")+")"}</option>;})}
             </select>
           </div>
@@ -4341,10 +4151,10 @@ function ClientsView(){
   return(
     <div>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:12,marginBottom:24}}>
-        <h2 style={{...sf(24,600),color:C.s1,margin:0}}>Members ({users.length})</h2>
+        <h2 className="adm-h" style={{margin:0}}>Members ({users.length})</h2>
         {missingWA>0&&(
-          <span style={{...sf(11,600),padding:"5px 12px",borderRadius:20,background:"rgba(255,149,0,0.12)",color:C.or,letterSpacing:0.4}}>
-            ⚠ {missingWA} unreachable (no WhatsApp)
+          <span style={{...sf(11,600),padding:"5px 12px",borderRadius:20,background:"rgba(242,180,92,0.12)",color:C.or,letterSpacing:0.4}}>
+            {missingWA} unreachable (no WhatsApp)
           </span>
         )}
       </div>
@@ -4409,7 +4219,7 @@ function ClientsView(){
                       <td style={{padding:"12px 14px"}}>
                         {wa
                           ? <span style={{...sf(12),color:C.s3,fontFamily:"monospace"}}>{waDisplay}</span>
-                          : <span style={{...sf(11,600),padding:"3px 10px",borderRadius:20,background:"rgba(255,149,0,0.12)",color:C.or,letterSpacing:0.4}}>Missing</span>}
+                          : <span style={{...sf(11,600),padding:"3px 10px",borderRadius:20,background:"rgba(242,180,92,0.12)",color:C.or,letterSpacing:0.4}}>Missing</span>}
                       </td>
                       <td style={{...sf(13),color:C.s4,padding:"12px 14px"}}>{u.email||"-"}</td>
                       <td style={{...sf(13),color:C.s4,padding:"12px 14px"}}>{u.preferred_city||"-"}</td>
@@ -4425,7 +4235,7 @@ function ClientsView(){
                           </select>
                           <button onClick={function(){setRemoveTarget(u);}} disabled={busyId===u.id}
                             title="Remove member"
-                            style={{background:"rgba(255,59,48,0.12)",border:"1px solid rgba(255,59,48,0.35)",color:C.rd,borderRadius:8,padding:"6px 12px",...sf(12,600),cursor:"pointer",whiteSpace:"nowrap"}}>
+                            style={{background:"rgba(255,123,110,0.12)",border:"1px solid rgba(255,123,110,0.35)",color:C.rd,borderRadius:8,padding:"6px 12px",...sf(12,600),cursor:"pointer",whiteSpace:"nowrap"}}>
                             Remove
                           </button>
                         </div>
@@ -4483,7 +4293,7 @@ function ImageBrowserView(){
 
   return(
     <div>
-      <h2 style={{...sf(24,600),color:C.s1,margin:"0 0 8px"}}>Image Library</h2>
+      <h2 className="adm-h" style={{margin:"0 0 8px"}}>Image Library</h2>
       <p style={{...sf(14),color:C.s5,marginBottom:24}}>All images across every category. Filter by type or search by name.</p>
 
       <div style={{display:"flex",gap:10,flexWrap:"wrap",marginBottom:20,alignItems:"center"}}>
@@ -4574,7 +4384,7 @@ function FeaturedView(){
 
   return(
     <div>
-      <h2 style={{...sf(24,600),color:C.s1,margin:"0 0 8px"}}>Featured Management</h2>
+      <h2 className="adm-h" style={{margin:"0 0 8px"}}>Featured Management</h2>
       <p style={{...sf(14),color:C.s5,marginBottom:24}}>Control which venues appear in the featured section on the website. Currently {featured.length} featured.</p>
 
       {/* Currently Featured */}
@@ -4641,7 +4451,7 @@ function FeaturedView(){
                       <td style={{...sf(12),color:C.s4,padding:"10px 14px"}}>{item._cat}</td>
                       <td style={{...sf(12),color:C.s4,padding:"10px 14px"}}>{item.city||"-"}</td>
                       <td style={{padding:"10px 14px"}}>
-                        <span style={{...sf(11,600),padding:"3px 8px",borderRadius:20,background:item.is_active?"rgba(52,199,89,0.1)":"rgba(255,59,48,0.08)",color:item.is_active?C.gn:C.rd}}>
+                        <span style={{...sf(11,600),padding:"3px 8px",borderRadius:20,background:item.is_active?"rgba(91,208,138,0.1)":"rgba(255,123,110,0.08)",color:item.is_active?C.gn:C.rd}}>
                           {item.is_active?"Active":"Inactive"}
                         </span>
                       </td>
@@ -4693,26 +4503,26 @@ function BlogView(){
   return(
     <div>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:12,marginBottom:24}}>
-        <h2 style={{...sf(24,600),color:C.s1,margin:0}}>Blog ({posts.length} articles)</h2>
+        <h2 className="adm-h" style={{margin:0}}>Blog ({posts.length} articles)</h2>
         <button onClick={function(){setShowAdd(true);}} style={{...btn(C.gd,"#000"),fontWeight:700}}>+ New Article</button>
       </div>
       {loading?<div style={{padding:"40px",textAlign:"center",color:C.s5}}>Loading...</div>:(
         <div style={{display:"grid",gap:16}}>
           {posts.map(function(p){return(
-            <div key={p.id} style={{display:"flex",gap:16,padding:16,background:C.el,border:"1px solid "+C.bd,borderRadius:14,alignItems:"center"}}
+            <div key={p.id} className="adm-wrap" style={{display:"flex",gap:12,padding:16,background:C.el,border:"1px solid "+C.bd,borderRadius:14,alignItems:"center"}}
               onMouseEnter={function(e){e.currentTarget.style.background=C.srf;}}
               onMouseLeave={function(e){e.currentTarget.style.background=C.el;}}>
               {p.image&&<img src={p.image} alt="" style={{width:80,height:56,borderRadius:8,objectFit:"cover",flexShrink:0}}/>}
               <div style={{flex:1,minWidth:0}}>
                 <p style={{...sf(14,600),color:C.s1,margin:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{p.title}</p>
-                <p style={{...sf(11),color:C.s5,margin:"4px 0 0"}}>{p.category} · {p.date} · {p.reading_time||7} min read</p>
+                <p style={{...sf(11),color:C.s5,margin:"4px 0 0"}}>{[p.category,p.date,(p.reading_time||7)+" min read"].filter(Boolean).join(" · ")}</p>
               </div>
-              <span style={{...sf(11,600),padding:"3px 10px",borderRadius:20,background:p.is_published?"rgba(52,199,89,0.1)":"rgba(255,149,0,0.1)",color:p.is_published?C.gn:C.or,flexShrink:0}}>
+              <span style={{...sf(11,600),padding:"3px 10px",borderRadius:20,background:p.is_published?"rgba(91,208,138,0.1)":"rgba(242,180,92,0.1)",color:p.is_published?C.gn:C.or,flexShrink:0}}>
                 {p.is_published?"Published":"Draft"}
               </span>
               <button onClick={function(){togglePublish(p);}} style={btn(C.srf,C.s3,{sm:true})}>{p.is_published?"Unpublish":"Publish"}</button>
               <button onClick={function(){setEditPost(p);}} style={btn(C.srf,C.s3,{sm:true})}>Edit</button>
-              <button onClick={function(){deletePost(p.id);}} style={btn("rgba(255,59,48,0.08)",C.rd,{sm:true,bd:"rgba(255,59,48,0.2)"})}>Delete</button>
+              <button onClick={function(){deletePost(p.id);}} style={btn("rgba(255,123,110,0.08)",C.rd,{sm:true,bd:"rgba(255,123,110,0.2)"})}>Delete</button>
             </div>
           );})}
         </div>
@@ -4735,7 +4545,7 @@ function BlogEditModal({post,onClose,onSave}){
           <button onClick={onClose} style={{background:"none",border:"none",color:C.s5,cursor:"pointer",fontSize:20}}>×</button>
         </div>
         <div style={{overflowY:"auto",padding:"20px 24px",flex:1}}>
-          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
+          <div className="two-up" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
             <div style={{gridColumn:"1/-1"}}><label style={{...sf(11,500),color:C.s5,letterSpacing:0.8,textTransform:"uppercase",display:"block",marginBottom:6}}>Title</label><input value={form.title} onChange={function(e){set("title",e.target.value);}} style={inputStyle}/></div>
             <div><label style={{...sf(11,500),color:C.s5,letterSpacing:0.8,textTransform:"uppercase",display:"block",marginBottom:6}}>Slug</label><input value={form.slug} onChange={function(e){set("slug",e.target.value);}} style={inputStyle}/></div>
             <div><label style={{...sf(11,500),color:C.s5,letterSpacing:0.8,textTransform:"uppercase",display:"block",marginBottom:6}}>Category</label><select value={form.category} onChange={function(e){set("category",e.target.value);}} style={{...inputStyle,appearance:"auto"}}><option>Dining</option><option>Nightlife</option><option>Travel</option><option>Events</option><option>Wellness</option><option>Lifestyle</option></select></div>
@@ -4786,7 +4596,7 @@ function NotificationsView(){
   return(
     <div>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:12,marginBottom:24}}>
-        <h2 style={{...sf(24,600),color:C.s1,margin:0}}>Notifications</h2>
+        <h2 className="adm-h" style={{margin:0}}>Notifications</h2>
         <button onClick={function(){setShowCompose(true);}} style={{...btn(C.gd,"#000"),fontWeight:700}}>+ Compose</button>
       </div>
 
@@ -4825,7 +4635,7 @@ function NotificationsView(){
                   <p style={{...sf(10),color:C.s5,margin:"4px 0 0"}}>{n.type} · {n.target}{n.target_city?" · "+n.target_city:""} · {n.sent_at?new Date(n.sent_at).toLocaleDateString():""}</p>
                 </div>
                 <span style={{...sf(10,600),padding:"3px 8px",borderRadius:20,background:n.is_sent?C.gn+"15":C.or+"15",color:n.is_sent?C.gn:C.or}}>{n.is_sent?"Sent":"Draft"}</span>
-                <button onClick={function(){deleteNotif(n.id);}} style={btn("rgba(255,59,48,0.08)",C.rd,{sm:true,bd:"rgba(255,59,48,0.2)"})}>Delete</button>
+                <button onClick={function(){deleteNotif(n.id);}} style={btn("rgba(255,123,110,0.08)",C.rd,{sm:true,bd:"rgba(255,123,110,0.2)"})}>Delete</button>
               </div>
             );
           })}
@@ -4899,488 +4709,6 @@ function ComposeNotification({users,onClose,onSend}){
 }
 
 /* ═══ Finance & Revenue ═══ */
-function FinanceView(){
-  var [bookings,setBookings]=useState([]);
-  var [users,setUsers]=useState([]);
-  var [loading,setLoading]=useState(true);
-  var [period,setPeriod]=useState("all");
-
-  useEffect(function(){
-    async function load(){
-      setLoading(true);
-      var {data:b}=await supabase.from("bookings").select("*").order("created_at",{ascending:false});
-      var {data:u}=await supabase.from("users").select("*").order("created_at",{ascending:false});
-      setBookings(b||[]);setUsers(u||[]);setLoading(false);
-    }
-    load();
-  },[]);
-
-  // Filter by period
-  var now=new Date();
-  var filteredBookings=bookings.filter(function(b){
-    if(period==="all")return true;
-    var d=new Date(b.created_at);
-    if(period==="today")return d.toDateString()===now.toDateString();
-    if(period==="week"){var w=new Date(now);w.setDate(w.getDate()-7);return d>=w;}
-    if(period==="month"){var m=new Date(now);m.setMonth(m.getMonth()-1);return d>=m;}
-    if(period==="year"){var y=new Date(now);y.setFullYear(y.getFullYear()-1);return d>=y;}
-    return true;
-  });
-
-  // Calculations
-  var totalRevenue=filteredBookings.reduce(function(s,b){return s+(Number(b.payment_amount)||0);},0);
-  var totalBookings=filteredBookings.length;
-  var confirmedBookings=filteredBookings.filter(function(b){return b.status==="confirmed"||b.status==="completed";}).length;
-  var cancelledBookings=filteredBookings.filter(function(b){return b.status==="cancelled";}).length;
-  var pendingBookings=filteredBookings.filter(function(b){return b.status==="pending"||b.status==="requested";}).length;
-  var avgPartySize=totalBookings?Math.round(filteredBookings.reduce(function(s,b){return s+(b.party_size||0);},0)/totalBookings*10)/10:0;
-  var totalGuests=filteredBookings.reduce(function(s,b){return s+(b.party_size||0);},0);
-  var conversionRate=totalBookings?Math.round(confirmedBookings/totalBookings*100):0;
-
-  // Revenue by city
-  var revenueByCity={};
-  filteredBookings.forEach(function(b){
-    var city=b.city||"Unknown";
-    revenueByCity[city]=(revenueByCity[city]||0)+(Number(b.payment_amount)||0);
-  });
-
-  // Bookings by city
-  var bookingsByCity={};
-  filteredBookings.forEach(function(b){
-    var city=b.city||"Unknown";
-    bookingsByCity[city]=(bookingsByCity[city]||0)+1;
-  });
-
-  // Top venues by bookings
-  var venueCount={};
-  filteredBookings.forEach(function(b){
-    var v=b.restaurant_name||"Unknown";
-    venueCount[v]=(venueCount[v]||0)+1;
-  });
-  var topVenues=Object.entries(venueCount).sort(function(a,b){return b[1]-a[1];}).slice(0,10);
-
-  // Monthly revenue breakdown
-  var monthlyRevenue={};
-  var monthlyBookings={};
-  bookings.forEach(function(b){
-    var d=new Date(b.created_at);
-    var key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
-    monthlyRevenue[key]=(monthlyRevenue[key]||0)+(Number(b.payment_amount)||0);
-    monthlyBookings[key]=(monthlyBookings[key]||0)+1;
-  });
-  var months=Object.keys(monthlyRevenue).sort().reverse().slice(0,12);
-
-  // User growth
-  var usersByMonth={};
-  users.forEach(function(u){
-    var d=new Date(u.created_at);
-    var key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
-    usersByMonth[key]=(usersByMonth[key]||0)+1;
-  });
-
-  // Membership tiers (estimated from free_until field)
-  var freeUsers=users.filter(function(u){return !u.free_until||new Date(u.free_until)>now;}).length;
-  var paidUsers=users.length-freeUsers;
-
-  // Estimated MRR (Monthly Recurring Revenue)
-  var estimatedMRR=paidUsers*29.99; // Assuming Gold tier
-
-  if(loading)return <div style={{padding:"60px",textAlign:"center",color:C.s5}}>Loading financial data...</div>;
-
-  return(
-    <div>
-      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:12,marginBottom:20}}>
-        <h2 style={{...sf(24,600),color:C.s1,margin:0}}>Finance & Revenue</h2>
-        <div style={{display:"flex",gap:6}}>
-          {[{k:"all",l:"All Time"},{k:"year",l:"Year"},{k:"month",l:"Month"},{k:"week",l:"Week"},{k:"today",l:"Today"}].map(function(p){
-            var active=period===p.k;
-            return <button key={p.k} onClick={function(){setPeriod(p.k);}}
-              style={{padding:"7px 14px",borderRadius:10,border:"1px solid "+(active?C.gd:C.bd),background:active?C.gd+"15":"none",...sf(12,active?600:400),color:active?C.gd:C.s5,cursor:"pointer"}}>{p.l}</button>;
-          })}
-        </div>
-      </div>
-
-      {/* Revenue Cards */}
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(180px,1fr))",gap:14,marginBottom:24}}>
-        <div style={{background:C.el,border:"1px solid "+C.bd,borderRadius:16,padding:"20px 22px"}}>
-          <p style={{...sf(11,600),color:C.s5,letterSpacing:1,textTransform:"uppercase",marginBottom:8}}>Total Revenue</p>
-          <p style={{...sf(28,700),color:C.gd,margin:0}}>${totalRevenue.toLocaleString("en-US",{minimumFractionDigits:2})}</p>
-        </div>
-        <div style={{background:C.el,border:"1px solid "+C.bd,borderRadius:16,padding:"20px 22px"}}>
-          <p style={{...sf(11,600),color:C.s5,letterSpacing:1,textTransform:"uppercase",marginBottom:8}}>Est. MRR</p>
-          <p style={{...sf(28,700),color:C.gn,margin:0}}>${estimatedMRR.toFixed(2)}</p>
-          <p style={{...sf(10),color:C.s5,margin:"4px 0 0"}}>{paidUsers} paid · {freeUsers} free</p>
-        </div>
-        <div style={{background:C.el,border:"1px solid "+C.bd,borderRadius:16,padding:"20px 22px"}}>
-          <p style={{...sf(11,600),color:C.s5,letterSpacing:1,textTransform:"uppercase",marginBottom:8}}>Total Bookings</p>
-          <p style={{...sf(28,700),color:C.s1,margin:0}}>{totalBookings}</p>
-          <p style={{...sf(10),color:C.s5,margin:"4px 0 0"}}>{totalGuests} total guests</p>
-        </div>
-        <div style={{background:C.el,border:"1px solid "+C.bd,borderRadius:16,padding:"20px 22px"}}>
-          <p style={{...sf(11,600),color:C.s5,letterSpacing:1,textTransform:"uppercase",marginBottom:8}}>Conversion Rate</p>
-          <p style={{...sf(28,700),color:conversionRate>=50?C.gn:C.or,margin:0}}>{conversionRate}%</p>
-          <p style={{...sf(10),color:C.s5,margin:"4px 0 0"}}>{confirmedBookings} confirmed / {totalBookings}</p>
-        </div>
-        <div style={{background:C.el,border:"1px solid "+C.bd,borderRadius:16,padding:"20px 22px"}}>
-          <p style={{...sf(11,600),color:C.s5,letterSpacing:1,textTransform:"uppercase",marginBottom:8}}>Avg Party Size</p>
-          <p style={{...sf(28,700),color:C.bl,margin:0}}>{avgPartySize}</p>
-        </div>
-        <div style={{background:C.el,border:"1px solid "+C.bd,borderRadius:16,padding:"20px 22px"}}>
-          <p style={{...sf(11,600),color:C.s5,letterSpacing:1,textTransform:"uppercase",marginBottom:8}}>Total Members</p>
-          <p style={{...sf(28,700),color:C.s1,margin:0}}>{users.length}</p>
-        </div>
-      </div>
-
-      {/* Two Column Layout */}
-      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20,marginBottom:24}}>
-        {/* Monthly Breakdown */}
-        <div style={{background:C.el,border:"1px solid "+C.bd,borderRadius:16,padding:"20px 24px"}}>
-          <h3 style={{...sf(15,600),color:C.s2,marginBottom:16}}>Monthly Breakdown</h3>
-          {months.length===0?<p style={{...sf(13),color:C.s5}}>No data yet</p>:
-          months.map(function(m){
-            var rev=monthlyRevenue[m]||0;
-            var bk=monthlyBookings[m]||0;
-            var newUsers=usersByMonth[m]||0;
-            return(
-              <div key={m} style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"10px 0",borderBottom:"1px solid "+C.bd}}>
-                <span style={{...sf(13,500),color:C.s2,minWidth:80}}>{m}</span>
-                <span style={{...sf(12),color:C.s4}}>{bk} bookings</span>
-                <span style={{...sf(12),color:C.gn}}>+{newUsers} users</span>
-                <span style={{...sf(13,600),color:C.gd}}>${rev.toFixed(2)}</span>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Top Venues */}
-        <div style={{background:C.el,border:"1px solid "+C.bd,borderRadius:16,padding:"20px 24px"}}>
-          <h3 style={{...sf(15,600),color:C.s2,marginBottom:16}}>Top Venues by Bookings</h3>
-          {topVenues.length===0?<p style={{...sf(13),color:C.s5}}>No data yet</p>:
-          topVenues.map(function(v,i){
-            var maxCount=topVenues[0][1];
-            return(
-              <div key={v[0]} style={{marginBottom:12}}>
-                <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
-                  <span style={{...sf(13,500),color:C.s2}}>{i+1}. {v[0]}</span>
-                  <span style={{...sf(12,600),color:C.gd}}>{v[1]}</span>
-                </div>
-                <div style={{height:6,background:C.srf,borderRadius:3,overflow:"hidden"}}>
-                  <div style={{height:"100%",width:(v[1]/maxCount*100)+"%",background:C.gd,borderRadius:3}}/>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Bookings by City + Status Breakdown */}
-      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20,marginBottom:24}}>
-        <div style={{background:C.el,border:"1px solid "+C.bd,borderRadius:16,padding:"20px 24px"}}>
-          <h3 style={{...sf(15,600),color:C.s2,marginBottom:16}}>Bookings by City</h3>
-          <div style={{display:"flex",gap:14,flexWrap:"wrap"}}>
-            {Object.entries(bookingsByCity).sort(function(a,b){return b[1]-a[1];}).map(function(e){
-              return <div key={e[0]} style={{background:C.srf,border:"1px solid "+C.bd,borderRadius:12,padding:"12px 18px",textAlign:"center",flex:"1 1 100px"}}>
-                <p style={{...sf(22,700),color:C.s1,margin:0}}>{e[1]}</p>
-                <p style={{...sf(11),color:C.s5,margin:"4px 0 0"}}>{e[0]}</p>
-                {revenueByCity[e[0]]>0&&<p style={{...sf(11,600),color:C.gd,margin:"2px 0 0"}}>${revenueByCity[e[0]].toFixed(0)}</p>}
-              </div>;
-            })}
-          </div>
-        </div>
-
-        <div style={{background:C.el,border:"1px solid "+C.bd,borderRadius:16,padding:"20px 24px"}}>
-          <h3 style={{...sf(15,600),color:C.s2,marginBottom:16}}>Status Breakdown</h3>
-          <div style={{display:"grid",gap:10}}>
-            {[["Confirmed",confirmedBookings,C.gn],["Pending",pendingBookings,C.or],["Cancelled",cancelledBookings,C.rd]].map(function(s){
-              var pct=totalBookings?Math.round(s[1]/totalBookings*100):0;
-              return(
-                <div key={s[0]}>
-                  <div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
-                    <span style={{...sf(13,500),color:C.s2}}>{s[0]}</span>
-                    <span style={{...sf(12,600),color:s[2]}}>{s[1]} ({pct}%)</span>
-                  </div>
-                  <div style={{height:8,background:C.srf,borderRadius:4,overflow:"hidden"}}>
-                    <div style={{height:"100%",width:pct+"%",background:s[2],borderRadius:4,transition:"width 0.5s"}}/>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Recent Transactions */}
-      <div style={{background:C.el,border:"1px solid "+C.bd,borderRadius:16,padding:"20px 24px"}}>
-        <h3 style={{...sf(15,600),color:C.s2,marginBottom:16}}>Recent Transactions</h3>
-        {filteredBookings.filter(function(b){return b.payment_amount;}).length===0?(
-          <p style={{...sf(13),color:C.s5}}>No paid transactions yet. Revenue will appear here when bookings include payment amounts.</p>
-        ):(
-          <div style={{overflowX:"auto"}}>
-            <table style={{width:"100%",borderCollapse:"collapse"}}>
-              <thead>
-                <tr style={{borderBottom:"1px solid "+C.bd}}>
-                  {["Date","Venue","Guest","City","Amount","Status"].map(function(h){
-                    return <th key={h} style={{...sf(11,600),color:C.s5,letterSpacing:0.8,textTransform:"uppercase",padding:"10px 14px",textAlign:"left"}}>{h}</th>;
-                  })}
-                </tr>
-              </thead>
-              <tbody>
-                {filteredBookings.filter(function(b){return b.payment_amount;}).slice(0,20).map(function(b){
-                  var user=users.find(function(u){return u.id===b.user_id;})||{};
-                  var sc=statusColors[b.status]||C.s5;
-                  return(
-                    <tr key={b.id} style={{borderBottom:"1px solid "+C.bd}}>
-                      <td style={{...sf(12),color:C.s4,padding:"10px 14px"}}>{b.reservation_date}</td>
-                      <td style={{...sf(12,500),color:C.s1,padding:"10px 14px"}}>{b.restaurant_name}</td>
-                      <td style={{...sf(12),color:C.s3,padding:"10px 14px"}}>{(user.first_name||"")+" "+(user.last_name||"")}</td>
-                      <td style={{...sf(12),color:C.s4,padding:"10px 14px"}}>{b.city||"-"}</td>
-                      <td style={{...sf(13,600),color:C.gd,padding:"10px 14px"}}>${Number(b.payment_amount).toFixed(2)}</td>
-                      <td style={{padding:"10px 14px"}}><span style={{...sf(10,600),padding:"3px 8px",borderRadius:20,background:sc+"15",color:sc}}>{b.status}</span></td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function Sidebar({active,onNav,onLogout,collapsed,onToggle,
-  globalCity,onCityClick,cityCounts}){
-  // Operations — daily workflow items at the top of the sidebar.
-  var opsItems=[
-    {id:"dashboard",label:"Dashboard",icon:"dashboard"},
-    {id:"requests",label:"Requests",icon:"filter"},
-    {id:"bookings",label:"Bookings",icon:"bookings"},
-    {id:"inbox",label:"Messages",icon:"star"},
-    {id:"contacts",label:"WhatsApp contacts",icon:"clients"},
-    {id:"points",label:"Points",icon:"star"},
-    {id:"gifts",label:"Gifts",icon:"star"},
-    {id:"clients",label:"Members",icon:"clients"},
-    {id:"finance",label:"Finance",icon:"star"},
-  ];
-  // Content & lifecycle tools — used less often, parked at the bottom.
-  var bottomItems=[
-    {id:"images",label:"Images",icon:"images"},
-    {id:"featured",label:"Featured",icon:"star"},
-    {id:"blog",label:"Blog",icon:"edit"},
-    {id:"notifications",label:"Notifications",icon:"star"},
-  ];
-  var cityKeys=PRIMARY_CITIES.concat(["__other__"]);
-
-  function SectionLabel({text}){
-    if(collapsed)return <div style={{height:1,background:C.bd,margin:"10px 12px 6px"}}/>;
-    return <div style={{...sf(10,700),color:C.s6,letterSpacing:1.5,textTransform:"uppercase",padding:"14px 16px 6px"}}>{text}</div>;
-  }
-
-  function Row({label,icon,count,isActive,onClick,muted}){
-    return(
-      <button onClick={onClick}
-        style={{
-          width:"100%",display:"flex",alignItems:"center",gap:10,
-          padding:collapsed?"10px":"9px 14px",
-          background:isActive?"rgba(228,228,231,0.10)":"none",
-          border:"none",borderRadius:10,cursor:"pointer",
-          transition:"all 0.12s",marginBottom:1,
-          justifyContent:collapsed?"center":"space-between"
-        }}
-        onMouseEnter={function(e){if(!isActive)e.currentTarget.style.background=C.srf;}}
-        onMouseLeave={function(e){e.currentTarget.style.background=isActive?"rgba(228,228,231,0.10)":"none";}}>
-        <span style={{display:"flex",alignItems:"center",gap:10,minWidth:0}}>
-          {icon&&<Icon name={icon} size={18} color={isActive?C.gd:(muted?C.s6:C.s5)}/>}
-          {!collapsed&&<span style={{...sf(13,isActive?600:400),color:isActive?C.s1:(muted?C.s5:C.s4),whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{label}</span>}
-        </span>
-        {!collapsed&&typeof count==="number"&&<span style={{...sf(11,500),color:isActive?C.gd:C.s6,paddingLeft:6}}>{count}</span>}
-      </button>
-    );
-  }
-
-  return(
-    <div style={{
-      width:collapsed?64:248,minHeight:"100vh",background:C.bg2,
-      borderRight:"1px solid "+C.bd,display:"flex",flexDirection:"column",
-      transition:"width 0.25s cubic-bezier(0.16,1,0.3,1)",overflow:"hidden",flexShrink:0
-    }}>
-      {/* Logo */}
-      <div style={{padding:collapsed?"16px":"20px 24px",borderBottom:"1px solid "+C.bd,display:"flex",alignItems:"center",gap:12,minHeight:60}}>
-        {!collapsed&&(
-          <div style={{flex:1}}>
-            <div style={{...sf(11,700),letterSpacing:3,textTransform:"uppercase",background:C.gdGrad,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>ALFRED</div>
-            <div style={{...sf(11),color:C.s5,marginTop:2}}>Admin Portal</div>
-          </div>
-        )}
-        <button onClick={onToggle} style={{background:"none",border:"none",cursor:"pointer",padding:collapsed?"0 auto":0,display:"flex"}}>
-          <Icon name="menu" size={20} color={C.s4}/>
-        </button>
-      </div>
-
-      {/* Nav Items */}
-      <div style={{flex:1,padding:"12px 8px",overflowY:"auto"}}>
-        {/* Operations — daily workflow, kept at the top so it's always
-            one click away. */}
-        <SectionLabel text="Operations"/>
-        {opsItems.map(function(item){
-          return <Row key={item.id} label={item.label} icon={item.icon}
-            isActive={active===item.id} onClick={function(){onNav(item.id);}}/>;
-        })}
-
-        {/* Cities — pick a city, the main pane shows the City Overview
-            with every venue category as a card. No tree expansion: the
-            categories live in the right pane, not the sidebar. */}
-        <SectionLabel text="Cities"/>
-        <Row label="All cities" icon="globe"
-          count={(cityCounts.__all__||{}).__all__}
-          isActive={!globalCity&&active==="city_overview"}
-          onClick={function(){onCityClick("");}}/>
-        {cityKeys.map(function(key){
-          var label=key==="__other__"?"Other cities":key;
-          var bucket=cityCounts[key]||{};
-          var isActive=globalCity===key;
-          return <Row key={"city_"+key} label={label} icon="pin"
-            count={bucket.__all__||0}
-            isActive={isActive}
-            muted={key==="__other__"}
-            onClick={function(){onCityClick(key);}}/>;
-        })}
-
-        {/* Content tools — Images, Featured, Blog, Notifications. Used
-            less often than the city/booking workflows, so they live at
-            the bottom of the scrollable area, above Sign Out. */}
-        <SectionLabel text="Content"/>
-        {bottomItems.map(function(item){
-          return <Row key={item.id} label={item.label} icon={item.icon}
-            isActive={active===item.id} onClick={function(){onNav(item.id);}}/>;
-        })}
-      </div>
-
-      {/* Logout */}
-      <div style={{padding:"12px 8px",borderTop:"1px solid "+C.bd}}>
-        <button onClick={onLogout}
-          style={{width:"100%",display:"flex",alignItems:"center",gap:12,padding:collapsed?"10px":"10px 16px",
-            background:"none",border:"none",borderRadius:10,cursor:"pointer",justifyContent:collapsed?"center":"flex-start"}}
-          onMouseEnter={function(e){e.currentTarget.style.background=C.srf;}}
-          onMouseLeave={function(e){e.currentTarget.style.background="none";}}>
-          <Icon name="logout" size={18} color={C.s5}/>
-          {!collapsed&&<span style={{...sf(13),color:C.s5}}>Sign Out</span>}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/* ═══ Mobile Header ═══ */
-function MobileHeader({onMenuToggle,onLogout}){
-  return(
-    <div style={{display:"flex",alignItems:"center",padding:"12px 16px",background:C.bg2,borderBottom:"1px solid "+C.bd,position:"sticky",top:0,zIndex:100}}>
-      <button onClick={onMenuToggle} style={{background:"none",border:"none",cursor:"pointer",padding:4,marginRight:12}}>
-        <Icon name="menu" size={22} color={C.s3}/>
-      </button>
-      <div style={{flex:1}}>
-        <span style={{...sf(12,700),letterSpacing:3,background:C.gdGrad,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>ALFRED</span>
-        <span style={{...sf(11),color:C.s5,marginLeft:8}}>Admin</span>
-      </div>
-      <button onClick={onLogout} style={{background:"none",border:"none",cursor:"pointer",padding:4}}>
-        <Icon name="logout" size={18} color={C.s5}/>
-      </button>
-    </div>
-  );
-}
-
-/* ═══ Mobile Drawer ═══ */
-function DrawerSection({text}){
-  return <div style={{...sf(10,700),color:C.s6,letterSpacing:1.5,textTransform:"uppercase",padding:"14px 16px 6px"}}>{text}</div>;
-}
-function DrawerRow({label,icon,count,isActive,onClick,depth,leadingArrow}){
-  var pad=depth===1?"10px 16px 10px 36px":"12px 16px";
-  return(
-    <button onClick={onClick}
-      style={{width:"100%",display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,
-        padding:pad,background:isActive?"rgba(228,228,231,0.10)":"none",
-        border:"none",borderRadius:10,cursor:"pointer",marginBottom:1}}>
-      <span style={{display:"flex",alignItems:"center",gap:10,minWidth:0}}>
-        {leadingArrow&&<span style={{...sf(10),color:C.s5,width:10,display:"inline-flex",justifyContent:"center"}}>{leadingArrow}</span>}
-        <Icon name={icon} size={depth===1?15:18} color={isActive?C.gd:C.s5}/>
-        <span style={{...sf(depth===1?12:14,isActive?600:400),color:isActive?C.s1:C.s4,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{label}</span>
-      </span>
-      {typeof count==="number"&&<span style={{...sf(11,500),color:isActive?C.gd:C.s6}}>{count}</span>}
-    </button>
-  );
-}
-function MobileDrawer({active,onNav,onClose,globalCity,onCityClick,cityCounts}){
-  var cityKeys=PRIMARY_CITIES.concat(["__other__"]);
-  var opsItems=[
-    {id:"dashboard",label:"Dashboard",icon:"dashboard"},
-    {id:"requests",label:"Requests",icon:"filter"},
-    {id:"bookings",label:"Bookings",icon:"bookings"},
-    {id:"inbox",label:"Messages",icon:"star"},
-    {id:"contacts",label:"WhatsApp contacts",icon:"clients"},
-    {id:"points",label:"Points",icon:"star"},
-    {id:"gifts",label:"Gifts",icon:"star"},
-    {id:"clients",label:"Members",icon:"clients"},
-    {id:"finance",label:"Finance",icon:"star"},
-  ];
-  var bottomItems=[
-    {id:"images",label:"Images",icon:"images"},
-    {id:"featured",label:"Featured",icon:"star"},
-    {id:"blog",label:"Blog",icon:"edit"},
-    {id:"notifications",label:"Notifications",icon:"star"},
-  ];
-  return(
-    <div style={{position:"fixed",inset:0,zIndex:200,display:"flex"}}>
-      <div style={{position:"absolute",inset:0,background:"rgba(0,0,0,0.7)"}} onClick={onClose}/>
-      <div style={{position:"relative",width:280,background:C.bg2,borderRight:"1px solid "+C.bd,animation:"slideIn 0.25s ease",display:"flex",flexDirection:"column"}}>
-        <style>{`@keyframes slideIn{from{transform:translateX(-100%)}to{transform:none}}`}</style>
-        <div style={{padding:"20px 24px",borderBottom:"1px solid "+C.bd}}>
-          <div style={{...sf(12,700),letterSpacing:3,background:C.gdGrad,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>ALFRED ADMIN</div>
-        </div>
-        <div style={{flex:1,padding:"12px 8px",overflowY:"auto"}}>
-          {/* Operations — at the top, same as desktop */}
-          <DrawerSection text="Operations"/>
-          {opsItems.map(function(item){
-            var isActive=active===item.id;
-            return(
-              <DrawerRow key={item.id} label={item.label} icon={item.icon}
-                isActive={isActive}
-                onClick={function(){onNav(item.id);onClose();}}/>
-            );
-          })}
-
-          {/* Cities */}
-          <DrawerSection text="Cities"/>
-          <DrawerRow label="All cities" icon="globe"
-            count={(cityCounts.__all__||{}).__all__}
-            isActive={!globalCity&&active==="city_overview"}
-            onClick={function(){onCityClick("");onClose();}}/>
-          {cityKeys.map(function(key){
-            var label=key==="__other__"?"Other cities":key;
-            var bucket=cityCounts[key]||{};
-            var cityActive=globalCity===key;
-            return(
-              <DrawerRow key={"city_"+key} label={label} icon="pin" count={bucket.__all__||0}
-                isActive={cityActive}
-                onClick={function(){onCityClick(key);onClose();}}/>
-            );
-          })}
-
-          {/* Content tools at the bottom */}
-          <DrawerSection text="Content"/>
-          {bottomItems.map(function(item){
-            var isActive=active===item.id;
-            return(
-              <DrawerRow key={item.id} label={item.label} icon={item.icon}
-                isActive={isActive}
-                onClick={function(){onNav(item.id);onClose();}}/>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /* ═══ Admin Dashboard (Main) ═══ */
 // The five live Alfred cities. The sidebar's "Cities" section pins these
 // at the top in this order. Any other city present in the DB is grouped
@@ -5404,81 +4732,96 @@ var CITY_CATEGORIES=[
   {catId:"activities",label:"Activities"},
 ];
 
+/* Pages have their own address (#requests, #city/Paris), so Back and reload work. */
+var PAGES=["dashboard","requests","bookings","inbox","contacts","points","gifts","clients","places","finance","images","featured","blog","notifications"];
+function readHash(){
+  var h=decodeURIComponent(window.location.hash.replace(/^#/,""));
+  if(h.indexOf("city/")===0){
+    var c=h.slice(5);
+    if(PRIMARY_CITIES.indexOf(c)>=0||c==="__other__")return {page:"city_overview",city:c};
+  }
+  if(PAGES.indexOf(h)>=0||CATS.some(function(x){return x.id===h;}))return {page:h,city:""};
+  return {page:"dashboard",city:""};
+}
+
 function AdminDashboard({onLogout}){
-  var [page,setPage]=useState("dashboard");
-  var [inboxPhone,setInboxPhone]=useState(null);
-  var [collapsed,setCollapsed]=useState(false);
-  var [isMobile,setIsMobile]=useState(window.innerWidth<=768);
-  var [drawer,setDrawer]=useState(false);
-  var [counts,setCounts]=useState({});
-  // Global city filter — persists across category switches so flipping
-  // from Restaurants → Hotels with Paris selected keeps you in Paris.
-  // "" means "no global filter, show everything".
-  // "__other__" is the synthetic bucket for any city not in PRIMARY_CITIES.
-  var [globalCity,setGlobalCity]=useState("");
-  // Nested counts: cityCounts[city] = { __all__: 337, restaurants: 128, accommodations: 70, ... }
-  // Plus cityCounts.__all__ = totals across all cities.
+  var [where,setWhere]=useState(readHash);
+  var [inbox,setInbox]=useState({phone:null,filter:"all",n:0});
   var [cityCounts,setCityCounts]=useState({});
+  var [pulse,setPulse]=useState(null);
+  var [waiting,setWaiting]=useState(null);
+  var [error,setError]=useState("");
+  var [refreshed,setRefreshed]=useState(0);
+  var page=where.page;
+
+  function goTo(next){
+    var hash=next.page==="city_overview"?"#city/"+next.city:"#"+next.page;
+    if(window.location.hash!==hash)window.history.pushState(null,"",hash);
+    setWhere(next);
+    window.scrollTo(0,0);
+  }
+  function nav(id){
+    if(id==="inbox")setInbox(function(x){return {phone:null,filter:"all",n:x.n+1};});
+    goTo({page:id,city:""});
+  }
+  function openChat(phone){setInbox(function(x){return {phone:phone,filter:"all",n:x.n+1};});goTo({page:"inbox",city:""});}
+  function openWaitingChats(){setInbox(function(x){return {phone:null,filter:"waiting",n:x.n+1};});goTo({page:"inbox",city:""});}
 
   useEffect(function(){
-    function onResize(){setIsMobile(window.innerWidth<=768);}
-    window.addEventListener("resize",onResize);
-    return function(){window.removeEventListener("resize",onResize);};
+    function back(){setWhere(readHash());}
+    window.addEventListener("popstate",back);
+    return function(){window.removeEventListener("popstate",back);};
   },[]);
 
+  // What needs the team, refreshed every 20 seconds while the page is on screen.
+  var refresh=useCallback(async function(){
+    var r=await Promise.all([supabase.rpc("admin_pulse"),supabase.rpc("admin_waiting")]);
+    var bad=r[0].error||r[1].error;
+    setError(bad?bad.message:"");
+    if(!r[0].error)setPulse(r[0].data);
+    if(!r[1].error)setWaiting(r[1].data);
+    setRefreshed(function(n){return n+1;});
+  },[]);
   useEffect(function(){
-    async function loadCounts(){
-      // Per-category totals (used by Dashboard tiles + the "All venues"
-      // section in the sidebar).
-      var c={};
-      for(var i=0;i<CATS.length;i++){
-        var {count}=await supabase.from(CATS[i].table).select("id",{count:"exact",head:true});
-        c[CATS[i].id]=count||0;
-      }
-      var {count:bc}=await supabase.from("bookings").select("id",{count:"exact",head:true});
-      c.bookings=bc||0;
-      setCounts(c);
+    refresh();
+    var t=setInterval(function(){if(!document.hidden)refresh();},20000);
+    function seen(){if(!document.hidden)refresh();}
+    document.addEventListener("visibilitychange",seen);
+    return function(){clearInterval(t);document.removeEventListener("visibilitychange",seen);};
+  },[refresh]);
 
-      // Per-city, per-category counts. One query per table — pull just
-      // the `city` column, bucket client-side. Cheaper than 6 cities × 6
-      // categories = 36 head requests.
-      function emptyBucket(){
-        var b={__all__:0};
-        CATS.forEach(function(c){b[c.id]=0;});
-        return b;
-      }
-      var perCity={__all__:emptyBucket(),__other__:emptyBucket()};
-      PRIMARY_CITIES.forEach(function(c){perCity[c]=emptyBucket();});
-      var promises=CATS.map(function(cat){
-        return supabase.from(cat.table).select("city").then(function(r){
-          (r.data||[]).forEach(function(row){
-            var city=row.city||"";
-            var bucket=PRIMARY_CITIES.indexOf(city)>=0?city:"__other__";
-            perCity.__all__.__all__+=1;
-            perCity.__all__[cat.id]+=1;
-            perCity[bucket].__all__+=1;
-            perCity[bucket][cat.id]+=1;
-          });
+  useEffect(function(){
+    var cats=CATS.filter(function(c){return c.id!=="membership_requests";});
+    Promise.all(cats.map(function(cat){
+      return fetchAllRows(function(){return supabase.from(cat.table).select("id,city").order("id");});
+    })).then(function(all){
+      var per={};
+      PRIMARY_CITIES.concat(["__all__","__other__"]).forEach(function(k){per[k]={__all__:0};});
+      all.forEach(function(r,i){
+        var id=cats[i].id;
+        r.rows.forEach(function(row){
+          var key=PRIMARY_CITIES.indexOf(row.city)>=0?row.city:"__other__";
+          ["__all__",key].forEach(function(k){per[k].__all__++;per[k][id]=(per[k][id]||0)+1;});
         });
       });
-      await Promise.all(promises);
-      setCityCounts(perCity);
-    }
-    loadCounts();
+      setCityCounts(per);
+    });
   },[]);
 
   var activeCat=CATS.find(function(c){return c.id===page;});
+  var cities=PRIMARY_CITIES.map(function(c){return {key:c,label:c};}).concat([{key:"__other__",label:"Other cities"}]);
+  function openCity(c){goTo({page:"city_overview",city:c});}
+  var badges={requests:waiting&&waiting.count,inbox:pulse&&pulse.unanswered,bookings:pulse&&pulse.bookings_pending.length,
+    membership_requests:pulse&&pulse.membership.length,gifts:pulse&&pulse.gifts};
 
   function renderContent(){
-    if(page==="dashboard")return <DashboardView counts={counts} onNav={setPage}/>;
-    if(page==="city_overview"&&globalCity){
-      return <CityOverviewView key={globalCity} city={globalCity}
-        onClearCity={function(){setGlobalCity("");setPage("dashboard");}}/>;
-    }
+    if(page==="city_overview"&&where.city)return <CityOverviewView key={where.city} city={where.city} onClearCity={function(){nav("places");}}/>;
+    if(page==="places")return <AdminPlaces cities={cities} counts={cityCounts} onCity={openCity} onNav={nav}
+      cats={CATS.filter(function(c){return c.id!=="membership_requests"&&c.id!=="featured_events";})}/>;
     if(page==="bookings")return <BookingsView/>;
-    if(page==="requests")return <RequestsView onOpenChat={function(ph){setInboxPhone(ph);setPage("inbox");}}/>;
-    if(page==="inbox")return <InboxView key={inboxPhone||"inbox"} initialPhone={inboxPhone}/>;
-    if(page==="contacts")return <ContactsView onOpenChat={function(ph){setInboxPhone(ph);setPage("inbox");}}/>;
+    if(page==="requests")return <RequestsView onOpenChat={openChat}/>;
+    if(page==="inbox")return <InboxView key={inbox.n} initialPhone={inbox.phone} initialFilter={inbox.filter} paused={(pulse&&pulse.paused_phones)||[]} onChanged={refresh}/>;
+    if(page==="contacts")return <ContactsView onOpenChat={openChat}/>;
     if(page==="points")return <PointsView/>;
     if(page==="gifts")return <GiftsView/>;
     if(page==="clients")return <ClientsView/>;
@@ -5486,53 +4829,17 @@ function AdminDashboard({onLogout}){
     if(page==="featured")return <FeaturedView/>;
     if(page==="blog")return <BlogView/>;
     if(page==="notifications")return <NotificationsView/>;
-    if(page==="finance")return <FinanceView/>;
-    if(activeCat)return <CategoryView key={activeCat.id+"_"+globalCity} cat={activeCat} globalCity={globalCity} onClearCity={function(){setGlobalCity("");}}/>;
-    return <DashboardView counts={counts} onNav={setPage}/>;
+    if(page==="finance")return <AdminMoney onNav={nav}/>;
+    if(page==="membership_requests")return <AdminMemberships onChat={openChat} onChanged={refresh}/>;
+    if(activeCat)return <CategoryView key={activeCat.id} cat={activeCat} globalCity="" onClearCity={function(){}}/>;
+    return <AdminHome pulse={pulse} waiting={waiting} error={error} refreshed={refreshed} onRefresh={refresh}
+      onNav={nav} onChat={openChat} onInbox={openWaitingChats}/>;
   }
 
-  // Click a city in the sidebar → open its City Overview in the main
-  // pane. That page shows every Paris venue in one list with category
-  // tabs at the top to filter (Dining, Cars, Wellness, Yachts, Hotels,
-  // Nightlife). No separate per-category navigation — everything
-  // happens in one view.
-  function handleCityNav(cityKey){
-    if(!cityKey){
-      setGlobalCity("");
-      if(page==="city_overview")setPage("dashboard");
-      return;
-    }
-    setGlobalCity(cityKey);
-    setPage("city_overview");
-  }
-
-  if(isMobile){
-    return(
-      <div style={{minHeight:"100vh",background:C.bg}}>
-        <MobileHeader onMenuToggle={function(){setDrawer(true);}} onLogout={onLogout}/>
-        {drawer&&<MobileDrawer active={page} onNav={setPage} onClose={function(){setDrawer(false);}}
-          globalCity={globalCity}
-          onCityClick={handleCityNav}
-          cityCounts={cityCounts}/>}
-        <div style={{padding:"20px 16px"}}>
-          {renderContent()}
-        </div>
-      </div>
-    );
-  }
-
-  return(
-    <div style={{display:"flex",minHeight:"100vh",background:C.bg}}>
-      <Sidebar active={page} onNav={setPage} onLogout={onLogout}
-        collapsed={collapsed} onToggle={function(){setCollapsed(!collapsed);}}
-        globalCity={globalCity}
-        onCityClick={handleCityNav}
-        cityCounts={cityCounts}/>
-      <div style={{flex:1,minWidth:0,padding:"28px 32px",overflowY:"auto",overflowX:"hidden"}}>
-        {renderContent()}
-      </div>
-    </div>
-  );
+  return <AdminShell page={page==="city_overview"||(activeCat&&activeCat.id!=="membership_requests"&&activeCat.id!=="featured_events")?"places":page}
+    onNav={nav} onCity={openCity} onLogout={onLogout} badges={badges} cities={cities} cityCounts={cityCounts}>
+    {renderContent()}
+  </AdminShell>;
 }
 
 /* ═══ AdminPage (Default Export) ═══ */

@@ -36,6 +36,9 @@ export default function CookieConsent(){
     setOpen(true);
   }
 
+  /* The team's tool: optional cookies stay off there, so there is nothing to ask. */
+  if(/^\/admin/.test(window.location.pathname)) return null;
+
   return <>
     {open&&<div role="dialog" aria-modal="true" aria-labelledby="cookie-title" style={{position:"fixed",left:16,right:16,bottom:16,zIndex:99990,maxWidth:380,padding:"13px 15px",borderRadius:18,background:"rgba(18,18,20,0.98)",border:"1px solid #3F3F46",boxShadow:"0 18px 70px rgba(0,0,0,0.65)",color:"#F4F4F5",fontFamily:"-apple-system,'SF Pro Display','Helvetica Neue',sans-serif"}}>
       <div id="cookie-title" style={{fontSize:15,fontWeight:650,marginBottom:4}}>Your privacy choices</div>
