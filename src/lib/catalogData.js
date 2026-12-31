@@ -27,8 +27,10 @@ export function sentence(v){ v = String(v || "").trim(); return v ? v.charAt(0).
 export function cleanList(v){
   return (Array.isArray(v) ? v : v ? String(v).split(",") : []).map(function(x){ return String(x).replace(/[{}"]/g, "").trim(); }).filter(function(x, i, a){ return x && a.indexOf(x) === i; });
 }
+/* Restaurants have one reviewed gallery, shared with the app (gallery_photos). Everything else uses photos_order. */
+export function galleryOf(row){ return row.gallery_photos && row.gallery_photos.length ? row.gallery_photos : row.photos_order || []; }
 export function photosOf(row){
-  return [row.hero_image_url].concat(row.photos_order || [], row.photos_order && row.photos_order.length ? [] : row.gallery_photos || []).filter(function(u, i, a){ return u && a.indexOf(u) === i; });
+  return [row.hero_image_url].concat(galleryOf(row)).filter(function(u, i, a){ return u && a.indexOf(u) === i; });
 }
 export function priceSigns(level){ var n = Number(level) || 0; return n > 0 ? "$".repeat(Math.min(4, n)) : ""; }
 

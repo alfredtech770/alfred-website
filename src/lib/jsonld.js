@@ -31,7 +31,8 @@ function clean(obj){
 function imgs(row){
   var arr = [];
   if(row.hero_image_url) arr.push(row.hero_image_url);
-  if(Array.isArray(row.photos_order)) row.photos_order.forEach(function(u){ if(u && arr.indexOf(u)===-1) arr.push(u); });
+  var more = Array.isArray(row.gallery_photos) && row.gallery_photos.length ? row.gallery_photos : row.photos_order;
+  if(Array.isArray(more)) more.forEach(function(u){ if(u && arr.indexOf(u)===-1) arr.push(u); });
   return arr;
 }
 

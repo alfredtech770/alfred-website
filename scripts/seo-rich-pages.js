@@ -180,7 +180,7 @@ function country(city) {
 }
 function images(row) {
   const out = [];
-  for (const u of [row.hero_image_url].concat(row.photos_order || [], row.gallery_photos || [])) if (u && !out.includes(u)) out.push(u);
+  for (const u of [row.hero_image_url].concat(row.gallery_photos && row.gallery_photos.length ? row.gallery_photos : row.photos_order || [])) if (u && !out.includes(u)) out.push(u);
   return out;
 }
 function waLink(text) { return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`; }
