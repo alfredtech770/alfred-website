@@ -423,6 +423,7 @@ function csvCell(v){
 }
 
 function ContactsView({onOpenChat}){
+  var [limit,setLimit]=useState(40);
   var [rows,setRows]=useState([]);
   var [users,setUsers]=useState({});
   var [loading,setLoading]=useState(true);
@@ -513,7 +514,7 @@ function ContactsView({onOpenChat}){
       </div>
 
       <div style={{display:"flex",flexDirection:"column",gap:10}}>
-        {filtered.map(function(r){
+        {filtered.slice(0,limit).map(function(r){
           var u=memberOf(r), n=nameOf(r), open=editing&&editing.phone===r.phone;
           return(
             <div key={r.phone} style={{background:C.el,border:"1px solid "+C.bd,borderRadius:14,padding:"14px 16px"}}>
@@ -551,6 +552,7 @@ function ContactsView({onOpenChat}){
             </div>
           );
         })}
+        {filtered.length>limit&&<button type="button" className="adm-btn adm-more" style={{marginTop:18}} onClick={function(){setLimit(limit+80);}}>Show more ({filtered.length-limit} left)</button>}
         {!filtered.length&&<p style={{...sf(14),color:C.s5,padding:"40px 0",textAlign:"center"}}>No contact matches.</p>}
       </div>
     </div>
@@ -1539,7 +1541,7 @@ function PointsView(){
       </div>
 
       {/* ── Totals ── */}
-      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(180px,1fr))",gap:14,marginBottom:24}}>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(150px,1fr))",gap:12,marginBottom:24}}>
         <Card label="Outstanding" value={outstanding.toLocaleString()} color={C.gd} sub={holders+" members holding"}/>
         <Card label="Lifetime earned" value={earned.toLocaleString()} color={C.gn}/>
         <Card label="Lifetime redeemed" value={redeemed.toLocaleString()} color={C.bl}/>
@@ -4257,6 +4259,7 @@ function ClientsView(){
 
 /* ═══ Global Image Browser ═══ */
 function ImageBrowserView(){
+  var [limit,setLimit]=useState(60);
   var [images,setImages]=useState([]);
   var [loading,setLoading]=useState(true);
   var [catFilter,setCatFilter]=useState("");
@@ -4265,9 +4268,11 @@ function ImageBrowserView(){
   async function load(){
     setLoading(true);
     var all=[];
+    var got=await Promise.all(CATS.map(function(c){
+      return fetchAllRows(function(){return supabase.from(c.table).select("id,name,"+c.imgField+","+c.galleryField+","+c.orderField).order("name").order("id");});
+    }));
     for(var i=0;i<CATS.length;i++){
-      var c=CATS[i];
-      var {data}=await supabase.from(c.table).select("id,name,"+c.imgField+","+c.galleryField+","+c.orderField).order("name");
+      var c=CATS[i], data=got[i].rows;
       if(data){
         data.forEach(function(r){
           var urls=[r[c.imgField]].concat(r[c.galleryField]||[],r[c.orderField]||[]).filter(function(v,j,a){return v&&a.indexOf(v)===j;});
@@ -4315,14 +4320,14 @@ function ImageBrowserView(){
       {loading?(
         <div style={{padding:"60px",textAlign:"center",color:C.s5}}>Loading images...</div>
       ):(
-        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(180px,1fr))",gap:14}}>
-          {filtered.map(function(img,i){
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(150px,1fr))",gap:12}}>
+          {filtered.slice(0,limit).map(function(img,i){
             return(
               <div key={img.url+i} style={{background:C.el,border:"1px solid "+C.bd,borderRadius:14,overflow:"hidden",transition:"transform 0.15s"}}
                 onMouseEnter={function(e){e.currentTarget.style.transform="translateY(-2px)";}}
                 onMouseLeave={function(e){e.currentTarget.style.transform="none";}}>
                 <div style={{aspectRatio:"4/3",overflow:"hidden",background:C.srf}}>
-                  <img src={img.url} alt="" style={{width:"100%",height:"100%",objectFit:"cover",display:"block"}}/>
+                  <img src={img.url} alt="" loading="lazy" decoding="async" style={{width:"100%",height:"100%",objectFit:"cover",display:"block"}}/>
                 </div>
                 <div style={{padding:"10px 12px"}}>
                   <p style={{...sf(12,500),color:C.s2,margin:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{img.recordName}</p>
@@ -4333,6 +4338,7 @@ function ImageBrowserView(){
           })}
         </div>
       )}
+      {!loading&&filtered.length>limit&&<button type="button" className="adm-btn adm-more" style={{marginTop:18}} onClick={function(){setLimit(limit+120);}}>Show more ({filtered.length-limit} left)</button>}
     </div>
   );
 }
@@ -4340,9 +4346,11 @@ function ImageBrowserView(){
 /* ═══ Sidebar ═══ */
 /* ═══ Featured Management ═══ */
 function FeaturedView(){
+  var [limit,setLimit]=useState(60);
   var [items,setItems]=useState([]);
   var [loading,setLoading]=useState(true);
   var [catFilter,setCatFilter]=useState("");
+  var [q,setQ]=useState("");
 
   async function load(){
     setLoading(true);
@@ -4354,9 +4362,11 @@ function FeaturedView(){
       {table:"wellness",cat:"Wellness"},
       {table:"accommodations",cat:"Hotels"},
     ];
+    var got=await Promise.all(tables.map(function(t){
+      return fetchAllRows(function(){return supabase.from(t.table).select("id,name,city,hero_image_url,is_featured,is_active").order("name").order("id");});
+    }));
     for(var i=0;i<tables.length;i++){
-      var t=tables[i];
-      var {data}=await supabase.from(t.table).select("id,name,city,hero_image_url,is_featured,is_active").order("name");
+      var t=tables[i], data=got[i].rows;
       if(data){
         data.forEach(function(r){
           all.push({...r,_table:t.table,_cat:t.cat});
@@ -4378,6 +4388,7 @@ function FeaturedView(){
   var featured=items.filter(function(i){return i.is_featured;});
   var filtered=items.filter(function(i){
     if(catFilter&&i._cat!==catFilter)return false;
+    if(q&&!((i.name||"")+" "+(i.city||"")).toLowerCase().includes(q.trim().toLowerCase()))return false;
     return true;
   });
   var cats=[...new Set(items.map(function(i){return i._cat;}))].sort();
@@ -4391,7 +4402,7 @@ function FeaturedView(){
       <div style={{background:C.el,border:"1px solid "+C.bd,borderRadius:16,padding:"20px 24px",marginBottom:24}}>
         <h3 style={{...sf(15,600),color:C.gd,marginBottom:14}}>Currently Featured ({featured.length})</h3>
         {featured.length===0?<p style={{...sf(13),color:C.s5}}>No featured venues yet. Toggle the star on any venue below.</p>:(
-          <div style={{display:"flex",flexWrap:"wrap",gap:10}}>
+          <div style={{display:"flex",flexWrap:"wrap",gap:10,maxHeight:340,overflowY:"auto"}}>
             {featured.map(function(item){
               return <div key={item.id} style={{display:"flex",alignItems:"center",gap:8,padding:"8px 14px",borderRadius:10,background:C.srf,border:"1px solid "+C.gd+"30"}}>
                 {item.hero_image_url&&<img src={item.hero_image_url} alt="" style={{width:32,height:32,borderRadius:6,objectFit:"cover"}}/>}
@@ -4407,7 +4418,9 @@ function FeaturedView(){
       </div>
 
       {/* All Venues */}
-      <div style={{display:"flex",gap:10,marginBottom:16,alignItems:"center"}}>
+      <div style={{display:"flex",gap:10,flexWrap:"wrap",marginBottom:16,alignItems:"center"}}>
+        <input aria-label="Search places" placeholder="Search a name or city" value={q} onChange={function(e){setQ(e.target.value);}}
+          style={{flex:"1 1 200px",maxWidth:320,boxSizing:"border-box",background:C.srf,border:"1px solid "+C.bd,borderRadius:10,padding:"9px 14px",...sf(14),color:C.s1,outline:"none"}}/>
         <select value={catFilter} onChange={function(e){setCatFilter(e.target.value);}}
           style={{padding:"8px 14px",borderRadius:10,border:"1px solid "+C.bd,background:C.srf,...sf(13),color:C.s3,outline:"none",appearance:"auto"}}>
           <option value="">All Categories</option>
@@ -4431,7 +4444,7 @@ function FeaturedView(){
                 </tr>
               </thead>
               <tbody>
-                {filtered.map(function(item){
+                {filtered.slice(0,limit).map(function(item){
                   return(
                     <tr key={item.id+item._table} style={{borderBottom:"1px solid "+C.bd}}
                       onMouseEnter={function(e){e.currentTarget.style.background=C.srf;}}
@@ -4463,6 +4476,7 @@ function FeaturedView(){
           </div>
         </div>
       )}
+      {!loading&&filtered.length>limit&&<button type="button" className="adm-btn adm-more" style={{marginTop:18}} onClick={function(){setLimit(limit+120);}}>Show more ({filtered.length-limit} left)</button>}
     </div>
   );
 }
