@@ -413,10 +413,168 @@ function StatCard({label,value,icon,color}){
   );
 }
 
-/* ═══ Dashboard View ═══ */
+/* ═══ Contacts ═══
+ * Everyone who has ever written on WhatsApp, member or not. Rows are created by
+ * the database itself the moment a message arrives (trigger track_whatsapp_contact). */
+var CONTACT_STATUS=[{v:"new",l:"New"},{v:"in_progress",l:"In progress"},{v:"client",l:"Client"},{v:"closed",l:"Closed"}];
+
+async function fetchAllRows(query){
+  var rows=[],error=null;
+  for(var from=0;from<50000;from+=1000){
+    var r=await query().range(from,from+999);
+    if(r.error){error=r.error;break;}
+    rows=rows.concat(r.data||[]);
+    if((r.data||[]).length<1000)break;
+  }
+  return {rows:rows,error:error};
+}
+
+function csvCell(v){
+  var t=v==null?"":String(v);
+  if(/^[=+\-@\t\r]/.test(t))t="'"+t;           // never let a message run as a formula
+  return '"'+t.replace(/"/g,'""')+'"';
+}
+
+function ContactsView({onOpenChat}){
+  var [rows,setRows]=useState([]);
+  var [users,setUsers]=useState({});
+  var [loading,setLoading]=useState(true);
+  var [err,setErr]=useState(null);
+  var [search,setSearch]=useState("");
+  var [who,setWho]=useState("");
+  var [status,setStatus]=useState("");
+  var [editing,setEditing]=useState(null);
+
+  async function load(){
+    var c=await fetchAllRows(function(){return supabase.from("whatsapp_contacts").select("*").order("last_message_at",{ascending:false}).order("phone");});
+    var u=await fetchAllRows(function(){return supabase.from("users").select("id,first_name,last_name,email,tier,preferred_city").order("id");});
+    if(c.error){setErr(c.error.message);setLoading(false);return;}
+    var by={}; u.rows.forEach(function(x){by[x.id]=x;});
+    setUsers(by); setRows(c.rows); setErr(null); setLoading(false);
+  }
+  useEffect(function(){
+    load();
+    var t=setInterval(load,60000);
+    return function(){clearInterval(t);};
+  },[]);
+
+  async function save(row,patch){
+    var before=rows;
+    setRows(function(p){return p.map(function(x){return x.phone===row.phone?{...x,...patch}:x;});});
+    var r=await supabase.from("whatsapp_contacts").update({...patch,updated_at:new Date().toISOString()}).eq("phone",row.phone).select("phone");
+    if(r.error||!(r.data||[]).length){setRows(before);alert("Couldn't save: "+(r.error?r.error.message:"no access"));return false;}
+    return true;
+  }
+
+  function memberOf(r){return r.user_id?users[r.user_id]:null;}
+  function nameOf(r){
+    var u=memberOf(r);
+    return r.name||(u?((u.first_name||"")+" "+(u.last_name||"")).trim():"")||"";
+  }
+  var filtered=rows.filter(function(r){
+    var u=memberOf(r);
+    if(who==="member"&&!u)return false;
+    if(who==="not_member"&&u)return false;
+    if(status&&r.status!==status)return false;
+    if(!search)return true;
+    var q=search.toLowerCase(), d=search.replace(/\D/g,"");
+    return (nameOf(r)+" "+((u&&u.email)||"")+" "+(r.notes||"")+" "+(r.first_message||"")+" "+(r.last_message||"")).toLowerCase().indexOf(q)>=0||(d.length>2&&r.phone.indexOf(d)>=0);
+  });
+  var week=Date.now()-7*86400000;
+  var fresh=rows.filter(function(r){return Date.parse(r.first_message_at)>week;}).length;
+  var members=rows.filter(function(r){return memberOf(r);}).length;
+
+  function exportCsv(){
+    var head=["Name","Phone","Member","Email","Status","Messages","First contact","Last message","First message","Notes"];
+    var lines=filtered.map(function(r){
+      var u=memberOf(r);
+      return [nameOf(r),r.phone,u?"Yes":"No",(u&&u.email)||"",(CONTACT_STATUS.find(function(s){return s.v===r.status;})||{}).l||r.status,
+        r.messages_in,r.first_message_at.slice(0,10),r.last_message_at.slice(0,10),r.first_message,r.notes].map(csvCell).join(",");
+    });
+    var url=URL.createObjectURL(new Blob(["\ufeff"+head.map(csvCell).join(",")+"\n"+lines.join("\n")],{type:"text/csv;charset=utf-8"}));
+    var a=document.createElement("a"); a.href=url; a.download="alfred-whatsapp-contacts.csv"; a.click();
+    setTimeout(function(){URL.revokeObjectURL(url);},1000);
+  }
+
+  var field={background:C.srf,border:"1px solid "+C.bd,borderRadius:10,padding:"10px 14px",...sf(13),color:C.s2,outline:"none"};
+  if(loading)return <div style={{padding:"60px",textAlign:"center",color:C.s5}}>Loading contacts…</div>;
+
+  return(
+    <div>
+      <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",gap:12,marginBottom:20,flexWrap:"wrap"}}>
+        <div>
+          <h2 style={{...sf(24,600),color:C.s1,margin:0}}>WhatsApp contacts ({rows.length})</h2>
+          <p style={{...sf(13),color:C.s5,margin:"6px 0 0"}}>{fresh} new in the last 7 days · {members} already have an app account</p>
+        </div>
+        <button onClick={exportCsv} disabled={!filtered.length} style={btn(C.gd,"#000")}>Download list</button>
+      </div>
+      {err&&<p style={{...sf(13),color:C.rd}}>Couldn't load contacts: {err}</p>}
+
+      <div style={{display:"flex",gap:10,flexWrap:"wrap",marginBottom:20,alignItems:"center"}}>
+        <input aria-label="Search contacts" placeholder="Search a name, number or message" value={search} onChange={function(e){setSearch(e.target.value);}}
+          style={{...field,flex:"1 1 220px",maxWidth:340,boxSizing:"border-box"}}/>
+        <select aria-label="Members or not" value={who} onChange={function(e){setWho(e.target.value);}} style={{...field,appearance:"auto"}}>
+          <option value="">Everyone</option>
+          <option value="member">App members</option>
+          <option value="not_member">Not members yet</option>
+        </select>
+        <select aria-label="Status" value={status} onChange={function(e){setStatus(e.target.value);}} style={{...field,appearance:"auto"}}>
+          <option value="">All statuses</option>
+          {CONTACT_STATUS.map(function(s){return <option key={s.v} value={s.v}>{s.l}</option>;})}
+        </select>
+        <span style={{...sf(13),color:C.s5}}>{filtered.length} contact{filtered.length===1?"":"s"}</span>
+      </div>
+
+      <div style={{display:"flex",flexDirection:"column",gap:10}}>
+        {filtered.map(function(r){
+          var u=memberOf(r), n=nameOf(r), open=editing&&editing.phone===r.phone;
+          return(
+            <div key={r.phone} style={{background:C.el,border:"1px solid "+C.bd,borderRadius:14,padding:"14px 16px"}}>
+              <div style={{display:"flex",gap:14,flexWrap:"wrap",alignItems:"center"}}>
+                <div style={{flex:"1 1 220px",minWidth:0}}>
+                  <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
+                    <span style={{...sf(15,600),color:C.s1}}>{n||"No name yet"}</span>
+                    <span style={{...sf(11,600),padding:"2px 9px",borderRadius:20,background:C.srf,color:u?C.s1:C.s5}}>{u?"Member":"Not a member"}</span>
+                  </div>
+                  <div style={{...sf(12),color:C.s4,marginTop:3}}>+{r.phone}{u&&u.email?" · "+u.email:""}</div>
+                </div>
+                <div style={{flex:"2 1 260px",minWidth:0}}>
+                  <div style={{...sf(13),color:C.s3,overflow:"hidden",textOverflow:"ellipsis",display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical"}}>{r.last_message||"No text"}</div>
+                  <div style={{...sf(11),color:C.s5,marginTop:3}}>
+                    Last message {new Date(r.last_message_at).toLocaleDateString()} · first contact {new Date(r.first_message_at).toLocaleDateString()} · {r.messages_in} message{r.messages_in===1?"":"s"}
+                  </div>
+                </div>
+                <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
+                  <select aria-label={"Status of "+(n||r.phone)} value={r.status} onChange={function(e){save(r,{status:e.target.value});}}
+                    style={{...field,padding:"7px 10px",...sf(12),appearance:"auto"}}>
+                    {CONTACT_STATUS.map(function(s){return <option key={s.v} value={s.v}>{s.l}</option>;})}
+                  </select>
+                  <button onClick={function(){setEditing(open?null:{phone:r.phone,name:r.name||n,notes:r.notes||""});}} style={{...btn(C.srf,C.s2),padding:"7px 12px",...sf(12,600)}}>{open?"Close":"Edit"}</button>
+                  <button onClick={function(){onOpenChat(r.phone);}} style={{...btn(C.gd,"#000"),padding:"7px 12px",...sf(12,600)}}>Open chat</button>
+                </div>
+              </div>
+              {r.notes&&!open&&<div style={{...sf(12),color:C.s3,marginTop:10,whiteSpace:"pre-wrap"}}>{r.notes}</div>}
+              {open&&(
+                <div style={{display:"flex",gap:10,flexWrap:"wrap",marginTop:12}}>
+                  <input aria-label="Name" placeholder="Name" value={editing.name} onChange={function(e){setEditing({...editing,name:e.target.value});}} style={{...field,flex:"1 1 180px"}}/>
+                  <input aria-label="Notes" placeholder="Notes: what they like, budget, next step" value={editing.notes} onChange={function(e){setEditing({...editing,notes:e.target.value});}} style={{...field,flex:"3 1 260px"}}/>
+                  <button onClick={async function(){if(await save(r,{name:editing.name.trim()||null,notes:editing.notes.trim()||null}))setEditing(null);}} style={btn(C.gd,"#000")}>Save</button>
+                </div>
+              )}
+            </div>
+          );
+        })}
+        {!filtered.length&&<p style={{...sf(14),color:C.s5,padding:"40px 0",textAlign:"center"}}>No contact matches.</p>}
+      </div>
+    </div>
+  );
+}
+
+/* ═══ WhatsApp Inbox ═══ */
 function InboxView({initialPhone}){
   var [msgs,setMsgs]=useState([]);
   var [users,setUsers]=useState([]);
+  var [contactNames,setContactNames]=useState({});
   var [loading,setLoading]=useState(true);
   var [activePhone,setActivePhone]=useState(initialPhone||null);
   var [draft,setDraft]=useState("");
@@ -426,15 +584,31 @@ function InboxView({initialPhone}){
   var [now,setNow]=useState(Date.now());
   var threadRef=useRef(null);
 
+  // The server returns at most 1000 rows a call. Asking for the oldest first hid
+  // the newest chats once there were more messages than that.
   async function load(){
-    var m=await supabase.from("whatsapp_messages")
+    var recent=await supabase.from("whatsapp_messages")
       .select("id,user_id,phone,direction,kind,body,status,created_at")
-      .order("created_at",{ascending:true}).limit(2000);
-    var u=await supabase.from("users").select("id,first_name,last_name,whatsapp_country_code,whatsapp_number");
-    setMsgs(m.data||[]); setUsers(u.data||[]); setLoading(false);
+      .order("created_at",{ascending:false}).limit(300);
+    if(recent.error)return;
+    setMsgs(function(prev){
+      var seen={}; (recent.data||[]).forEach(function(m){seen[m.id]=true;});
+      return prev.filter(function(m){return !seen[m.id];}).concat(recent.data||[])
+        .sort(function(a,b){return new Date(a.created_at)-new Date(b.created_at);});
+    });
+  }
+  async function loadAll(){
+    var m=await fetchAllRows(function(){return supabase.from("whatsapp_messages")
+      .select("id,user_id,phone,direction,kind,body,status,created_at").order("created_at",{ascending:false}).order("id");});
+    var u=await fetchAllRows(function(){return supabase.from("users")
+      .select("id,first_name,last_name,whatsapp_country_code,whatsapp_number").order("id");});
+    var c=await fetchAllRows(function(){return supabase.from("whatsapp_contacts").select("phone,name").order("phone");});
+    var names={}; c.rows.forEach(function(x){if(x.name)names[x.phone]=x.name;});
+    setContactNames(names);
+    setMsgs(m.rows.slice().reverse()); setUsers(u.rows); setLoading(false);
   }
   useEffect(function(){
-    load();
+    loadAll();
     var t=setInterval(function(){load();setNow(Date.now());},10000); // live-ish refresh
     return function(){clearInterval(t);};
   },[]);
@@ -446,7 +620,7 @@ function InboxView({initialPhone}){
     var u=uid?byId[uid]:null;
     if(!u){ u=users.find(function(x){var d=digits(x);return d&&(phone.endsWith(d)||d.endsWith(phone));}); }
     if(u){ var n=((u.first_name||"")+" "+(u.last_name||"")).trim(); if(n)return n; }
-    return null;
+    return contactNames[phone]||null;
   }
 
   // Group into conversations keyed by phone.
@@ -4982,6 +5156,7 @@ function Sidebar({active,onNav,onLogout,collapsed,onToggle,
     {id:"requests",label:"Requests",icon:"filter"},
     {id:"bookings",label:"Bookings",icon:"bookings"},
     {id:"inbox",label:"Messages",icon:"star"},
+    {id:"contacts",label:"WhatsApp contacts",icon:"clients"},
     {id:"points",label:"Points",icon:"star"},
     {id:"gifts",label:"Gifts",icon:"star"},
     {id:"clients",label:"Members",icon:"clients"},
@@ -5141,6 +5316,7 @@ function MobileDrawer({active,onNav,onClose,globalCity,onCityClick,cityCounts}){
     {id:"requests",label:"Requests",icon:"filter"},
     {id:"bookings",label:"Bookings",icon:"bookings"},
     {id:"inbox",label:"Messages",icon:"star"},
+    {id:"contacts",label:"WhatsApp contacts",icon:"clients"},
     {id:"points",label:"Points",icon:"star"},
     {id:"gifts",label:"Gifts",icon:"star"},
     {id:"clients",label:"Members",icon:"clients"},
@@ -5302,6 +5478,7 @@ function AdminDashboard({onLogout}){
     if(page==="bookings")return <BookingsView/>;
     if(page==="requests")return <RequestsView onOpenChat={function(ph){setInboxPhone(ph);setPage("inbox");}}/>;
     if(page==="inbox")return <InboxView key={inboxPhone||"inbox"} initialPhone={inboxPhone}/>;
+    if(page==="contacts")return <ContactsView onOpenChat={function(ph){setInboxPhone(ph);setPage("inbox");}}/>;
     if(page==="points")return <PointsView/>;
     if(page==="gifts")return <GiftsView/>;
     if(page==="clients")return <ClientsView/>;
