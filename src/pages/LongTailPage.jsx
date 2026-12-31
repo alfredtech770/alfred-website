@@ -202,7 +202,7 @@ function PackIcon({label}){
 function PackageRoll({blocks}){
   return <Roll label="Packages" one="package" wide>{blocks.map(function(b, k){return (
     <article key={b.h}>
-      <figure><img src={"/img/" + b.img + ".webp"} alt="" width="1280" height="800" loading={k > 1 ? "lazy" : undefined} draggable="false"/><figcaption>Pictured: {b.pictured}</figcaption></figure>
+      <figure><img src={"/img/" + b.img + ".webp"} alt="" width="1280" height="800" loading={k > 1 ? "lazy" : undefined} draggable="false"/></figure>
       <div className="al-pack">
         <p className="k">{b.h}</p><h2>{b.name}</h2><p className="price">{b.price}</p>
         <p className="d">{b.p}</p>

@@ -164,7 +164,7 @@ export var FACTS = {
   },
   "h-tel-sax": {
     src:"hilton.com, gaultmillau.com",
-    fix:{address:"55 Avenue de Saxe, 75007 Paris", phone_number:null,
+    fix:{address:"55 Avenue de Saxe, 75007 Paris", phone_number:"+33 1 81 69 07 40",
       alfred_note:"The dining room sits in the former Ségur telephone exchange, built in 1899, on avenue de Saxe."},
     title:"Le SAX Paris: Restaurant Table at Hôtel SAX | Alfred",
     description:"Le SAX is the brasserie of SAX Paris, 55 Avenue de Saxe, Paris 7. Ask Alfred for a table, or for Kinugawa on the rooftop facing the Eiffel Tower.",
