@@ -2,8 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { track as vercelTrack } from "@vercel/analytics";
 import { applyGoogleConsent, DENIED_CONSENT, readStoredConsent } from "../lib/consent";
+import { visitSource, withPageRef } from "../lib/waRef";
 
 var posthogClient=null;
+/* Read once, when the site opens: later pages of the visit have no referrer
+ * of their own. Kept in memory only, nothing is stored on the device. */
+var openedFrom=typeof window==="undefined"?"":visitSource(window.location.search,document.referrer,window.location.hostname);
 
 function loadOnce(id,mount){
   if(document.getElementById(id)) return;
@@ -205,6 +209,14 @@ export default function SiteAnalytics(){
         trackAppStoreClick();
       } else if(/wa\.me|whatsapp/i.test(href)){
         trackLead({method:"whatsapp",label:whatsAppLabel(href)||label});
+        // Marked for this tap only, then put back: React owns the link and the
+        // next page may reuse the same element.
+        var marked=withPageRef(href,window.location.pathname,openedFrom);
+        if(marked!==href){
+          var original=element.getAttribute("href");
+          element.setAttribute("href",marked);
+          setTimeout(function(){ if(element.getAttribute("href")===marked) element.setAttribute("href",original); },0);
+        }
       } else if(/^mailto:/i.test(href)){
         trackLead({method:"email",label:label});
       } else if(/opentable|thefork|resy|sevenrooms|zenchef|tock|quandoo|covermanager/i.test(href)){
@@ -223,6 +235,9 @@ export default function SiteAnalytics(){
         trackAppStoreClick();
       } else if(typeof url==="string"&&/wa\.me|whatsapp/i.test(url)){
         trackLead({method:"whatsapp",label:whatsAppLabel(url)||"Concierge request"});
+        var args=Array.prototype.slice.call(arguments);
+        args[0]=withPageRef(url,window.location.pathname,openedFrom);
+        return originalOpen.apply(window,args);
       }
       return originalOpen.apply(window,arguments);
     };
