@@ -18,6 +18,7 @@ This is Alfred Concierge, the concierge service at alfredconcierge.app, run by A
 - Nightlife: https://alfredconcierge.app/catalog/nightlife
 - Yachts: https://alfredconcierge.app/catalog/yachts
 - Private jets: https://alfredconcierge.app/catalog/jets
+- Empty leg flights: https://alfredconcierge.app/catalog/empty-legs
 - Wellness: https://alfredconcierge.app/catalog/wellness
 - Full catalog: https://alfredconcierge.app/catalog
 

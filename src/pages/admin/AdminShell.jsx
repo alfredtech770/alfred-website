@@ -22,6 +22,7 @@ var PEOPLE = [
 var CONTENT = [
   {id:"featured", label:"Featured places"},
   {id:"featured_events", label:"Events"},
+  {id:"empty_legs", label:"Empty legs"},
   {id:"blog", label:"Blog"},
   {id:"images", label:"Images"}
 ];

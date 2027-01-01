@@ -18,6 +18,7 @@ var MORE = [
   {label:"Nightlife", href:"/catalog/nightlife"},
   {label:"Wellness", href:"/catalog/wellness"},
   {label:"Private jets", href:"/catalog/jets"},
+  {label:"Empty legs", href:"/catalog/empty-legs"},
   {label:"Membership", href:"/pricing"},
   {label:"Contact", href:"/contact"},
   {label:"iPhone app", href:appStoreUrl()}

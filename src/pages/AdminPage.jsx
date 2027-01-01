@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabase";
 import AdminShell, { AlfredMark } from "./admin/AdminShell";
 import AdminHome from "./admin/AdminHome";
 import AdminPlaces from "./admin/AdminPlaces";
+import AdminLegs from "./admin/AdminLegs";
 import AdminMoney from "./admin/AdminMoney";
 import AdminMemberships from "./admin/AdminMemberships";
 
@@ -4747,7 +4748,7 @@ var CITY_CATEGORIES=[
 ];
 
 /* Pages have their own address (#requests, #city/Paris), so Back and reload work. */
-var PAGES=["dashboard","requests","bookings","inbox","contacts","points","gifts","clients","places","finance","images","featured","blog","notifications"];
+var PAGES=["dashboard","empty_legs","requests","bookings","inbox","contacts","points","gifts","clients","places","finance","images","featured","blog","notifications"];
 function readHash(){
   var h=decodeURIComponent(window.location.hash.replace(/^#/,""));
   if(h.indexOf("city/")===0){
@@ -4832,6 +4833,7 @@ function AdminDashboard({onLogout}){
     if(page==="city_overview"&&where.city)return <CityOverviewView key={where.city} city={where.city} onClearCity={function(){nav("places");}}/>;
     if(page==="places")return <AdminPlaces cities={cities} counts={cityCounts} onCity={openCity} onNav={nav}
       cats={CATS.filter(function(c){return c.id!=="membership_requests"&&c.id!=="featured_events";})}/>;
+    if(page==="empty_legs")return <AdminLegs/>;
     if(page==="bookings")return <BookingsView/>;
     if(page==="requests")return <RequestsView onOpenChat={openChat}/>;
     if(page==="inbox")return <InboxView key={inbox.n} initialPhone={inbox.phone} initialFilter={inbox.filter} paused={(pulse&&pulse.paused_phones)||[]} onChanged={refresh}/>;

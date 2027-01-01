@@ -13,6 +13,9 @@ import { servicePhoto } from "../lib/siteMedia";
 import CityPlaces, { CityGuides } from "../components/CityPlaces";
 import { cityServiceTitle, cityServiceDescription, extraFaqs } from "../lib/cityLists.mjs";
 import { fleetFaqs, priceSummary } from "../lib/yachtFleet.mjs";
+import { JetSearch, RouteRoll, SizeRoll, LegRoll, LegBanner } from "../components/Jets";
+import { CarAfter } from "../components/CarMonth";
+import { ROUTES, routesFor, JET_FAQS, JET_STEPS, LEGAL } from "../lib/jets.mjs";
 
 var APP_STORE=appStoreUrl();
 var WHATSAPP="https://wa.me/33743713649";
@@ -77,7 +80,8 @@ export default function CityServicePage(){
   var request=requestUrl(city,service);
   var ask=decodeURIComponent(request.split("text=")[1]||"");
   var hasFleet=!!(yachts&&yachts.length);
-  var faqs=hasFleet?fleetFaqs(yachts,city.name).concat(service.faqs(city.name).slice(2)):extraFaqs(serviceSlug,city.name).concat(service.faqs(city.name));
+  var faqs=hasFleet?fleetFaqs(yachts,city.name).concat(service.faqs(city.name).slice(2)):extraFaqs(serviceSlug,city.name).concat(service.faqs(city.name),serviceSlug==="jets"?JET_FAQS.slice(0,5).filter(function(f){return f.q!=="Who operates the flight?"}):[]);
+  var jets=serviceSlug==="jets",cityRoutes=jets?routesFor(city.name):[];
   var title=cityServiceTitle(serviceSlug,service.label,city.name);
   var description=cityServiceDescription(serviceSlug,service.label,city.name);
 
@@ -90,6 +94,7 @@ export default function CityServicePage(){
     </PhotoHero>
 
     <main>
+      {jets&&<div className="lx jp"><JetSearch from={citySlug==="miami"||citySlug==="paris"||citySlug==="london"?city.name:""} to={citySlug==="miami"||citySlug==="paris"||citySlug==="london"?"":city.name}/><LegRoll city={city.name} title={"Empty legs around "+city.name}/><RouteRoll title={"Routes to and from "+city.name} routes={cityRoutes.concat(cityRoutes.length<3?ROUTES.filter(function(r){return cityRoutes.indexOf(r)===-1&&r.from==="Paris"}):[])}/><SizeRoll title="Sizes and prices"/><LegBanner/><CarAfter faqs={faqs} steps={JET_STEPS} ask={ask} more={"More in "+city.name} related={CITY_SERVICE_ORDER.filter(function(s){return s!=="jets"}).map(function(s){return {label:CITY_SERVICES[s].label,href:"/city/"+citySlug+"/"+s}}).concat([{label:"All private jets",href:"/catalog/jets"}])}/><p className="jlaw">{LEGAL}</p></div>}
       <CityPlaces service={serviceSlug} city={city.name}/>
       <CityGuides city={city.name} service={serviceSlug}/>
       {hasFleet&&<div style={{padding:mobile?"56px 22px 0":"90px 56px 0",maxWidth:1200,margin:"0 auto"}}>
@@ -98,6 +103,7 @@ export default function CityServicePage(){
         <YachtPriceBands rows={yachts} city={city.name}/>
         <YachtFleetTable rows={yachts} city={city.name}/>
       </div>}
+      {!jets&&<>
       <section style={{padding:mobile?"72px 22px":"116px 56px",maxWidth:1200,margin:"0 auto"}}>
         <SectionHeader kicker="A more useful request" title={"Plan "+service.label.toLowerCase()+" in "+city.name} subtitle="These details help Alfred return relevant options while keeping availability, pricing and approval with the actual provider."/>
         <div style={{display:"grid",gridTemplateColumns:mobile?"1fr":"repeat(3,1fr)",gap:12}}>
@@ -132,6 +138,7 @@ export default function CityServicePage(){
       <section style={{padding:mobile?"0 22px 76px":"0 56px 116px",maxWidth:1200,margin:"0 auto"}}>
         <GlassCard featured style={{padding:mobile?"42px 24px":"64px 54px",textAlign:"center"}}><Eyebrow>Request, then confirm</Eyebrow><h2 style={{...type.sectionSerif(),fontSize:mobile?32:46,margin:"18px auto 14px",maxWidth:760}}>Ask Alfred about {service.label.toLowerCase()} in {city.name}</h2><p style={{...type.bodyLg(),color:T.textMid,maxWidth:650,margin:"0 auto 28px"}}>Send the essential details now. Alfred checks current options and the provider's complete terms before you decide.</p><div style={{display:"flex",justifyContent:"center",gap:10,flexWrap:"wrap"}}><PrimaryCTA href={request}>Message Alfred</PrimaryCTA><GhostCTA href={APP_STORE}>Download the app</GhostCTA></div></GlassCard>
       </section>
+      </>}
 
       <section style={{borderTop:`0.5px solid ${T.border}`,padding:mobile?"54px 22px":"70px 56px"}}><div style={{maxWidth:1200,margin:"0 auto"}}><p style={{...type.kicker(),color:T.textDim,marginBottom:20}}>{service.label} by destination</p><div style={{display:"flex",gap:mobile?18:26,flexWrap:"wrap"}}>{CITY_ORDER.map(function(slug){return <a key={slug} href={"/city/"+slug+"/"+serviceSlug} style={{...type.kickerLg(),color:slug===citySlug?T.text:T.textMid,textDecoration:"none"}}>{CITY_GUIDES[slug].name}</a>;})}</div></div></section>
     </main>

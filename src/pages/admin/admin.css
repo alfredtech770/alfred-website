@@ -165,3 +165,10 @@
   .adm input,.adm select,.adm textarea{font-size:16px!important}
 }
 @media(prefers-reduced-motion:reduce){.adm *,.adm{animation:none!important;transition:none!important}}
+
+/* Empty legs */
+.adm-legs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:end}.adm-legs span{display:block;margin-bottom:7px;font-size:14px;color:var(--mid)}
+.adm-legs :is(input,select){width:100%;box-sizing:border-box;height:48px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:var(--el);color:#fff;font-size:16px;color-scheme:dark}.adm-legs button{min-height:48px}
+.adm-legs-say{min-height:22px;margin:16px 0 30px;font-size:15px;color:var(--mid)}
+.adm-leg{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:13px 0;border-top:1px solid var(--line)}.adm-leg b{font-size:16px}.adm-leg p{margin:3px 0 0;font-size:14px;color:var(--mid)}
+@media(max-width:800px){.adm-legs{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -23,7 +23,7 @@ export function cityServiceTitle(service, label, city){
   if(service === "hotels") return "Luxury Hotels in " + city + ": Rooms and Rates | Alfred";
   if(service === "nightlife") return city + " Nightlife: Clubs, Tables and Guest Lists | Alfred";
   if(service === "wellness") return "Spas and Wellness in " + city + ": Book a Session | Alfred";
-  if(service === "jets") return "Private Jets in " + city + ": Request a Quote | Alfred";
+  if(service === "jets") return "Private Jet Charter " + city + ": Routes and Prices | Alfred";
   return label + " in " + city + " | Alfred Concierge";
 }
 export function cityServiceDescription(service, label, city){
@@ -31,6 +31,7 @@ export function cityServiceDescription(service, label, city){
   if(service === "hotels") return "Compare hotels in " + city + ", then ask Alfred for current rooms, rates and conditions for your dates on WhatsApp.";
   if(service === "nightlife") return "Clubs and bars in " + city + ". Ask Alfred about tables, guest lists and minimum spend for your night on WhatsApp.";
   if(service === "wellness") return "Spas and studios in " + city + ". Send Alfred the day and the treatment you want on WhatsApp.";
+  if(service === "jets") return "Charter a private jet to or from " + city + ". Flight times, airports, hourly prices by size and empty legs. Ask Alfred on WhatsApp for your date.";
   return "Browse " + label.toLowerCase() + " in " + city + " and ask Alfred to confirm current availability, prices and terms for your dates.";
 }
 export function extraFaqs(service, city){

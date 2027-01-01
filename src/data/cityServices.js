@@ -92,7 +92,7 @@ var CITY_SERVICES={
   jets:{
     slug:"jets",label:"Private jets",singular:"private jet",serviceType:"Private aviation charter request coordination",
     catalogPath:"/catalog/jets",queryKey:null,
-    introduction:function(city){return "Use Alfred to request private aviation to or from "+city+". Share the route, dates, passenger count, luggage and timing; a licensed charter provider confirms the aircraft, airports, operating permissions, complete quote and terms."},
+    introduction:function(city){return "Fly to or from "+city+" when it suits you. Send the route and the date, Alfred finds the aircraft and the full price."},
     needs:["Origin, destination and preferred departure time","Travel date, return or onward sectors","Passenger count, names when required and luggage","Pet, catering, accessibility or ground-transfer needs"],
     confirms:["Aircraft type and licensed operating provider","Departure and arrival airports or terminals","Taxes, handling, positioning and other quote items","Payment, cancellation and operational conditions"],
     planning:[

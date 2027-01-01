@@ -77,9 +77,9 @@ function details(route) {
 }
 
 /* The picture WhatsApp, Instagram and others show with a link: one per category (made by scripts/brand/build.py). */
-const SHARE = [["valentine", /valentines-day-paris/], ["valentine-miami", /valentines-day-miami/], ["yachts", /yacht|sandbar|sunset|boat/], ["exotic-cars", /car/], ["jets", /jet/], ["hotels", /hotel/], ["nightlife", /night|club/], ["wellness", /wellness|spa(-|$)/], ["dining", /dining|restaurant/]];
+const SHARE = [["valentine", /valentines-day-paris/], ["valentine-miami", /valentines-day-miami/], ["yachts", /yacht|sandbar|sunset|boat/], ["exotic-cars", /car/], ["jets", /jet|empty-leg/], ["hotels", /hotel/], ["nightlife", /night|club/], ["wellness", /wellness|spa(-|$)/], ["dining", /dining|restaurant/]];
 function shareImage(route) {
-  const part = route.startsWith("/catalog/") ? route.split("/")[2] : route.startsWith("/city/") ? route.split("/")[3] || "" : route.startsWith("/best/") ? route.split("/")[2] : "";
+  const part = route.startsWith("/catalog/") ? route.split("/")[2] : route.startsWith("/city/") ? route.split("/")[3] || "" : route.startsWith("/best/") ? route.split("/")[2] : route.startsWith("/jets/") ? "jets" : "";
   const hit = part && SHARE.find(([, test]) => test.test(part));
   return hit ? `${BASE}/og-${hit[0]}.jpg?v=3` : `${BASE}/og-alfred.jpg`; // new address each time a picture changes: apps remember the old one
 }

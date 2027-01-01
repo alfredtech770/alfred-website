@@ -50,6 +50,7 @@ async function fetchAll(url, key, table, select) {
 }
 
 let atPeak = () => false; // src/lib/carSeason.mjs, same rule as the React pages
+let jets = null; // src/lib/jets.mjs, routes, sizes and prices of private jets
 let month = null; // src/lib/carMonth.mjs, monthly car prices
 let tables = null; // src/lib/tables.mjs, booking rules and questions
 let facts = null; // src/lib/pageFacts.mjs, checked facts for the pages closest to page 1
@@ -76,6 +77,7 @@ async function loadCatalog() {
   for (const list of [restaurants, clubs]) list.forEach((r, i) => { list[i] = facts.withFacts(r); });
   cityLists = await import(require("url").pathToFileURL(path.join(ROOT, "src", "lib", "cityLists.mjs")).href);
   extra = await import(require("url").pathToFileURL(path.join(ROOT, "src", "lib", "guideExtra.mjs")).href);
+  jets = await import(require("url").pathToFileURL(path.join(ROOT, "src", "lib", "jets.mjs")).href);
   month = await import(require("url").pathToFileURL(path.join(ROOT, "src", "lib", "carMonth.mjs")).href);
   atPeak = (await import(require("url").pathToFileURL(path.join(ROOT, "src", "lib", "carSeason.mjs")).href)).atPeak;
   const data = { restaurants: new Map(), cars: new Map(), hotels: new Map(), clubs: new Map(), yachts: new Map(), wellness: new Map(), lists: { restaurants: live(restaurants), cars: live(cars), hotels: live(hotels), clubs: live(clubs), yachts: live(yachts).filter((y) => y.slug), wellness: live(wellness).filter((w) => w.slug) } };
@@ -832,13 +834,14 @@ function cityServicePage(slug, service, data) {
   const city = data.cityGuides[slug], svc = data.cityServices[service];
   if (!city || !svc) return null;
   const url = `/city/${slug}/${service}`, h1 = `${svc.label} in ${city.name}`, rows = cityRows(service, city.name, data);
-  const faqs = [...cityLists.extraFaqs(service, city.name), ...svc.faqs(city.name)];
+  const faqs = [...cityLists.extraFaqs(service, city.name), ...svc.faqs(city.name), ...(service === "jets" ? jets.JET_FAQS.slice(0, 5).filter((f) => f.q !== "Who operates the flight?") : [])];
   const body = `
 <nav><a href="/" style="${S.a}">Alfred</a> › <a href="/city/${slug}" style="${S.a}">${esc(city.name)}</a> › ${esc(svc.label)}</nav>
 <h1>${esc(h1)}</h1>
 <p>${esc((service === "yachts" || service === "exotic-cars") && !rows.length ? `Alfred has no ${svc.label.toLowerCase()} listed in ${city.name} yet. Send your dates and what you are looking for, and a concierge checks what can be arranged.` : svc.introduction(city.name))}</p>
 ${service === "restaurants" ? related(`${city.name} guides`, cityGuideLinks(city.name, "restaurants", data)) : ""}
 ${rows.length ? related(`${rows.length} ${cityLists.PLACES[service].noun} in ${city.name}`, rows) : ""}
+${service === "jets" ? (jets.routesFor(city.name).length ? jetRoutesHtml(jets.routesFor(city.name), `Routes to and from ${city.name}`) : "") + jetSizesHtml(jets.SIZES, "Sizes and prices") : ""}
 <h2>What to send</h2><ul>${svc.needs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
 <h2>What Alfred confirms</h2><ul>${svc.confirms.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
 ${ctaBlock(`Ask Alfred about ${svc.label.toLowerCase()} in ${city.name}`, "Send your dates and what you are looking for. A concierge replies on WhatsApp.", `Hi Alfred, I'd like help with a ${svc.singular} request in ${city.name}.`)}
@@ -872,7 +875,48 @@ function renderRoute(route, data) {
   const m = page.meta;
   return { ...page, meta: { ...m, title: noDash(m.title, ": "), h1: noDash(m.h1, ", "), description: noDash(m.description, ", ") }, body: noDash(page.body, ", ") };
 }
+/* ── private jets ── */
+function jetTable(head, rows) { return `<table><thead><tr>${head.map((x) => `<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((x) => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table>`; }
+function jetRoutesHtml(routes, title) { return `<h2>${esc(title)}</h2>${jetTable(["Route", "Flight time", "Distance", "Smallest jet without a stop"], routes.map((r) => [`<a href="${r.path}" style="${S.a}">${esc(r.name)}</a>`, "About " + r.time, jets.sayMiles(r.nm), r.size.name]))}`; }
+function jetSizesHtml(sizes, title) { return `<h2>${esc(title)}</h2>${jetTable(["Size", "Passengers", "Price per hour", "For example"], sizes.map((s) => [s.name, "Up to " + s.seats, `${jets.usd(s.hour[0])} to ${jets.usd(s.hour[1])}`, s.eg]))}<p>${esc(jets.PRICE_NOTE)}</p>`; }
+function jetSteps(steps) { return `<h2>How it works</h2><ol>${steps.map(([h, p]) => `<li><strong>${esc(h)}</strong>: ${esc(p)}</li>`).join("")}</ol>`; }
+function jetService(name, url, description) { return { "@context": "https://schema.org", "@type": "Service", name, serviceType: "Private jet charter", description, url: BASE + url, provider: { "@type": "Organization", name: "Alfred Concierge", url: BASE } }; }
+function jetsPage() {
+  const url = "/catalog/jets", m = jets.JETS_META, ask = "Hi Alfred, I'd like a private jet. From: , to: , date: , passengers: ";
+  const body = `<nav><a href="/" style="${S.a}">Alfred</a> › <a href="/catalog" style="${S.a}">Catalog</a> › Private jets</nav>
+<h1>${esc(m.h1)}</h1><p>${esc(jets.JETS_LEAD)}</p>
+${jetRoutesHtml(jets.ROUTES, "Popular routes")}${jetSizesHtml(jets.SIZES, "Which size of jet?")}${jetSteps(jets.JET_STEPS)}
+<h2>Empty legs</h2><p>A jet flying home without passengers, for less than a normal charter. <a href="/catalog/empty-legs" style="${S.a}">See empty legs</a></p>
+${ctaBlock("Ask for a private jet", jets.LEGAL, ask)}${faqBlock(jets.JET_FAQS)}
+${related("Private jets by city", Object.entries(CITY_NAMES).filter(([s]) => s !== "monaco").map(([s, n]) => [`Private jets in ${n}`, `/city/${s}/jets`]))}`;
+  return { meta: m, body, ld: [jetService(m.h1, url, m.description), itemListLd("Private jet routes", url, jets.ROUTES.map((r) => [r.name, r.path])), crumbs([["Home", "/"], ["Catalog", "/catalog"], [m.h1, url]]), faqLd(jets.JET_FAQS)] };
+}
+function jetRoutePage(slug) {
+  const r = jets.routeOf(slug);
+  if (!r) return null;
+  const m = jets.routeMeta(r), faqs = jets.routeFaqs(r), others = jets.ROUTES.filter((x) => x !== r);
+  const body = `<nav><a href="/" style="${S.a}">Alfred</a> › <a href="/catalog/jets" style="${S.a}">Private jets</a> › ${esc(r.name)}</nav>
+<h1>${esc(m.h1)}</h1><p>${esc(jets.routeLead(r))}</p>
+${factsTable(jets.routeFacts(r))}<h2>Where you land</h2><p>${esc(r.land)}</p>${r.price ? `<h2>What it costs</h2><p>${esc(r.price)}</p>` : ""}
+${jetSizesHtml(jets.sizesFor(r), r.sizes || "Jets that fly it without a stop")}${jetSteps(jets.JET_STEPS)}
+${ctaBlock(`Ask for ${r.name}`, jets.LEGAL, jets.routeAsk(r))}${faqBlock(faqs)}
+${related("Other routes", [["Empty legs", "/catalog/empty-legs"]].concat(others.map((x) => [x.name, x.path])))}`;
+  return { meta: m, body, ld: [jetService(m.h1, r.path, m.description), crumbs([["Home", "/"], ["Private jets", "/catalog/jets"], [r.name, r.path]]), faqLd(faqs)] };
+}
+/* No flight is written here: they change every hour and the page reads them live. */
+function emptyLegsPage() {
+  const url = "/catalog/empty-legs", m = jets.LEGS_META;
+  const body = `<nav><a href="/" style="${S.a}">Alfred</a> › <a href="/catalog/jets" style="${S.a}">Private jets</a> › Empty legs</nav>
+<h1>${esc(m.h1)}</h1><p>${esc(jets.LEGS_LEAD)}</p>${jetSteps(jets.LEG_STEPS)}
+${ctaBlock("Ask for an empty leg", jets.LEGAL, "Hi Alfred, I'm looking for an empty leg. From: , to: , dates: , passengers: ")}${faqBlock(jets.LEG_FAQS)}
+${jetRoutesHtml(jets.ROUTES, "Or charter your own flight")}`;
+  return { meta: m, body, ld: [jetService("Empty leg flights", url, m.description), crumbs([["Home", "/"], ["Private jets", "/catalog/jets"], [m.h1, url]]), faqLd(jets.LEG_FAQS)] };
+}
 function buildRoute(route, data) {
+  if (route === "/catalog/jets") return jetsPage();
+  if (route === "/catalog/empty-legs") return emptyLegsPage();
+  const flight = route.match(/^\/jets\/([^/]+)\/?$/);
+  if (flight) return jetRoutePage(flight[1]);
   const guide = route.match(/^\/best\/([^/]+)\/?$/);
   if (guide) return data.longtail && data.longtail[guide[1]] ? guidePage(guide[1], data) : null;
   const cityCars = route.match(/^\/city\/([^/]+)\/exotic-cars\/?$/);

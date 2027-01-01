@@ -30,6 +30,8 @@ const WellnessPage=lazy(function(){return import("./pages/WellnessPage")});
 const WellnessDetailPage=lazy(function(){return import("./pages/WellnessDetailPage")});
 const JetsPage=lazy(function(){return import("./pages/JetsPage")});
 const JetDetailPage=lazy(function(){return import("./pages/JetDetailPage")});
+const JetRoutePage=lazy(function(){return import("./pages/JetRoutePage")});
+const EmptyLegsPage=lazy(function(){return import("./pages/EmptyLegsPage")});
 const ExoticCarsPage=lazy(function(){return import("./pages/ExoticCarsPage")});
 const CarDetailPage=lazy(function(){return import("./pages/CarDetailPage")});
 const YachtsPage=lazy(function(){return import("./pages/YachtsPage")});
@@ -111,6 +113,7 @@ const AHEAD=[
   [/^\/catalog\/exotic-cars\/./,function(){return import("./pages/CarDetailPage")}],[/^\/catalog\/exotic-cars$/,function(){return import("./pages/ExoticCarsPage")}],
   [/^\/catalog\/nightlife\/./,function(){return import("./pages/NightlifeDetailPage")}],[/^\/catalog\/nightlife$/,function(){return import("./pages/NightlifePage")}],
   [/^\/catalog\/wellness\/./,function(){return import("./pages/WellnessDetailPage")}],[/^\/catalog\/wellness$/,function(){return import("./pages/WellnessPage")}],
+  [/^\/catalog\/jets$/,function(){return import("./pages/JetsPage")}],[/^\/catalog\/empty-legs$/,function(){return import("./pages/EmptyLegsPage")}],[/^\/jets\/./,function(){return import("./pages/JetRoutePage")}],
   [/^\/catalog$/,function(){return import("./pages/CatalogPage")}],[/^\/city\/[^/]+$/,function(){return import("./pages/CityPage")}],
   [/^\/city\/[^/]+\/./,function(){return import("./pages/CityServicePage")}],[/^\/best\/./,function(){return import("./pages/LongTailPage")}],
   [/^\/$/,function(){return import("./pages/HomePage")}]
@@ -140,6 +143,8 @@ export default function App(){
         <Route path="/catalog/wellness/:slug" element={<WellnessDetailPage/>}/>
         <Route path="/catalog/jets" element={<JetsPage/>}/>
         <Route path="/catalog/jets/:slug" element={<JetDetailPage/>}/>
+        <Route path="/catalog/empty-legs" element={<EmptyLegsPage/>}/>
+        <Route path="/jets/:route" element={<JetRoutePage/>}/>
         <Route path="/catalog/yachts" element={<YachtsPage/>}/>
         <Route path="/catalog/yachts/:id" element={<YachtDetailPage/>}/>
         <Route path="/events" element={<EventRequestPage/>}/>
