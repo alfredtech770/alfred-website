@@ -35,7 +35,9 @@ var JSONLD = {
   "description":"Alfred Concierge is a request-based app for restaurants, hotels, transport and private services across seven destinations.",
   "mainEntity":{
     "@type":"Organization",
+    "@id":"https://alfredconcierge.app/#organization",
     "name":"Alfred Concierge",
+    "legalName":"Alfred Concierge Inc.",
     "url":"https://alfredconcierge.app",
     "logo":"https://alfredconcierge.app/android-chrome-512x512.png",
     "description":"Alfred is a concierge app for discovering options and coordinating requests across seven destinations.",
@@ -49,7 +51,7 @@ var JSONLD = {
       {"@type":"City","name":"Dubai"},
       {"@type":"City","name":"London"}
     ],
-    "sameAs":["https://www.instagram.com/askalfred.app","https://www.tiktok.com/@alfred.app"]
+    "sameAs":["https://www.instagram.com/askalfred.app","https://apps.apple.com/app/alfred-concierge/id6759160130","https://www.tiktok.com/@alfred.app"]
   }
 };
 

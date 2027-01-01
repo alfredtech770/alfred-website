@@ -7,23 +7,32 @@ export var RULES = {
   "mila": {opens:"3 months ahead", full:"The bar takes guests without a booking, first come, first served.", fee:"$25 per guest if you cancel less than 6 hours before, or do not show up", src:"mila-miami.com, Resy"},
   "carbone": {opens:"30 days ahead, at 10 AM", full:"Hard without a booking. Weekdays, very early or late, open up more often.", src:"Resy, The Infatuation"},
   "cote-miami": {opens:"30 days ahead, at 10 AM", full:"Tables without a booking come only from cancellations. Lunch is easier than dinner.", src:"Resy"},
-  "sunnys-steakhouse": {opens:"30 days ahead", full:"The indoor bar and the terrace take guests without a booking. Arrive when it opens.", src:"Resy, The Infatuation"},
+  "sunnys-steakhouse": {opens:"30 days ahead", full:"The indoor bar and the terrace take guests without a booking. Arrive around 5:30 PM, when it opens.", src:"Resy, The Infatuation"},
+  "mutra-miami": {opens:"Close to a year ahead", full:"Very few places are kept for guests without a booking. It is open Sunday to Thursday, so a Sunday or a Monday is worth asking for.", src:"Resy, mutramiami.com"},
   "mandolin-aegean-bistro": {opens:"60 days ahead", full:"Guests without a booking are welcome, usually inside. Lunch is easier than dinner.", src:"Resy, The Infatuation"},
   "aviv": {opens:"30 days ahead, at 10 AM", full:"The bar takes guests without a booking. Arrive when it opens for a chance at a table.", src:"Resy"},
   "daniels-miami-coral-gables": {opens:"4 months ahead, usually", full:"No tables are kept for guests without a booking.", src:"Resy"},
   "nobu-miami": {full:"The sushi bar, bar and lounge take guests without a booking, with a waiting list at the door.", fee:"$25 per person if you cancel the same day, or do not show up", src:"noburestaurants.com"},
   "marion": {full:"The bar and lounge take guests without a booking and serve the full dinner menu.", src:"marionmiami.com"},
   "queen-miami": {full:"The bar and lounge take guests without a booking and serve the full dinner menu.", src:"queenmiamibeach.com"},
+  "sexy-fish": {opens:"2 months ahead", full:"The bar takes guests without a booking if there is room.", fee:"$40 per guest if you cancel less than 24 hours before", src:"Resy, sexyfishmiami.com"},
+  "mother-wolf-miami-miami": {opens:"14 days ahead, at 9 AM", full:"You can try without a booking, but it is tough. Resy can alert you when a table comes back.", src:"Resy"},
+  "amazonico-miami": {opens:"30 days ahead", src:"amazonicorestaurant.com"},
+  "casa-neos": {full:"The lounge takes guests without a booking if there is room, except on Sundays.", src:"casa-neos.com"},
+  "siena": {full:"The booking page offers a waiting list when a date is full.", src:"SevenRooms"},
+  "kinugawa": {full:"You can send a request online. The restaurant answers within 2 to 72 hours.", src:"SevenRooms"},
   "loulou": {opens:"2 weeks ahead", src:"loulou-paris.com"}
 };
-/* Restaurants where Alfred knows the team. Confirmed by Ethan on 30 December 2026: add a name only when Ethan gives it.
+/* Restaurants where Alfred knows the team. Confirmed by Ethan on 30 December 2026, Diep on 1 January 2027: add a name only when Ethan gives it.
  * A contact is not a partnership and never a promise of a table. */
-export var CONTACTS = ["mila", "casa-neos", "cote-miami", "sexy-fish", "kiki-on-the-river", "sea-spice", "queen-miami", "baoli", "marion", "gekko-miami", "novikov-miami-miami", "lafayette-miami", "le-jardinier-miami", "casadona", "cipriani", "delilah-miami", "doya-miami-miami", "amazonico-miami", "mother-wolf-miami-miami", "mandolin-aegean-bistro", "pastis-miami-miami-beach", "watr-at-1-hotel-rooftop-miami-beach", "aviv", "claudie-coconut-grove", "ava-mediterraegean", "klaw-miami", "call-me-gaby", "joia-beach", "bagatelle", "habibi"];
+export var CONTACTS = ["diep", "mila", "casa-neos", "cote-miami", "sexy-fish", "kiki-on-the-river", "sea-spice", "queen-miami", "baoli", "marion", "gekko-miami", "novikov-miami-miami", "lafayette-miami", "le-jardinier-miami", "casadona", "cipriani", "delilah-miami", "doya-miami-miami", "amazonico-miami", "mother-wolf-miami-miami", "mandolin-aegean-bistro", "pastis-miami-miami-beach", "watr-at-1-hotel-rooftop-miami-beach", "aviv", "claudie-coconut-grove", "ava-mediterraegean", "klaw-miami", "call-me-gaby", "joia-beach", "bagatelle", "habibi"];
 /* The big nights, from Ethan's list (30 December 2026). */
 export var NIGHTS = {"baoli":["Wednesday"], "marion":["Thursday","Friday","Saturday"], "kiki-on-the-river":["Sunday"], "sexy-fish":["Friday","Saturday"], "sea-spice":["Sunday"], "queen-miami":["Wednesday","Saturday"], "gekko-miami":["Tuesday","Saturday"], "joia-beach":["Saturday","Sunday"], "bagatelle":["Tuesday","Saturday"], "habibi":["Friday"]};
 export function nightsNote(r){ var n = r && NIGHTS[r.slug]; return n ? n.join(", ") : ""; }
 export function hasContact(r){ return !!r && CONTACTS.indexOf(r.slug) !== -1; }
 export function isWalkIn(r){ return r.booking_platform === "walk_in" && !r.reservation_required; }
+/* People search the name with "reservation", so the title answers it. */
+export function walkInWords(){ return "Reservation or Walk In, Hours"; }
 export function ruleFor(r){ return (r && RULES[r.slug]) || null; }
 export function placeName(r){ return String(r.name || "").replace(/\s+/g, " ").trim(); }
 

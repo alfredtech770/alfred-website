@@ -5,7 +5,7 @@ import Detail, { DetailState, DatePair, Choice, Section, Rows, nice } from "../c
 import { diningCard } from "../components/CatalogCards";
 import { restaurantJsonLd } from "../lib/jsonld";
 import { askUrl } from "../lib/siteMedia";
-import { tableFaqs, lastMinuteGuide } from "../lib/tables.mjs";
+import { tableFaqs, lastMinuteGuide, walkInWords } from "../lib/tables.mjs";
 import { factsFor, factFaqs } from "../lib/pageFacts.mjs";
 import { chosen } from "../lib/trip";
 import { findRow, photosOf, hoursRows, priceSigns, sentence, tidy, schemaRow } from "../lib/catalogData";
@@ -36,7 +36,7 @@ export default function DiningDetailPage(){
     : "Hi Alfred, I'd like a table at " + r.name + where + (date ? " on " + nice(date) : "") + (time ? " at " + time : "") + (guests ? " for " + guests + (guests === "1" ? " person" : " people") : "") + ". Could you check if it is possible?";
   return <Detail name={r.name} photos={photos} crops={r.image_crops} back={back} kicker={["Restaurant", r.city].filter(Boolean).join(", ")}
     seo={{
-      title:known ? known.title : tidy(r.name) + " " + (r.city || "") + (walkIn ? ": Hours and Walk-in Tips | Alfred" : full.length ? ": Reservations, Last Minute Tables | Alfred" : ": Reservations and Hours | Alfred"),
+      title:known ? known.title : tidy(r.name) + " " + (r.city || "") + (walkIn ? ": " + walkInWords(r) + " | Alfred" : full.length ? ": Reservations, Last Minute Tables | Alfred" : ": Reservations and Hours | Alfred"),
       description:known ? known.description : walkIn ? r.name + where + ": opening hours, address and the best time to walk in. Tips from Alfred Concierge." : "Request a table at " + r.name + where + " through Alfred Concierge. View cuisine, location and venue details, then confirm date, time and party size.",
       image:photos[0], path:"/catalog/dining/" + slug, jsonLd:restaurantJsonLd(Object.assign(schemaRow(r), {walk_in:walkIn, description:r.description || r.name + where, rating:undefined}), slug)
     }}

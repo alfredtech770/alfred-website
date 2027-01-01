@@ -36,6 +36,7 @@ var CITY = {miami:1, paris:1, ibiza:1, "saint-tropez":1, mykonos:1, dubai:1, lon
 
 export function guidePhoto(slug, cfg){
   if(GUIDE[slug]) return GUIDE[slug];
+  if(cfg.photo) return cfg.photo;
   if(cfg.table === "yachts") return "yachts";
   if(cfg.table === "cars") return "cars";
   var city = (cfg.city || "").toLowerCase().replace(/\s+/g, "-");

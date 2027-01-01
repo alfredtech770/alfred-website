@@ -937,4 +937,501 @@ MIAMI_CAR_HUB.forEach(function(slug){
   });
 });
 
+/* ── Price index: computed from the live catalog (src/lib/guideExtra.mjs) ── */
+LONGTAIL["miami-yacht-car-price-index"] = {
+  plain: true, auto: "index", table: "cars", city: "Miami", onePerBrand: true, listTitle: "Cars behind the prices",
+  h1: "Miami Yacht and Exotic Car Prices",
+  title: "Miami Yacht and Exotic Car Rental Prices, by Size and Brand | Alfred",
+  description: "What yachts and exotic cars really cost to rent in Miami: starting and typical prices by yacht size and car brand, for a day, a week or a month.",
+  keywords: "miami yacht rental prices, exotic car rental miami prices, lamborghini rental miami price, how much to rent a yacht in miami, luxury car rental miami cost",
+  ask: "Hi Alfred, I'd like a price in Miami. Yacht or car: , date: , guests: ",
+  intro: ["What it really costs to rent a yacht or an exotic car in Miami, from the prices in Alfred's own catalog."],
+  filter: function(r){ return !!r && r.is_active!==false && r.city==="Miami"; },
+  sections: [
+    { h: "How we count", p: "Every number comes from the yachts and cars listed in Alfred's Miami catalog. The typical price is the median. Yachts priced on request are not counted, and the car table shows brands with a typical price of $250 a day or more. These are catalog prices, not a quote: Alfred confirms the price, taxes and deposit for your date." },
+    { h: "Using these numbers", p: "You can quote this page in an article. Please name Alfred Concierge and link to this page." }
+  ],
+  faqs: [
+    { q: "Why do prices change during the year?", a: "Owners set their prices, and they can ask for more on busy dates such as New Year, Art Basel or the Miami Grand Prix. Alfred confirms the price for your date before you pay." }
+  ],
+  related: [
+    { label: "Yacht Prices by Size and Hours", href: "/best/yacht-rental-miami-prices" },
+    { label: "Exotic Car Rental in Miami", href: "/best/exotic-car-rental-miami" },
+    { label: "Monthly Car Rental in Miami", href: "/best/monthly-car-rental-miami" }
+  ]
+};
+LONGTAIL["yacht-rental-miami-prices"].related.push({ label: "Miami Price Index", href: "/best/miami-yacht-car-price-index" });
+LONGTAIL["exotic-car-rental-miami"].related.push({ label: "Miami Price Index", href: "/best/miami-yacht-car-price-index" });
+
+/* ── French pages, for people searching in French ── */
+var ETAPES_TABLE = [
+  ["Envoyez votre soirée", "Le restaurant, la date, le nombre de personnes et tous les horaires possibles."],
+  ["Alfred demande au restaurant", "Un concierge vérifie les tables, les annulations et les autres horaires, puis propose des adresses proches si c'est complet."],
+  ["Vous dites oui", "Vous recevez l'heure et l'éventuel acompte par écrit. La table est à vous quand le restaurant l'a confirmée."]
+];
+var EN_FRANCAIS = [
+  { label: "Restaurant complet à Paris", href: "/best/restaurant-complet-paris" },
+  { label: "Saint-Valentin à Paris", href: "/best/saint-valentin-paris" },
+  { label: "Location de voiture de luxe à Paris", href: "/best/location-voiture-luxe-paris" },
+  { label: "Conciergerie de luxe à Paris", href: "/best/conciergerie-luxe-paris" }
+];
+function autres(slug){ return EN_FRANCAIS.filter(function(x){ return x.href !== "/best/" + slug; }); }
+
+LONGTAIL["restaurant-complet-paris"] = {
+  plain: true, lang: "fr", city: "Paris", photo: "paris",
+  h1: "Restaurant complet à Paris",
+  title: "Restaurant complet à Paris : trouver une table ce soir | Alfred",
+  description: "Loulou, Costes ou L'Avenue affichent complet ? Envoyez votre date sur WhatsApp. Un concierge demande les annulations, les autres horaires et des tables proches.",
+  keywords: "restaurant complet paris, table dernière minute paris, réservation restaurant paris ce soir, réserver loulou paris, réserver costes paris",
+  ask: "Bonjour Alfred, je cherche une table à Paris. Restaurant : , date : , horaires possibles : , nombre de personnes : ",
+  intro: [
+    "Loulou, Costes ou L'Avenue affichent complet ? Envoyez votre date et tous les horaires possibles.",
+    "Un appel trouve souvent ce que la page de réservation ne montre pas : une annulation, une table plus tard, une place en salle quand la terrasse est pleine. Aucune table n'est garantie tant que le restaurant ne l'a pas confirmée."
+  ],
+  listTitle: "Les tables les plus demandées",
+  order: LONGTAIL["last-minute-restaurant-reservations-paris"].order,
+  filter: LONGTAIL["last-minute-restaurant-reservations-paris"].filter,
+  steps: ETAPES_TABLE,
+  faqs: [
+    { q: "Comment trouver une table à la dernière minute à Paris ?", a: "Envoyez à Alfred le restaurant, la date, le nombre de personnes et tous les horaires possibles sur WhatsApp. Un concierge demande au restaurant s'il y a des annulations ou d'autres horaires, puis propose des adresses proches si c'est complet." },
+    { q: "Quand réserver chez Loulou à Paris ?", a: "Loulou ouvre ses réservations deux semaines à l'avance. Si votre date est complète, demandez un déjeuner, une table tardive ou une place en salle. Vérifié en décembre 2026." },
+    { q: "Quel horaire donne le plus de chances ?", a: "La plupart des dîners commencent entre 19h30 et 21h. Demander 19h, ou après 22h quand la cuisine reste ouverte, donne plus de chances un soir complet." },
+    { q: "Quel est le restaurant le plus demandé à Paris ?", a: "Parmi les demandes reçues par Alfred sur WhatsApp entre août et décembre 2026, Diep, rue Pierre Charron, est le restaurant parisien le plus demandé, devant Sadelle's at Kith." },
+    { q: "Alfred peut-il garantir une table ?", a: "Non. Seul le restaurant peut confirmer une table. Alfred demande, vous donne la réponse et propose d'autres adresses si votre premier choix reste complet." }
+  ],
+  related: autres("restaurant-complet-paris")
+};
+
+LONGTAIL["location-voiture-luxe-paris"] = {
+  plain: true, lang: "fr", auto: "brandsFr", table: "cars", city: "Paris", photo: "ride-bentley",
+  h1: "Location de voiture de luxe à Paris",
+  title: "Location voiture de luxe Paris : prix par jour et marque | Alfred",
+  description: "Ferrari, Lamborghini, Rolls-Royce, Bentley, Mercedes : les prix par jour et par marque à Paris, la caution et comment demander votre voiture sur WhatsApp.",
+  keywords: "location voiture de luxe paris, location ferrari paris, location lamborghini paris, location rolls royce paris, location voiture prestige paris prix",
+  ask: "Bonjour Alfred, je voudrais louer une voiture à Paris. Voiture : , dates : , lieu de livraison : ",
+  intro: ["Ferrari, Lamborghini, Rolls-Royce, Bentley, Mercedes : comparez les prix, puis envoyez vos dates sur WhatsApp."],
+  listTitle: "Les voitures",
+  filter: function(r){ return !!r && r.is_active!==false && r.city==="Paris"; },
+  sections: [
+    { h: "Ce que comprend le prix", p: "Le prix affiché est celui de la voiture. Avant le paiement, Alfred vous confirme par écrit les kilomètres inclus, l'assurance, la caution et le coût de la livraison." }
+  ],
+  steps: [
+    ["Choisissez la voiture", "Envoyez le modèle, vos dates et l'adresse de livraison."],
+    ["Alfred vérifie", "Un concierge confirme la voiture, le prix final et la caution."],
+    ["Vous confirmez", "Rien n'est réservé avant votre accord."]
+  ],
+  faqs: [
+    { q: "Que faut-il pour louer une voiture de luxe à Paris ?", a: "Un permis valide, l'âge minimum et une caution. Les conditions changent selon la voiture et le loueur. Alfred confirme la liste exacte avant la réservation." },
+    { q: "La voiture peut-elle être livrée à mon hôtel ?", a: "Oui, indiquez l'adresse et l'heure dans votre demande. Le loueur confirme la livraison et son prix." },
+    { q: "Est-ce moins cher pour une semaine ?", a: "Oui, le prix par jour baisse à partir de sept jours. Le tableau montre les deux prix." }
+  ],
+  related: autres("location-voiture-luxe-paris")
+};
+
+LONGTAIL["conciergerie-luxe-paris"] = {
+  plain: true, page: true, lang: "fr", city: "Paris", photo: "paris",
+  h1: "Conciergerie de luxe à Paris",
+  title: "Conciergerie de luxe à Paris, sur WhatsApp | Alfred Concierge",
+  description: "Restaurants, hôtels, voitures, soirées et bien-être à Paris : envoyez votre demande sur WhatsApp, un concierge vérifie et confirme avant toute réservation.",
+  keywords: "conciergerie de luxe paris, conciergerie privée paris, concierge privé paris, conciergerie whatsapp paris, conciergerie restaurant paris",
+  ask: "Bonjour Alfred, j'ai besoin d'aide à Paris. Ma demande : , date : , nombre de personnes : ",
+  intro: [
+    "Une table, un hôtel, une voiture ou une soirée à Paris : envoyez votre demande sur WhatsApp et un concierge s'en occupe.",
+    "Vous n'avez pas besoin d'abonnement pour écrire à Alfred. Le prix et les conditions vous sont donnés avant toute réservation."
+  ],
+  filter: function(){ return false; },
+  sections: [
+    { h: "Ce que vous pouvez demander", p: "Un service, ou toute une journée organisée d'un seul message.", table: [["Demande", "Ce qu'il faut envoyer"], ["Restaurant", "Le nom ou le style, la date, les horaires possibles, le nombre de personnes"], ["Hôtel", "Les dates, le quartier, le nombre de chambres, le budget"], ["Voiture", "Le modèle, les dates, l'adresse de livraison"], ["Soirée", "Le club, la date, le nombre de personnes"], ["Spa et bien-être", "Le soin, la date, l'heure"]] },
+    { h: "Conciergerie privée ou conciergerie d'hôtel", p: "La conciergerie d'un hôtel aide ses clients pendant leur séjour. Alfred répond aussi si vous habitez Paris, si vous louez un appartement ou si vous préparez un voyage dans plusieurs villes. Alfred couvre Paris, Miami, Ibiza, Saint-Tropez, Mykonos, Dubaï et Londres." }
+  ],
+  steps: [
+    ["Écrivez sur WhatsApp", "En français ou en anglais, avec votre date et votre idée."],
+    ["Un concierge vérifie", "Il contacte l'adresse et vous donne les disponibilités et le prix."],
+    ["Vous confirmez", "Rien n'est réservé avant votre accord."]
+  ],
+  faqs: [
+    { q: "Qu'est-ce qu'une conciergerie de luxe ?", a: "C'est un service qui réserve et organise pour vous : restaurants, hôtels, voitures, soirées et bien-être. Vous envoyez une demande et une personne s'en occupe." },
+    { q: "Comment contacter Alfred à Paris ?", a: "Par message WhatsApp, en français ou en anglais. Le bouton de cette page ouvre la conversation." },
+    { q: "Faut-il un abonnement ?", a: "Non, vous pouvez envoyer une demande sans abonnement. Des formules payantes existent dans l'application pour iPhone." },
+    { q: "Alfred garantit-il une table dans un restaurant complet ?", a: "Non. Seul le restaurant peut confirmer une table. Alfred demande et propose d'autres adresses si votre premier choix reste complet." }
+  ],
+  related: autres("conciergerie-luxe-paris").concat([{ label: "Restaurants à Paris", href: "/city/paris/restaurants" }, { label: "Hôtels à Paris", href: "/city/paris/hotels" }])
+};
+
+LONGTAIL["saint-valentin-paris"] = {
+  plain: true, lang: "fr", city: "Paris", photo: "valentine",
+  h1: "Saint-Valentin à Paris",
+  title: "Saint-Valentin Paris 2027 : dîner, roses et hôtel | Alfred",
+  description: "Trois formules pour la Saint-Valentin 2027 à Paris dès 350 € : une table, des roses, du champagne et un cadeau, jusqu'à une nuit dans un hôtel 5 étoiles.",
+  keywords: "saint valentin paris, saint valentin paris 2027, restaurant saint valentin paris, diner romantique paris, hotel saint valentin paris, idée saint valentin paris",
+  ask: "Bonjour Alfred, je voudrais organiser la Saint-Valentin à Paris. Formule : , nombre de personnes : , idées : ",
+  intro: [
+    "On s'occupe de tout : la table, les fleurs, le champagne, le cadeau, et l'hôtel si vous restez la nuit.",
+    "La Saint-Valentin 2027 tombe un dimanche, le 14 février. Choisissez une des trois formules ou dites à Alfred ce que vous imaginez."
+  ],
+  packages: [
+    { h: "Formule 1", name: "Une table et des roses", p: "Une belle table, des roses et du champagne. Simple, et déjà organisé.", img: "val-paris-1", price: "350 à 450 €", ask: "Bonjour Alfred, je voudrais la formule 1 de la Saint-Valentin à Paris (350 à 450 €). Nos idées : ", items: [{ label: "Table au restaurant, repas non compris" }, { label: "Bouquet de roses" }, { label: "Champagne" }, { label: "Petit cadeau personnalisé" }] },
+    { h: "Formule 2", name: "La grande soirée", p: "Votre chauffeur vous emmène dîner, avec un plus grand bouquet et un cadeau.", img: "val-paris-2", price: "600 à 750 €", ask: "Bonjour Alfred, je voudrais la formule 2 de la Saint-Valentin à Paris (600 à 750 €). Nos idées : ", items: [{ label: "Table au restaurant, repas non compris" }, { label: "Chauffeur privé" }, { label: "Bouquet de fleurs XL" }, { label: "Champagne" }, { label: "Cadeau personnalisé" }] },
+    { h: "Formule 3", name: "La nuit à l'hôtel", p: "Une table pour la soirée, puis une chambre décorée et le petit déjeuner.", img: "val-paris-3", price: "1 500 à 2 500 €", ask: "Bonjour Alfred, je voudrais la formule 3 de la Saint-Valentin à Paris (1 500 à 2 500 €). Nos idées : ", items: [{ label: "Nuit dans un hôtel 5 étoiles" }, { label: "Table au restaurant, repas non compris" }, { label: "Décoration de la chambre" }, { label: "Champagne" }, { label: "Bouquet XL" }, { label: "Petit déjeuner en chambre" }, { label: "Départ tardif, si disponible" }] }
+  ],
+  listTitle: "Les restaurants à demander",
+  order: LONGTAIL["valentines-day-paris"].order,
+  filter: LONGTAIL["valentines-day-paris"].filter,
+  steps: [
+    ["Choisissez une formule", "Chaque formule affiche sa fourchette de prix."],
+    ["Recevez votre prix exact", "Alfred l'envoie sur WhatsApp avec tous les détails."],
+    ["Vous confirmez", "Rien n'est réservé avant votre accord."]
+  ],
+  faqs: [
+    { q: "Combien coûte une formule Saint-Valentin à Paris avec Alfred ?", a: "La formule 1 coûte de 350 à 450 €, la formule 2 de 600 à 750 €, et la formule 3, avec une nuit dans un hôtel 5 étoiles, de 1 500 à 2 500 €. Le repas au restaurant n'est pas compris." },
+    { q: "Le repas est-il compris ?", a: "Non. Les formules comprennent la table, pas le repas. Alfred confirme le menu, les prix et l'éventuel acompte du restaurant avant la réservation." },
+    { q: "Peut-on choisir le restaurant ?", a: "Oui. Donnez le restaurant ou le style que vous aimez. La table est confirmée quand le restaurant l'a acceptée, et Alfred propose d'autres adresses si c'est complet." },
+    { q: "Peut-on ajouter un spa ou un dîner sur un bateau ?", a: "Oui, sur demande : un spa pour deux, ou un séjour à l'Hôtel SAX avec un dîner sur un bateau. Alfred vous envoie le prix." }
+  ],
+  related: autres("saint-valentin-paris")
+};
+["valentines-day-paris:saint-valentin-paris:Saint-Valentin, en français","last-minute-restaurant-reservations-paris:restaurant-complet-paris:Restaurant complet, en français"].forEach(function(x){
+  var p = x.split(":"); LONGTAIL[p[0]].related.push({ label: p[2], href: "/best/" + p[1] });
+});
+/* French puts a space before ? ! : ; and the euro sign: keep it from breaking onto its own line. */
+function espaces(x){
+  if(typeof x === "string") return x.replace(/ ([?!:;€])/g, "\u00a0$1").replace(/(\d) (\d{3})/g, "$1\u00a0$2");
+  if(Array.isArray(x)) return x.map(espaces);
+  if(x && typeof x === "object") Object.keys(x).forEach(function(k){ if(["ask","href","order","img","keywords"].indexOf(k) === -1) x[k] = espaces(x[k]); });
+  return x;
+}
+Object.keys(LONGTAIL).forEach(function(k){ if(LONGTAIL[k].lang === "fr") espaces(LONGTAIL[k]); });
+/* ── Comparison. Every fact was read on 31 December 2026 at the address listed under Sources. Add nothing without one. ── */
+LONGTAIL["luxury-concierge-services-compared"] = {
+  plain: true, page: true, photo: "hero-home",
+  h1: "Luxury Concierge Services Compared",
+  title: "Luxury Concierge Services Compared: Prices and Access | Alfred",
+  description: "Quintessentially, Velocity Black, John Paul, Ten, Knightsbridge Circle, Amex Platinum, Visa Infinite and Alfred: who can join, what it costs and how you ask.",
+  keywords: "best luxury concierge service, quintessentially alternative, velocity black alternative, luxury concierge price, concierge app, private concierge membership cost",
+  ask: "Hi Alfred, I'd like help from a concierge. City: , date: , request: ",
+  intro: ["Who can join, what it costs and how you ask, for eight concierge services. Alfred is one of them, and this page is written by Alfred."],
+  filter: function(){ return false; },
+  sections: [
+    { h: "The services side by side", p: "Checked on December 31, 2026. Reported means the price comes from the press, not from the company.", table: [
+      ["Service", "Who can use it", "Price", "How you ask"],
+      ["Alfred", "Anyone", "Free to ask on WhatsApp, no membership needed. Any fee is shown before you confirm.", "WhatsApp, iPhone app"],
+      ["Quintessentially", "By application", "Reported, and figures differ: from about £5,000 to $25,000 a year", "App, live chat"],
+      ["Velocity Black", "Waiting list, according to its App Store page", "Reported in 2025: $3,100 a year plus $900 to join", "App chat"],
+      ["John Paul", "Individuals by subscription, and company programs", "Not published", "App and other channels"],
+      ["Ten", "Mostly through a bank, card or employer", "On request", "Phone, email, chat, WhatsApp"],
+      ["Knightsbridge Circle", "By invitation", "From $55,000 a year plus $25,000 to join", "Message, email, phone"],
+      ["Amex Platinum (US)", "Cardholders", "Included with the card, $895 a year", "Phone"],
+      ["Visa Infinite", "Cardholders", "Included with the card", "Phone, more ways in some countries"]
+    ] },
+    { h: "When Alfred is the right choice", p: "You want one thing arranged, such as a table, a yacht, a car or a hotel, and you do not want to pay a yearly fee first. Alfred works in Miami, Paris, Ibiza, Saint-Tropez, Mykonos, Dubai and London." },
+    { h: "When another service fits better", p: "If you want a personal manager who follows you all year around the world, a membership such as Quintessentially or Knightsbridge Circle is built for that. If you already hold a Platinum or Visa Infinite card, try its concierge first: you already pay for it." },
+    { h: "What to ask any concierge", p: "Ask who confirms the booking, what the service costs on top of the bill, how cancellations work, and whether a table is confirmed or only requested. No honest concierge can guarantee a table that the restaurant has not confirmed." },
+    { h: "Sources", p: "Read on December 31, 2026.", links: [
+      { label: "Quintessentially, App Store", href: "https://apps.apple.com/us/app/id6477575284" },
+      { label: "Quintessentially price, Yahoo", href: "https://www.yahoo.com/lifestyle/articles/inside-25-000-concierge-solving-170000043.html" },
+      { label: "Memberships compared, The Discerned Few", href: "https://thediscernedfew.com/journal/luxury-concierge-memberships-compared.php" },
+      { label: "Velocity Black, App Store", href: "https://apps.apple.com/us/app/velocity-black/id1460676182" },
+      { label: "Velocity Black price, Yahoo", href: "https://www.yahoo.com/lifestyle/velocity-black-transforming-consumers-luxury-203100844.html" },
+      { label: "John Paul", href: "https://johnpaul.com/en/expertises/elite-solution-individuals" },
+      { label: "Ten Lifestyle Group", href: "https://tenlifestylegroup.com/faqs/" },
+      { label: "Knightsbridge Circle", href: "https://www.knightsbridgecircle.com/blog/knightsbridge-circle-pricing/" },
+      { label: "Amex Platinum concierge, Upgraded Points", href: "https://upgradedpoints.com/credit-cards/reviews/american-express-platinum-card/concierge-service/" },
+      { label: "Amex Platinum fee", href: "https://www.americanexpress.com/en-us/credit-cards/credit-intel/platinum-fee/index.shtml" },
+      { label: "Visa Infinite concierge", href: "https://www.visa.com/en-us/supportinginfo/visa-infinite-concierge" }
+    ] }
+  ],
+  faqs: [
+    { q: "What is the best luxury concierge service?", a: "It depends on how you use it. For one request without a yearly fee, you can write to Alfred on WhatsApp. For a personal manager all year, look at Quintessentially or Knightsbridge Circle. If you hold an Amex Platinum or Visa Infinite card, its concierge is already included." },
+    { q: "How much does a luxury concierge cost?", a: "From nothing to more than $55,000 a year. Card concierges come with the card, Alfred is free to ask, and Knightsbridge Circle publishes prices from $55,000 a year plus $25,000 to join." },
+    { q: "Is there an alternative to Quintessentially without a membership?", a: "Yes. With Alfred you send a request on WhatsApp without a membership. Alfred is smaller and works in seven destinations." },
+    { q: "Is Alfred Concierge the same company as Hello Alfred?", a: "No. Alfred Concierge, at alfredconcierge.app, arranges restaurants, yachts, cars, hotels and nightlife. It is not connected to Hello Alfred, or to the companies named Alfred Concierge in Turkey and Alfred Conciergerie in France." }
+  ],
+  related: [
+    { label: "How Alfred works", href: "/how-it-works" },
+    { label: "Restaurants in Miami", href: "/best/last-minute-restaurant-reservations-miami" },
+    { label: "Restaurants in Paris", href: "/best/last-minute-restaurant-reservations-paris" },
+    { label: "Miami price index", href: "/best/miami-yacht-car-price-index" }
+  ]
+};
+
+/* ── How to book one place. Every fact was read on the restaurant's own site on the day in `seen`. Add nothing without a source. ──
+ * When a place joins the catalog, move its text to pageFacts and redirect the guide to its page. */
+var PLACES = [
+  { slug: "pink-mamma-paris-reservation", city: "Paris", name: "Pink Mamma Paris", short: "Pink Mamma", seen: "1 January 2027", photo: "paris",
+    lead: "Pink Mamma opens its tables 30 days ahead at 9:00 AM, Paris time, only on its own website. If your evening is full, there are still two ways in.",
+    how: "Book on the Big Mamma website, which is the only way to reserve. Tables open 30 days ahead at 9:00 AM. For dinner on 14 February, that is 15 January at 9:00.",
+    full: "Some tables are kept for guests without a booking, for up to 10 people. Arrive when service starts. If the room is full, the team adds you to a waiting list and tells you how long it takes. Also look at the booking page again: guests cancel and change their plans.",
+    facts: [["Address", "20 bis rue de Douai, Paris 9, near Pigalle"], ["Cooking", "Italian, with grilled meat and fresh pasta"], ["Bookings open", "30 days ahead, 9:00 AM"], ["Without a booking", "Yes, when there is room"], ["Groups", "11 to 25 guests, on a set menu"]],
+    desc: "Pink Mamma, Paris 9: tables open 30 days ahead at 9 AM on its own site. What to do when it is fully booked, how walk ins work, and where else to eat.",
+    faqs: [
+      { q: "Can I go to Pink Mamma without a reservation?", a: "Yes, when there is room. The restaurant keeps some tables for guests without a booking and runs a waiting list at the door. Arrive at the start of service." },
+      { q: "How far ahead does Pink Mamma open its bookings?", a: "30 days ahead, at 9:00 AM Paris time, on the restaurant's own website." },
+      { q: "Is there a fee if I do not show up?", a: "The restaurant says no show fees may apply. Cancel with the link in your confirmation email." }
+    ],
+    fr: "Pink Mamma, 20 bis rue de Douai, Paris 9e, ouvre ses réservations 30 jours à l'avance à 9h, uniquement sur son site. Si c'est complet, venez au début du service : des tables sont gardées pour les clients sans réservation.",
+    src: ["Pink Mamma, official site", "https://www.bigmammagroup.com/en/trattorias/pink-mamma"] },
+  { slug: "septime-paris-reservation", city: "Paris", name: "Septime Paris", short: "Septime", seen: "1 January 2027", photo: "paris",
+    lead: "Septime opens its bookings every day at 10:00 AM, Paris time, for the next three weeks.",
+    how: "Book online from the restaurant's own site. Each morning at 10:00 a new day becomes available, three weeks ahead. Be ready before 10:00, with a second date in mind.",
+    full: "Try lunch before dinner, and a Monday or a Tuesday before a Friday. Clamato, next door on rue de Charonne, belongs to the same house.",
+    facts: [["Address", "80 rue de Charonne, Paris 11"], ["Open", "Monday to Friday, lunch from 12:15 and dinner from 7:30 PM"], ["Dinner", "Tasting menu in 7 steps, €135"], ["Wine pairing", "€75 with dinner"], ["Bookings open", "Three weeks ahead, 10:00 AM"]],
+    desc: "Septime, Paris 11: bookings open every day at 10 AM for the next three weeks. Menu price, opening days and what to try when every date is full.",
+    faqs: [
+      { q: "What time do Septime reservations open?", a: "Every day at 10:00 AM Paris time, for the next three weeks, on the restaurant's own site." },
+      { q: "How much is dinner at Septime?", a: "The dinner tasting menu is €135, and the wine pairing is €75, as listed on the restaurant's site on 1 January 2027." },
+      { q: "Is Septime open at the weekend?", a: "No. Its site lists Monday to Friday, lunch and dinner." }
+    ],
+    fr: "Septime, 80 rue de Charonne, Paris 11e, ouvre ses réservations chaque jour à 10h pour les trois semaines suivantes. Ouvert du lundi au vendredi, midi et soir. Menu du soir en 7 temps à 135 €.",
+    src: ["Septime, official site", "https://www.septime-charonne.fr/en/"] },
+  { slug: "la-petite-maison-paris-reservation", city: "Paris", name: "La Petite Maison Paris", short: "La Petite Maison", seen: "1 January 2027", photo: "paris",
+    lead: "The Nice restaurant opened in Paris on 19 November 2026, on rue du Boccador, a short walk from avenue Montaigne.",
+    how: "Book online from the restaurant's site, or call +33 1 87 75 25 51. The site does not say how far ahead its tables open.",
+    full: "Dinner runs from 7 PM to 2 AM, so a late table is a real option. Lunch, from noon to 3 PM, is the other one. It is closed on Sunday.",
+    facts: [["Address", "7 rue du Boccador, Paris 8"], ["Cooking", "Mediterranean, from Nice, with dishes to share"], ["Open", "Monday to Saturday, 12 PM to 3 PM and 7 PM to 2 AM"], ["Closed", "Sunday"], ["Phone", "+33 1 87 75 25 51"]],
+    desc: "La Petite Maison Paris, 7 rue du Boccador, Paris 8. Opened in November 2026. Hours, how to book, and what to try when your evening is full.",
+    faqs: [
+      { q: "When did La Petite Maison open in Paris?", a: "On 19 November 2026, according to the Access guide. The first restaurant is in Nice." },
+      { q: "Is La Petite Maison Paris open on Sunday?", a: "No. It opens Monday to Saturday for lunch and dinner." },
+      { q: "What should I order at La Petite Maison?", a: "The restaurant lists its truffle scrambled eggs among its classics. Most dishes are made for sharing." }
+    ],
+    fr: "La Petite Maison, institution niçoise, a ouvert à Paris au 7 rue du Boccador, Paris 8e. Ouvert du lundi au samedi, de 12h à 15h et de 19h à 2h. Réservation en ligne sur son site ou au +33 1 87 75 25 51.",
+    src: ["La Petite Maison Paris, official site", "https://www.lapetitemaison-restaurant.com/paris/"], src2: ["Opening date, Access", "https://www.access.sb/fr/le-mag/nouvelles-tables-paris-decembre-2026/"] },
+  { slug: "doobies-paris-reservation", city: "Paris", name: "Doobie's Paris", short: "Doobie's", seen: "1 January 2027", photo: "paris",
+    lead: "Doobie's came back in 2026: a restaurant until 11:30 PM, then a night bar until 4 AM, just off rue Marbeuf.",
+    how: "Book online from the restaurant's site, or call +33 1 86 04 43 94. Dinner is Monday to Saturday from 7:30 PM. Lunch is Monday to Friday.",
+    full: "Ask for the night bar. It opens at 8 PM, so you can have a drink there when the dining room is full.",
+    facts: [["Address", "2 rue Robert Estienne, Paris 8"], ["Dinner", "Monday to Saturday, 7:30 PM to 11:30 PM"], ["Lunch", "Monday to Friday, 12 PM to 2:30 PM"], ["Night bar", "8 PM to 4 AM"], ["Closed", "Sunday"]],
+    desc: "Doobie's, 2 rue Robert Estienne, Paris 8: dinner until 11:30 PM and a night bar until 4 AM. How to book, opening days and what to do when it is full.",
+    faqs: [
+      { q: "Is Doobie's Paris open again?", a: "Yes. It reopened in 2026 after several years closed, with a restaurant and a night bar." },
+      { q: "How late is Doobie's open?", a: "The kitchen runs until 11:30 PM and the night bar until 4 AM. It is closed on Sunday." },
+      { q: "What music does the Doobie's bar play?", a: "Its site describes 1990s R&B and Chicago house." }
+    ],
+    fr: "Doobie's, 2 rue Robert Estienne, Paris 8e, a rouvert en 2026. Dîner du lundi au samedi de 19h30 à 23h30, bar de nuit de 20h à 4h, fermé le dimanche. Réservation en ligne ou au +33 1 86 04 43 94.",
+    src: ["Doobie's, official site", "https://doobiesparis.com/"] },
+  { slug: "ikasso-paris-reservation", city: "Paris", name: "Ikasso Paris", short: "Ikasso", seen: "1 January 2027", photo: "paris",
+    lead: "Ikasso is the West African brasserie of chef Mory Sacko, open since 26 November 2026 near Montparnasse. It opens only four days a week, so dates go quickly.",
+    how: "Use the booking section on the restaurant's site, or call +33 9 87 49 72 00. Your table is yours for 1 hour 45 minutes, because there is a second service.",
+    full: "The second service is worth asking for: tables from the first one come free after 1 hour 45. Thursday and Sunday are usually easier days to ask for than Friday and Saturday.",
+    facts: [["Address", "8 rue Raymond Losserand, Paris 14"], ["Cooking", "West African brasserie"], ["Open", "Thursday to Sunday, 12 PM to 3 PM and 7 PM to 11:30 PM"], ["Closed", "Monday to Wednesday"], ["Time at the table", "1 hour 45 minutes"]],
+    desc: "Ikasso by Mory Sacko, 8 rue Raymond Losserand, Paris 14. Open Thursday to Sunday. How to book, how long you keep the table and what to do when it is full.",
+    faqs: [
+      { q: "Who is the chef of Ikasso?", a: "Mory Sacko. Ikasso is his West African brasserie in Paris 14." },
+      { q: "What does Ikasso mean?", a: "It comes from Bambara and means your home, according to the restaurant." },
+      { q: "Which days is Ikasso open?", a: "Thursday to Sunday, for lunch and dinner. It is closed from Monday to Wednesday." }
+    ],
+    fr: "Ikasso, la brasserie ouest africaine de Mory Sacko, se trouve au 8 rue Raymond Losserand, Paris 14e. Ouvert du jeudi au dimanche, de 12h à 15h et de 19h à 23h30. La table est réservée pour 1h45. Téléphone : +33 9 87 49 72 00.",
+    src: ["Ikasso, official site", "https://ikasso-restaurant.com/"], src2: ["Opening date, Access", "https://www.access.sb/fr/le-mag/ikasso-mory-sacko-brasserie-ouest-africaine-paris-14e/"] },
+  { slug: "anne-sophie-pic-paris-reservation", city: "Paris", name: "Anne-Sophie Pic Paris", seen: "1 January 2027", photo: "paris",
+    lead: "Anne-Sophie Pic's new Paris restaurant is inside the Fondation Cartier, on rue de Rivoli, across from the Louvre.",
+    how: "Book from the restaurant's page on the Fondation Cartier site. Lunch starts between 12 PM and 1:30 PM, dinner between 7 PM and 9 PM.",
+    full: "Ask for lunch first. The dinner window is short, so an early or a last start is more likely than the middle of it.",
+    facts: [["Address", "164 rue de Rivoli, Paris 1"], ["Cooking", "French fine dining, tasting menus"], ["Lunch", "12 PM to 1:30 PM"], ["Dinner", "7 PM to 9 PM"], ["Inside", "Fondation Cartier pour l'art contemporain"]],
+    desc: "Anne-Sophie Pic Paris, inside the Fondation Cartier at 164 rue de Rivoli. Lunch and dinner times, how to book and what to do when your date is full.",
+    faqs: [
+      { q: "Where is the Anne-Sophie Pic restaurant in Paris?", a: "Inside the Fondation Cartier, 164 rue de Rivoli, Paris 1." },
+      { q: "What time is dinner at Anne-Sophie Pic Paris?", a: "The Fondation Cartier lists dinner from 7 PM to 9 PM, and lunch from 12 PM to 1:30 PM." }
+    ],
+    fr: "Anne-Sophie Pic Paris se trouve dans la Fondation Cartier, 164 rue de Rivoli, Paris 1er. Déjeuner de 12h à 13h30, dîner de 19h à 21h. Réservation depuis la page du restaurant sur le site de la Fondation.",
+    src: ["Fondation Cartier, the restaurant", "https://www.fondationcartier.com/en/practical-information/spaces/the-restaurant"] },
+  { slug: "baboum-des-pres-reservation", city: "Paris", name: "Baboum des Prés", seen: "1 January 2027", photo: "paris",
+    lead: "Baboum des Prés opens on 7 January inside the Musée Maillol, in Saint-Germain. You may have read about it under its first name, Padam des Prés.",
+    how: "Book online from the restaurant's site, or call +33 1 40 62 72 11. It is announced from Tuesday to Saturday, 7 PM to 2 AM.",
+    full: "In opening weeks, ask for a Tuesday or a Wednesday, or a table late in the evening: the house is open until 2 AM.",
+    facts: [["Address", "Musée Maillol, 59 to 61 rue de Grenelle, Paris 7"], ["Opens", "7 January 2027"], ["Hours", "Tuesday to Saturday, 7 PM to 2 AM"], ["Phone", "+33 1 40 62 72 11"]],
+    desc: "Baboum des Prés, first announced as Padam des Prés, opens on 7 January at the Musée Maillol in Paris 7. Address, hours and how to book a table.",
+    faqs: [
+      { q: "Is Baboum des Prés the same place as Padam des Prés?", a: "Yes. The press announced it as Padam des Prés, and that web address now leads to Baboum des Prés." },
+      { q: "When does Baboum des Prés open?", a: "On 7 January, according to its own site, from Tuesday to Saturday, 7 PM to 2 AM." }
+    ],
+    fr: "Baboum des Prés, d'abord annoncé sous le nom de Padam des Prés, ouvre le 7 janvier au Musée Maillol, 59 à 61 rue de Grenelle, Paris 7e. Du mardi au samedi, de 19h à 2h. Réservation en ligne ou au +33 1 40 62 72 11.",
+    src: ["Baboum des Prés, official site", "https://www.baboumdespres.com/"], src2: ["First announcement, Access", "https://www.access.sb/fr/le-mag/nouvelles-tables-paris-decembre-2026/"] }
+];
+PLACES.forEach(function(p, i){
+  var n = p.short || p.name, same = PLACES.filter(function(x){ return x !== p && x.city === p.city; }), at = same.length ? i % same.length : 0;
+  LONGTAIL[p.slug] = {
+    plain: true, page: true, place: true, city: p.city, photo: p.photo,
+    h1: p.name + " Reservation",
+    title: p.title || p.name + " Reservation: How to Get a Table | Alfred",
+    description: p.desc,
+    keywords: [p.name, p.name + " reservation", p.name + " réservation", p.name + " fully booked", p.name + " " + p.city.toLowerCase()].join(", ").toLowerCase(),
+    ask: "Hi Alfred, I'd like a table at " + p.name + " in " + p.city + ". Date: , times that work: , number of people: ",
+    intro: [p.lead],
+    filter: function(){ return false; },
+    sections: [
+      { h: "How to book " + n, p: p.how },
+      { h: "When " + n + " is fully booked", p: p.full },
+      { h: "Good to know", p: "Read on the restaurant's own site on " + p.seen + ".", table: [["", n]].concat(p.facts) }
+    ].concat(p.fr ? [{ h: "En français", p: p.fr, lang: "fr" }] : [], [{ h: "Sources", p: "Alfred is an independent concierge, not the restaurant.", links: [p.src, p.src2].filter(Boolean).map(function(l){ return { label: l[0], href: l[1] }; }) }]),
+    steps: [
+      ["Send your night", "The date, your number of guests and every time that works for you."],
+      ["Alfred asks", "A concierge checks tables, cancellations and other times with " + n + "."],
+      ["You say yes", "The table is yours once the restaurant confirms it. If it stays full, you get similar places."]
+    ],
+    faqs: p.faqs.concat([{ q: "Can Alfred get me a table at " + n + " when it is full?", a: "Sometimes. Alfred asks about cancellations and other times, and suggests similar places in " + p.city + ". Only the restaurant can confirm a table, so it is never guaranteed." }]),
+    related: [0, 1, 2].map(function(k){ return same[(at + k) % (same.length || 1)]; }).filter(function(x, k, a){ return x && a.indexOf(x) === k; }).map(function(x){ return { label: x.name + " reservation", href: "/best/" + x.slug }; }).concat(
+      p.city === "New York" ? [{ label: "Restaurants in New York", href: "/city/new-york/restaurants" }] : [{ label: "Last minute tables in " + p.city, href: "/best/last-minute-restaurant-reservations-" + p.city.toLowerCase() }, { label: "Hard to book restaurants in " + p.city, href: "/best/hard-to-book-restaurants-" + p.city.toLowerCase() }])
+  };
+});
+
+/* ── Miami weeks when yachts go first. Dates read on the organisers' sites on 1 January 2027. ── */
+LONGTAIL["miami-boat-show-yacht-rental"] = {
+  table: "yachts", chip: "Boat Show",
+  city: "Miami",
+  h1: "Yacht Rental for the Miami Boat Show",
+  title: "Miami Boat Show 2027 Yacht Rental: Dates and Prices | Alfred",
+  description: "The Miami International Boat Show runs February 10 to 14, 2027. Yachts to rent that week with prices by size, and how to plan a day around the show.",
+  keywords: "miami boat show 2027 yacht rental, yacht charter miami boat show, rent a yacht miami february 2027, boat show weekend yacht miami",
+  ask: "Hi Alfred, I'd like a yacht during the Miami Boat Show. Date: , hours: , guests: ",
+  yacht: { lead: "A private yacht during the Miami Boat Show with Alfred", priceQ: "How much does a yacht cost during the Miami Boat Show?" },
+  intro: ["The show runs from Wednesday, February 10 to Sunday, February 14, 2027. The last day is also Valentine's Day, so that weekend is the one to ask for first."],
+  sections: [
+    { h: "Where the show is", p: "The organiser lists the Miami Beach Convention Center among its locations, with more in Downtown Miami in past years. Traffic between the two is slow during the show. A boarding point on your side of the bay saves you time, so tell Alfred where you stay." },
+    { h: "Morning at the show, afternoon on the water", p: "Visit the show when it opens, then board in the early afternoon. Four hours is enough for a swim stop, Star Island and the sunset. In mid February the sun sets a little after 6 PM in Miami." },
+    { h: "Sunday, February 14", p: "Couples ask for the same sunset hours on the same day as the show ends. Send two possible times, or choose Thursday or Friday, when the same yacht is usually easier to get." },
+    { h: "If you are thinking of buying", p: "A charter is a simple way to feel the difference between 50, 70 and 90 ft before you talk to a seller. Tell Alfred the length you have in mind and we look for a yacht close to it." }
+  ],
+  filter: function(r){ return !!r && r.is_active!==false && r.city==="Miami" && !!r.slug && Number(r.size_ft)>=45; },
+  faqs: [
+    { q: "When is the Miami Boat Show in 2027?", a: "February 10 to 14, 2027, from Wednesday to Sunday, according to the organiser." },
+    { q: "Is Alfred part of the Miami Boat Show?", a: "No. Alfred is an independent concierge and arranges private charters during that week. Tickets for the show are sold by the organiser." }
+  ],
+  related: [
+    { label: "Valentine's Day in Miami", href: "/best/valentines-day-miami" },
+    { label: "Sunset Cruise in Miami", href: "/best/sunset-cruise-miami" },
+    { label: "Mega Yacht Charter in Miami", href: "/best/mega-yacht-charter-miami" },
+    { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" }
+  ]
+};
+LONGTAIL["miami-music-week-yacht-rental"] = {
+  table: "yachts", chip: "Music Week",
+  city: "Miami",
+  h1: "Yacht Rental for Miami Music Week",
+  title: "Miami Music Week 2027 Yacht Rental: Prices by Size | Alfred",
+  description: "Ultra is on March 26, 27 and 28, 2027 in Miami. Private yachts for that week with prices by size, music rules on board and a simple day plan for a group.",
+  keywords: "miami music week yacht rental, ultra miami yacht 2027, private yacht party miami march 2027, boat party miami music week",
+  ask: "Hi Alfred, I'd like a yacht during Miami Music Week. Date: , hours: , guests: ",
+  yacht: { lead: "A private yacht during Miami Music Week with Alfred", priceQ: "How much does a yacht cost during Miami Music Week?" },
+  intro: ["Ultra Music Festival is on March 26, 27 and 28, 2027 at Bayfront Park. A private yacht is the quiet half of that week: your own group, your own music and a swim before the night."],
+  sections: [
+    { h: "A day that leaves you the night", p: "Board around noon, swim at the sandbar, and come back by 5 PM. You have time to change before the festival or a club. Avoid a late charter on a festival day: streets around Bayfront Park are slow when the gates are open." },
+    { h: "Music on board", p: "You play your own music on the yacht's speakers. If you want a DJ on board, say so in the first message, because the operator has to agree and some yachts have no space for equipment." },
+    { h: "Your group", p: "The yachts in this list are shown for up to 13 guests, whatever their size. For a bigger group, give Alfred the number first. Two yachts that leave together is often the answer." },
+    { h: "When to ask", p: "Ask as soon as your flights are booked and give two dates. Weekdays before the festival are usually easier than Friday, Saturday and Sunday." }
+  ],
+  filter: function(r){ return !!r && r.is_active!==false && r.city==="Miami" && !!r.slug && Number(r.size_ft)>=45; },
+  faqs: [
+    { q: "When is Ultra Miami in 2027?", a: "March 26, 27 and 28, 2027, at Bayfront Park in Downtown Miami, according to the festival." },
+    { q: "Does a yacht charter include festival tickets?", a: "No. Alfred arranges the yacht. Tickets are sold by the festival." }
+  ],
+  related: [
+    { label: "Birthday Yacht Party in Miami", href: "/best/birthday-yacht-party-miami" },
+    { label: "Yacht to Haulover Sandbar", href: "/best/haulover-sandbar-yacht-miami" },
+    { label: "Nightlife in Miami", href: "/city/miami/nightlife" },
+    { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" }
+  ]
+};
+
+/* ── Late tables for Fashion Week. Dates: fhcm.paris. Hours: each restaurant's own site, 1 January 2027. ── */
+LONGTAIL["paris-fashion-week-restaurants"] = {
+  plain: true, page: true, city: "Paris", photo: "paris", updated: "2027-01-01",
+  h1: "Where to Eat Late During Paris Fashion Week",
+  title: "Paris Fashion Week 2027 Restaurants: Late Tables | Alfred",
+  description: "Shows run late and kitchens close. Paris restaurants that serve after 11 PM, with checked hours and addresses, for the January 2027 menswear week.",
+  keywords: "paris fashion week restaurants, where to eat paris fashion week, late dinner paris, restaurant ouvert tard paris 8, dinner after show paris",
+  ask: "Hi Alfred, I need a late table during Paris Fashion Week. Date: , after what time: , number of people: , area: ",
+  intro: ["Menswear runs from Tuesday, January 19 to Sunday, January 24, 2027, and Haute Couture from January 25 to 28. Shows start late and dinner starts later, so the closing hour matters more than the menu."],
+  filter: function(){ return false; },
+  sections: [
+    { h: "Open after 11 PM", p: "Hours read on each restaurant's own site on January 1, 2027. The last order can be earlier than the closing time, so ask when you book.", table: [
+      ["Restaurant", "Where", "Evening hours", "Closed"],
+      ["Le Camondo", "61 bis rue de Monceau, Paris 8", "Noon to 2 AM without a break", "Open every day"],
+      ["L'Aventure", "4 avenue Victor Hugo, Paris 16", "Until 2 AM", "Open every day"],
+      ["La Petite Maison", "7 rue du Boccador, Paris 8", "7 PM to 2 AM", "Sunday"],
+      ["Baboum des Prés", "59 to 61 rue de Grenelle, Paris 7", "7 PM to 2 AM, from January 7", "Sunday and Monday"],
+      ["Doobie's", "2 rue Robert Estienne, Paris 8", "Kitchen to 11:30 PM, night bar to 4 AM", "Sunday"],
+      ["Ikasso", "8 rue Raymond Losserand, Paris 14", "7 PM to 11:30 PM", "Monday to Wednesday"]
+    ], links: [
+      { label: "Le Camondo", href: "https://fitz-group.fr/camondo" },
+      { label: "L'Aventure", href: "https://www.laventurehotel.com/fr" },
+      { label: "La Petite Maison Paris", href: "https://www.lapetitemaison-restaurant.com/paris/" },
+      { label: "Baboum des Prés", href: "https://www.baboumdespres.com/" },
+      { label: "Doobie's", href: "https://doobiesparis.com/" },
+      { label: "Ikasso", href: "https://ikasso-restaurant.com/" },
+      { label: "Fashion week dates, FHCM", href: "https://www.fhcm.paris/en/paris-fashion-week" }
+    ] },
+    { h: "Book around the schedule, not on it", p: "Shows rarely start on time. Ask for a table at least 90 minutes after the start, and tell the restaurant that you come from a show. A house that closes at 2 AM forgives a delay. A house that closes at 11:30 PM does not." },
+    { h: "The Sunday problem", p: "Three of the six addresses above close on Sunday, the last day of the menswear week. Le Camondo, L'Aventure and Ikasso are open." },
+    { h: "Large tables", p: "Groups are the hardest to place that week. If you are eight, say from the start that two tables of four side by side also work. It gives the restaurant a second way to say yes." }
+  ],
+  steps: [
+    ["Send your evening", "The date, the time your last show ends, your number of guests and the area."],
+    ["Alfred asks", "A concierge checks the late tables and comes back with what is possible."],
+    ["You say yes", "The table is yours once the restaurant confirms it."]
+  ],
+  faqs: [
+    { q: "When is Paris Fashion Week in January 2027?", a: "Menswear is from Tuesday, January 19 to Sunday, January 24, 2027, according to the Fédération de la Haute Couture et de la Mode." },
+    { q: "Which Paris restaurants are open after midnight?", a: "Le Camondo, L'Aventure and La Petite Maison list 2 AM as their closing time. Baboum des Prés, opening on January 7, also lists 2 AM. The night bar at Doobie's runs until 4 AM." },
+    { q: "Can I get a table the same night?", a: "Sometimes. Plans change all week and tables come back. Send Alfred a wide range of times. Only the restaurant can confirm a table, so it is never guaranteed." }
+  ],
+  related: [
+    { label: "La Petite Maison Paris reservation", href: "/best/la-petite-maison-paris-reservation" },
+    { label: "Doobie's Paris reservation", href: "/best/doobies-paris-reservation" },
+    { label: "Le Camondo", href: "/catalog/dining/le-camondo" },
+    { label: "L'Aventure", href: "/catalog/dining/l-aventure" },
+    { label: "Last minute tables in Paris", href: "/best/last-minute-restaurant-reservations-paris" }
+  ]
+};
+
+/* ── When Paris tables open. Only places that publish a rule themselves. Checked 1 January 2027. ── */
+LONGTAIL["when-paris-restaurants-open-bookings"] = {
+  plain: true, page: true, city: "Paris", photo: "paris", updated: "2027-01-01",
+  h1: "The Minute Paris Tables Open",
+  title: "When Do Paris Restaurants Open Bookings? Exact Times | Alfred",
+  description: "Pink Mamma at 9 AM, Septime at 10 AM, Loulou two weeks ahead. The Paris restaurants that say when tables open, and the dates to note for Valentine's Day.",
+  keywords: "when do paris restaurants open reservations, paris restaurant reservation tips, how far in advance book restaurant paris, septime reservation time, pink mamma reservation time",
+  ask: "Hi Alfred, I'd like a table in Paris. Restaurant: , date: , times that work: , number of people: ",
+  intro: [
+    "A full restaurant is often just a restaurant you asked at the wrong minute. Three of the tables people chase in Paris tell you exactly when to be ready.",
+    "Most of the others never say. We looked for it at Sadelle's at Kith, Cédric Grolet Opéra, L'Aventure and Em Sherif, and found no published opening day for bookings."
+  ],
+  filter: function(){ return false; },
+  sections: [
+    { h: "The times to note", p: "All times are Paris time. Count the days from your dinner, then set an alarm five minutes early.", table: [
+      ["Restaurant", "Bookings open", "For Friday, February 12"],
+      ["Pink Mamma", "30 days ahead, 9:00 AM", "Wednesday, January 13"],
+      ["Septime", "Three weeks ahead, 10:00 AM", "Friday, January 22"],
+      ["Loulou", "Two weeks ahead", "Friday, January 29"]
+    ], links: [
+      { label: "Pink Mamma, official site", href: "https://www.bigmammagroup.com/en/trattorias/pink-mamma" },
+      { label: "Septime, official site", href: "https://www.septime-charonne.fr/en/" },
+      { label: "Loulou, official site", href: "https://loulou-paris.com" }
+    ] },
+    { h: "Valentine's Day is a Sunday", p: "February 14, 2027 falls on a Sunday, and Septime opens only Monday to Friday. Friday the 12th and Saturday the 13th will be busy too. For Pink Mamma on the Sunday itself, the morning to note is January 15." },
+    { h: "When there is no published time", p: "Call outside service, in the middle of the afternoon, and ask one question: when do cancelled tables come back? It is more useful than asking if there is a table." },
+    { h: "Four habits that work", p: "Give a range of two hours, not one time. Ask for lunch as well. Say yes to the counter. Cancel the tables you will not use, because that is where everybody else's last minute table comes from." }
+  ],
+  steps: [
+    ["Send your night", "The restaurant, the date, your number of guests and every time that works."],
+    ["Alfred asks", "A concierge checks tables, cancellations and other times."],
+    ["You say yes", "The table is yours once the restaurant confirms it."]
+  ],
+  faqs: [
+    { q: "How far in advance should I book a restaurant in Paris?", a: "For the places that publish it, between two weeks and 30 days: Loulou opens two weeks ahead, Septime three weeks ahead and Pink Mamma 30 days ahead. For the others, ask as soon as you know your date." },
+    { q: "What time do Paris restaurants open their bookings?", a: "Pink Mamma opens at 9:00 AM and Septime at 10:00 AM, Paris time. Most restaurants do not publish a time." },
+    { q: "Do I need a credit card to book in Paris?", a: "Sometimes. Some restaurants hold an amount per person on your card and charge it if you do not come. Read the amount and the cancellation time before you confirm." }
+  ],
+  related: [
+    { label: "Pink Mamma Paris reservation", href: "/best/pink-mamma-paris-reservation" },
+    { label: "Septime Paris reservation", href: "/best/septime-paris-reservation" },
+    { label: "Late tables for Fashion Week", href: "/best/paris-fashion-week-restaurants" },
+    { label: "Last minute tables in Paris", href: "/best/last-minute-restaurant-reservations-paris" }
+  ]
+};
+
+/* Links from the guides people already find. */
+[["last-minute-restaurant-reservations-paris","when-paris-restaurants-open-bookings"],["last-minute-restaurant-reservations-paris","paris-fashion-week-restaurants"],["hard-to-book-restaurants-paris","when-paris-restaurants-open-bookings"],["hard-to-book-restaurants-paris","pink-mamma-paris-reservation"],["hard-to-book-restaurants-paris","septime-paris-reservation"],["best-restaurants-paris","la-petite-maison-paris-reservation"],["best-restaurants-paris","anne-sophie-pic-paris-reservation"],["yacht-rental-miami-prices","miami-boat-show-yacht-rental"],["yacht-rental-miami-prices","miami-music-week-yacht-rental"]].forEach(function(x){
+  LONGTAIL[x[0]].related.push({ label: LONGTAIL[x[1]].h1, href: "/best/" + x[1] });
+});
+
 export default LONGTAIL;

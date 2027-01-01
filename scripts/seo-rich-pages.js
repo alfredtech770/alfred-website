@@ -54,6 +54,7 @@ let month = null; // src/lib/carMonth.mjs, monthly car prices
 let tables = null; // src/lib/tables.mjs, booking rules and questions
 let facts = null; // src/lib/pageFacts.mjs, checked facts for the pages closest to page 1
 let cityLists = null; // src/lib/cityLists.mjs, city page lists and titles
+let extra = null; // src/lib/guideExtra.mjs, price index and French guides
 let fleet = null; // src/lib/yachtFleet.mjs, shared with the React pages
 async function loadCatalog() {
   const env = { ...readEnvFiles(), ...process.env };
@@ -74,6 +75,7 @@ async function loadCatalog() {
   facts = await import(require("url").pathToFileURL(path.join(ROOT, "src", "lib", "pageFacts.mjs")).href);
   for (const list of [restaurants, clubs]) list.forEach((r, i) => { list[i] = facts.withFacts(r); });
   cityLists = await import(require("url").pathToFileURL(path.join(ROOT, "src", "lib", "cityLists.mjs")).href);
+  extra = await import(require("url").pathToFileURL(path.join(ROOT, "src", "lib", "guideExtra.mjs")).href);
   month = await import(require("url").pathToFileURL(path.join(ROOT, "src", "lib", "carMonth.mjs")).href);
   atPeak = (await import(require("url").pathToFileURL(path.join(ROOT, "src", "lib", "carSeason.mjs")).href)).atPeak;
   const data = { restaurants: new Map(), cars: new Map(), hotels: new Map(), clubs: new Map(), yachts: new Map(), wellness: new Map(), lists: { restaurants: live(restaurants), cars: live(cars), hotels: live(hotels), clubs: live(clubs), yachts: live(yachts).filter((y) => y.slug), wellness: live(wellness).filter((w) => w.slug) } };
@@ -258,15 +260,15 @@ function restaurantPage(r, data) {
   const links = sameCity.slice(0, 8).map((x) => [x.name, `/catalog/dining/${x.slug}`, [x.cuisine, x.avg_spend].filter(Boolean).join(", ")]);
 
   const title = known ? known.title : pickTitle(walkIn ? [
-    `${n} ${city}: Hours and Walk-in Tips | Alfred`,
-    `${n}: Hours and Walk-in Tips | Alfred`
+    `${n} ${city}: ${tables.walkInWords(r)} | Alfred`,
+    `${n}: ${tables.walkInWords(r)} | Alfred`
   ] : [
     ...(full.length ? [`${n} ${city}: Reservations, Last Minute Tables | Alfred`] : []),
     `${n} ${city}: Reservations and Hours | Alfred`,
     `${n} ${city} Reservations | Alfred`,
     `${n} Reservations | Alfred`
   ]);
-  const description = known ? known.description : trimSentence(walkIn ? `${n} in ${city}: opening hours, address, what to order and the best time to walk in${r.cuisine ? ` (${r.cuisine})` : ""}. Insider tips from Alfred Concierge.` : `Book a table at ${n}${r.cuisine ? `, ${r.cuisine}` : ""} in ${city}. ${r.avg_spend ? `Around ${r.avg_spend} per person. ` : ""}${full.length ? "Fully booked? Alfred asks about cancellations and other times" : "Hours, dress code and tips"}. Request it on WhatsApp.`);
+  const description = known ? known.description : trimSentence(walkIn ? `${n} in ${city}: can you book, opening hours, address, what to order and the best time to walk in${r.cuisine ? ` (${r.cuisine})` : ""}. Insider tips from Alfred Concierge.` : `Book a table at ${n}${r.cuisine ? `, ${r.cuisine}` : ""} in ${city}. ${r.avg_spend ? `Around ${r.avg_spend} per person. ` : ""}${full.length ? "Fully booked? Alfred asks about cancellations and other times" : "Hours, dress code and tips"}. Request it on WhatsApp.`);
 
   const body = `
 <nav><a href="/" style="${S.a}">Alfred</a> › <a href="/catalog/dining" style="${S.a}">Restaurants</a> › <a href="/city/${slugify(city)}/restaurants" style="${S.a}">${esc(city)}</a></nav>
@@ -679,8 +681,42 @@ function guidePicks(blocks) {
   return (blocks || []).map((b) => `<h2>${esc(b.name ? `${b.h}: ${b.name}` : b.h)}</h2>${b.price ? `<p>${esc(b.price)}</p>` : ""}${b.p ? `<p>${esc(b.p)}</p>` : ""}${b.items.length ? `<ul>` : ""}${b.items.map((i) => `<li>${i.href ? `<a href="${esc(i.href)}" style="${S.a}">${esc(i.label)}</a>` : esc(i.label)}${i.note ? `: ${esc(i.note)}` : ""}</li>`).join("")}${b.items.length ? `</ul>` : ""}`).join("");
 }
 
+/* The page itself, with the day its content last changed when we know it. */
+function pageLd(cfg, url, changed) {
+  return clean({ "@context": "https://schema.org", "@type": "WebPage", "@id": BASE + url, url: BASE + url, name: cfg.h1, inLanguage: cfg.lang || "en", dateModified: changed || undefined, publisher: { "@id": `${BASE}/#organization` } });
+}
+/* Guides with their own text and computed tables: price index, comparison, French pages. Same content as LongTailPage. */
+function plainPage(slug, cfg, data) {
+  const url = `/best/${slug}`, city = cfg.city || "", t = extra.labels(cfg), fr = cfg.lang === "fr";
+  const all = cfg.page ? [] : (data.lists[cfg.table === "cars" ? "cars" : "restaurants"] || []).filter((r) => { try { return cfg.filter(r); } catch (e) { return false; } });
+  const rank = (r) => (cfg.order || []).indexOf(r.slug);
+  const rows = cfg.order ? all.slice().sort((a, b) => rank(a) - rank(b)) : all;
+  if (!cfg.page && !rows.length) return null;
+  const g = extra.plainGuide(cfg, rows, cfg.auto === "index" ? data.lists.yachts.filter((y) => y.city === city) : []);
+  const links = cfg.table === "cars"
+    ? carRows((cfg.auto === "index" ? extra.onePerBrand(rows) : rows).slice().sort((a, b) => (b.price_1_day || 0) - (a.price_1_day || 0)), data).map(({ c, slug: s, name }) => [name, `/catalog/exotic-cars/${s}`, fr ? extra.placeNote(c, cfg) : `from ${money(c.price_1_day, c.city)} a day${atPeak(c) ? " in peak season" : ""}`])
+    : rows.map((r) => [tables.placeName(r), `/catalog/dining/${r.slug}`, extra.placeNote(r, cfg)]);
+  const cells = (r, tag) => `<tr>${r.map((c) => `<${tag}>${esc(c)}</${tag}>`).join("")}</tr>`;
+  const sections = g.sections.map((x) => `<h2>${esc(x.h)}</h2><p>${esc(x.p)}</p>${x.table ? `<table><thead>${cells(x.table[0], "th")}</thead><tbody>${x.table.slice(1).map((r) => cells(r, "td")).join("")}</tbody></table>` : ""}${x.links ? `<ul>${x.links.map((l) => `<li><a href="${esc(l.href)}" style="${S.a}" rel="noopener">${esc(l.label)}</a></li>`).join("")}</ul>` : ""}`).join("");
+  const body = `
+<nav><a href="/" style="${S.a}">${esc(t.home)}</a>${city ? ` › <a href="/city/${slugify(city)}" style="${S.a}">${esc(city)}</a>` : ""}</nav>
+<h1>${esc(cfg.h1)}</h1>
+${cfg.intro.map((p) => `<p>${esc(p)}</p>`).join("")}
+${guidePicks(cfg.packages)}
+${sections}
+${g.priced ? `<p>${esc(t.changed(extra.monthName(g.priced, cfg.lang)))}</p>` : ""}
+${links.length ? related(cfg.listTitle || "Cars in this index", links) : ""}
+${cfg.steps ? `<h2>${esc(t.how)}</h2><ol>${cfg.steps.map(([h, p]) => `<li><strong>${esc(h)}</strong>: ${esc(p)}</li>`).join("")}</ol>` : ""}
+<p><a href="${esc(waLink(cfg.ask))}" style="${S.cta}" rel="nofollow">${esc(t.ask)}</a></p>
+<section><h2>${esc(t.questions)}</h2>${g.faqs.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("")}</section>
+${related(t.more, cfg.related.map((r) => [r.label, r.href]))}`;
+  const ld = [pageLd(cfg, url, g.priced || cfg.updated), links.length ? itemListLd(cfg.h1, url, links) : null, crumbs([[t.home, "/"]].concat(city ? [[city, `/city/${slugify(city)}`]] : [], [[cfg.h1, url]])), faqLd(g.faqs)].filter(Boolean);
+  return { meta: { title: cfg.title, description: cfg.description, h1: cfg.h1 }, body, ld, lang: cfg.lang };
+}
+
 function guidePage(slug, data) {
   const cfg = data.longtail[slug];
+  if (cfg.plain) return plainPage(slug, cfg, data);
   const table = GUIDE_TABLES[cfg.table || "restaurants"];
   if (!table) return null;
   const pool = (data.lists[table.list] || []).filter((r) => { try { return cfg.filter(r); } catch (e) { return false; } });
@@ -737,7 +773,8 @@ ${ctaBlock(`Request on WhatsApp`, `Send Alfred your dates and what you are looki
 ${faqBlock(faqs)}
 ${related("Related guides", (cfg.related || []).map((r) => [r.label, r.href]))}`;
 
-  const ld = [itemListLd(cfg.h1, url, links), crumbs([["Home", "/"], ["Catalog", "/catalog"], [cfg.h1, url]]), offer, faqLd(faqs)].filter(Boolean);
+  const changed = cfg.table === "cars" || cfg.table === "yachts" ? extra.lastChange(pool) : null;
+  const ld = [pageLd(cfg, url, changed), itemListLd(cfg.h1, url, links), crumbs([["Home", "/"], ["Catalog", "/catalog"], [cfg.h1, url]]), offer, faqLd(faqs)].filter(Boolean);
   return { meta: { ...facts.carGuideMeta(cfg, pool), h1: cfg.h1 }, body, ld };
 }
 
@@ -789,7 +826,7 @@ function cityRows(service, city, data) {
   }).map((r) => [tables.placeName(r), `/catalog/${cityLists.PLACES[service].path}/${r.slug}`, cfg.note(r)]);
 }
 function cityGuideLinks(city, table, data) {
-  return Object.entries(data.longtail).filter(([, g]) => g.city === city && (!table || (g.table || "restaurants") === table)).sort(([a], [b]) => /^(last|hard|dinner)-/.test(b) - /^(last|hard|dinner)-/.test(a)).map(([k, g]) => [g.h1, `/best/${k}`]);
+  return Object.entries(data.longtail).filter(([, g]) => g.city === city && !(table && g.plain) && (!table || (g.table || "restaurants") === table)).sort(([a], [b]) => /^(last|hard|dinner)-/.test(b) - /^(last|hard|dinner)-/.test(a)).map(([k, g]) => [g.h1, `/best/${k}`]);
 }
 function cityServicePage(slug, service, data) {
   const city = data.cityGuides[slug], svc = data.cityServices[service];
@@ -799,7 +836,7 @@ function cityServicePage(slug, service, data) {
   const body = `
 <nav><a href="/" style="${S.a}">Alfred</a> › <a href="/city/${slug}" style="${S.a}">${esc(city.name)}</a> › ${esc(svc.label)}</nav>
 <h1>${esc(h1)}</h1>
-<p>${esc(svc.introduction(city.name))}</p>
+<p>${esc((service === "yachts" || service === "exotic-cars") && !rows.length ? `Alfred has no ${svc.label.toLowerCase()} listed in ${city.name} yet. Send your dates and what you are looking for, and a concierge checks what can be arranged.` : svc.introduction(city.name))}</p>
 ${service === "restaurants" ? related(`${city.name} guides`, cityGuideLinks(city.name, "restaurants", data)) : ""}
 ${rows.length ? related(`${rows.length} ${cityLists.PLACES[service].noun} in ${city.name}`, rows) : ""}
 <h2>What to send</h2><ul>${svc.needs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
@@ -839,10 +876,10 @@ function buildRoute(route, data) {
   const guide = route.match(/^\/best\/([^/]+)\/?$/);
   if (guide) return data.longtail && data.longtail[guide[1]] ? guidePage(guide[1], data) : null;
   const cityCars = route.match(/^\/city\/([^/]+)\/exotic-cars\/?$/);
-  if (cityCars) return CITY_NAMES[cityCars[1]] ? carListPage(CITY_NAMES[cityCars[1]], data) : null;
+  if (cityCars) return CITY_NAMES[cityCars[1]] ? carListPage(CITY_NAMES[cityCars[1]], data) || cityServicePage(cityCars[1], "exotic-cars", data) : null;
   if (route === "/catalog/exotic-cars") return carListPage(null, data);
   const cityBoats = route.match(/^\/city\/([^/]+)\/yachts\/?$/);
-  if (cityBoats) return CITY_NAMES[cityBoats[1]] ? yachtCityPage(CITY_NAMES[cityBoats[1]], data) : null;
+  if (cityBoats) return CITY_NAMES[cityBoats[1]] ? yachtCityPage(CITY_NAMES[cityBoats[1]], data) || cityServicePage(cityBoats[1], "yachts", data) : null;
   if (route === "/catalog/yachts") return yachtCatalogPage(data);
   const cityHome = route.match(/^\/city\/([^/]+)\/?$/);
   if (cityHome) return cityHomePage(cityHome[1], data);
@@ -863,6 +900,7 @@ function buildRoute(route, data) {
 function applyRich(html, page) {
   const main = `<main data-static-seo="true" style="${S.main}">${page.body}</main>`;
   const ld = page.ld.map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`).join("");
+  if (page.lang) html = html.replace('<html lang="en"', `<html lang="${page.lang}"`);
   let out = html.replace(/<main data-static-seo="true"[\s\S]*?<\/main>/, () => main);
   const img = (page.body.match(/<img src="([^"]+)"/) || [])[1];
   if (img) out = out.replace(/<meta property="og:image" content="[^"]*"\s*\/?\s*>/, () => `<meta property="og:image" content="${img}">`)

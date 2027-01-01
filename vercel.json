@@ -2,7 +2,11 @@
   "installCommand": "PUPPETEER_SKIP_DOWNLOAD=1 npm install",
   "rewrites": [
     {
-      "source": "/((?!api/)(?!\\.well-known/).*)",
+      "source": "/:page(admin|proposal|events|blog)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:page(events|blog)/:slug",
       "destination": "/index.html"
     }
   ],

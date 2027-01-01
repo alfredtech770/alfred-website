@@ -111,6 +111,18 @@ export var FACTS = {
       ["What are Mutra's hours?", "Dinner Sunday to Wednesday from 6 to 10:30 PM and Thursday from 6 to 11 PM. It is closed on Friday and Saturday."],
       ["Can I bring children to Mutra?", "No. Mutra asks for adults only. It also takes cards, not cash."]]
   },
+  "l-aventure": {
+    src:"laventurehotel.com, 1 January 2027",
+    fix:{cuisine:"French", phone_number:"+33 1 88 40 05 05", website_url:"https://www.laventurehotel.com/fr", hours_lunch:null, hours_dinner:null, hours_closed:null, avg_spend:null,
+      opening_hours:"Monday to Friday: 7:30 AM – 2:00 AM | Saturday and Sunday: 8:00 AM – 2:00 AM",
+      description:"An address from the 1980s on avenue Victor Hugo, reborn under Gilbert and Thierry Costes. A restaurant open from breakfast until 2 AM, with a private club and, since March 2026, a five star hotel.",
+      alfred_note:"The restaurant is open to everyone. The club, with its mosaics and velvet by Martin Brudnizki, is for members.", alfred_tip:"Good after a show or a late flight. Ask for the time of the last order when you book."},
+    title:"L'Aventure Paris: Reservation, Hours, Restaurant, Club | Alfred",
+    description:"L'Aventure, 4 avenue Victor Hugo, Paris 16. The Costes restaurant is open every day until 2 AM. What is open to all, what is for members, and how to book.",
+    qa:[["Is L'Aventure in Paris a private club?", "Partly. The club is for members. The restaurant takes reservations from everyone, and booking is advised."],
+      ["How late is L'Aventure open?", "The restaurant is open until 2 AM every day, from 7:30 AM on weekdays and 8 AM at the weekend."]],
+    fr:"L'Aventure, 4 avenue Victor Hugo, Paris 16e : le restaurant est ouvert tous les jours jusqu'à 2h, avec un service voiturier. Le club est réservé aux membres. Réservation conseillée."
+  },
   "le-camondo": {
     src:"lecamondo.fr",
     fix:{cuisine:"Mediterranean", opening_hours:"Every day: 12:00 PM – 2:00 AM", description:"The restaurant of the Nissim de Camondo museum, by Parc Monceau. Mediterranean cooking in a retro room open to a green courtyard, food all day and late into the night. It reopened in October 2026."},

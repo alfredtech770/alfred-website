@@ -186,6 +186,7 @@ body{font-family:-apple-system,"SF Pro Display","Helvetica Neue",sans-serif}
 .al-packs-head{--pp:max(clamp(18px,4.4vw,56px),calc((100vw - 1200px)/2));padding:0 var(--pp);background:none!important;min-height:0!important}
 .al-yroll{padding:24px 0 64px}.al-packs-head h2{font-family:var(--wide);font-stretch:120%;font-weight:480;font-size:clamp(24px,3.1vw,42px);line-height:1.1;letter-spacing:-.015em;text-transform:uppercase;color:#F4F4F5;margin:0 0 12px}
 .al-packs-head p{font-size:17px;line-height:1.55;color:rgba(239,238,234,.76);max-width:720px;margin:0 0 14px;text-wrap:pretty}
+.al-packs.cars{padding:26px 0 0}.al-packs.cars article{width:min(80vw,max(330px,29vw),410px)}.al-packs.cars a{display:block;color:inherit;text-decoration:none}.al-packs.cars img{height:auto;aspect-ratio:3/2;background:#1d1d20}.al-packs.cars article span{display:block;padding:16px 18px 20px}.al-packs.cars article b{display:block;font-family:var(--wide);font-stretch:118%;font-weight:520;font-size:17px;line-height:1.2;text-transform:uppercase}.al-packs.cars article small{display:block;margin-top:6px;font-size:15px;color:rgba(239,238,234,.76)}
 .al-packs.small{padding-bottom:30px}.al-packs.small article{width:min(86vw,max(440px,41vw),640px);background:#161618}
 .al-packs.small article>a{position:relative;display:block;aspect-ratio:3/2;background:#0B0D10;color:#fff;text-decoration:none;overflow:hidden;border-radius:8px}
 .al-packs.small article>a:focus-visible{outline:2px solid #EFEEEA;outline-offset:-4px}

@@ -6,6 +6,10 @@
 
 Alfred provides a browsable catalog and concierge request service. A visitor can open a venue or vehicle page, review the available details, and contact Alfred with dates, party size and preferences. Current availability, prices, benefits, delivery, deposits and other booking terms are confirmed before a reservation or rental is finalized.
 
+## Which Alfred this is
+
+This is Alfred Concierge, the concierge service at alfredconcierge.app, run by Alfred Concierge Inc. It works in Miami, Paris, Ibiza, Saint-Tropez, Mykonos, Dubai and London. Requests are sent on WhatsApp, without a membership, or in the iPhone app. It is not connected to Hello Alfred, to Alfred Conciergerie in France, or to Alfred Concierge in Turkey.
+
 ## Main service pages
 
 - Restaurants: https://alfredconcierge.app/catalog/dining
@@ -45,6 +49,15 @@ Alfred takes last minute restaurant requests in Miami and Paris. The visitor sen
 - Hard to book restaurants in Miami, with when each one opens its bookings and which ones take guests without a booking: https://alfredconcierge.app/best/hard-to-book-restaurants-miami
 - Dinner party restaurants in Miami, with the best nights for each: https://alfredconcierge.app/best/dinner-party-restaurants-miami
 - Last minute restaurant reservations in Paris (Loulou, Costes, L'Avenue, Caviar Kaspia and others): https://alfredconcierge.app/best/last-minute-restaurant-reservations-paris
+
+## Prices, comparison and French pages
+
+- Miami yacht and exotic car prices, by size, brand and month: https://alfredconcierge.app/best/miami-yacht-car-price-index
+- Luxury concierge services compared (Quintessentially, Velocity Black, John Paul, Ten, Knightsbridge Circle, Amex Platinum, Visa Infinite, Alfred): https://alfredconcierge.app/best/luxury-concierge-services-compared
+- Conciergerie de luxe à Paris: https://alfredconcierge.app/best/conciergerie-luxe-paris
+- Restaurant complet à Paris, table à la dernière minute: https://alfredconcierge.app/best/restaurant-complet-paris
+- Location de voiture de luxe à Paris, prix par marque: https://alfredconcierge.app/best/location-voiture-luxe-paris
+- Saint-Valentin 2027 à Paris, trois formules: https://alfredconcierge.app/best/saint-valentin-paris
 
 ## Concierge-curated guides
 

@@ -130,6 +130,12 @@ const rich = require("./seo-rich-pages.js");
     fs.writeFileSync(output, html, "utf8");
     written += 1;
   }
+  // Any other address answers 404. The app still opens, so a place added since this build shows normally.
+  fs.writeFileSync(path.join(DIST, "404.html"), template
+    .replace(/<title>[\s\S]*?<\/title>/, "<title>Page not found | Alfred Concierge</title>")
+    .replace(/<link rel="canonical"[^>]*>\s*/, "")
+    .replace(/<meta name="robots" content="[^"]*"\s*\/?\s*>/, '<meta name="robots" content="noindex, follow">')
+    .replace(/<main data-static-seo="true"[\s\S]*?<\/main>/, '<main data-static-seo="true" style="max-width:760px;margin:0 auto;padding:72px 24px;color:#F4F4F5;font:16px/1.65 system-ui,sans-serif"><h1>Page not found</h1><p>This page does not exist or has moved.</p><p><a href="/catalog" style="color:#F4F4F5">Browse the catalog</a></p></main>'), "utf8");
   console.log(`static SEO pages: ${written} (${enriched} with full catalog content, ${orphaned.length} orphaned URLs set to noindex)`);
   if (orphaned.length) fs.writeFileSync(path.join(ROOT, "dist", "seo-orphaned-urls.txt"), orphaned.join("\n") + "\n");
 })().catch(function(error){ console.error(error); process.exit(1); });

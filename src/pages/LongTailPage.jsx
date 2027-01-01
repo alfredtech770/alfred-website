@@ -15,6 +15,7 @@ import Roll from "../components/Roll";
 import { ruleRows, cardNote, nightsNote, TABLE_STEPS, CHECKED } from "../lib/tables.mjs";
 import { cropFor } from "../lib/imageCrop";
 import { cuisineLabel } from "../data/cuisines";
+import { plainGuide, labels, placeNote, onePerBrand, monthName } from "../lib/guideExtra.mjs";
 import LONGTAIL from "../data/longtail";
 
 var wide=function(s){return{fontFamily:"var(--wide)",fontStretch:"120%",fontWeight:480,letterSpacing:"-.015em",lineHeight:1.12,textTransform:"uppercase",textWrap:"balance",fontSize:s}};
@@ -199,7 +200,7 @@ function PackIcon({label}){
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={hit ? hit[1] : "m5 12 5 5L20 7"}/></svg>;
 }
 
-function PackageRoll({blocks}){
+function PackageRoll({blocks, t}){
   return <Roll label="Packages" one="package" wide>{blocks.map(function(b, k){return (
     <article key={b.h}>
       <figure><img src={"/img/" + b.img + ".webp"} alt="" width="1280" height="800" loading={k > 1 ? "lazy" : undefined} draggable="false"/></figure>
@@ -207,7 +208,7 @@ function PackageRoll({blocks}){
         <p className="k">{b.h}</p><h2>{b.name}</h2><p className="price">{b.price}</p>
         <p className="d">{b.p}</p>
         <ul className={b.items.length < 5 ? "one" : undefined}>{b.items.map(function(i){ return <li key={i.label}><PackIcon label={i.label}/><span>{i.href ? <Link to={i.href}>{i.label}</Link> : i.label}</span></li>; })}</ul>
-        <div className="al-root"><AskButton ask={b.ask}>Ask for this package</AskButton></div>
+        <div className="al-root"><AskButton ask={b.ask}>{t ? t.pack : "Ask for this package"}</AskButton></div>
       </div>
     </article>
   )})}</Roll>;
@@ -288,10 +289,10 @@ function Picks({blocks, cards}){
 }
 
 /* Restaurants as photo cards, then the booking rules where we know them. */
-function TableRoll({title, rows, nights}){
+function TableRoll({title, rows, nights, note}){
   return <section className="vc roll" aria-label={title}><div className="vc-head"><h2>{title}</h2></div>
     <Roll label={title} one="restaurants" kind="places">{rows.filter(function(r){ return r.hero_image_url; }).map(function(r){
-      return <article key={r.id}><Link to={"/catalog/dining/" + r.slug} draggable="false"><Photo src={smallImage(r.hero_image_url, 1000)} full={r.hero_image_url} alt={r.name} style={cropFor(r.image_crops, r.hero_image_url)}/><span><b>{String(r.name).trim()}</b><small>{(nights && nightsNote(r)) || cardNote(r) || [cuisineLabel(r), dollars(r.price_level)].filter(Boolean).join(", ")}</small></span></Link></article>; })}</Roll></section>;
+      return <article key={r.id}><Link to={"/catalog/dining/" + r.slug} draggable="false"><Photo src={smallImage(r.hero_image_url, 1000)} full={r.hero_image_url} alt={r.name} style={cropFor(r.image_crops, r.hero_image_url)}/><span><b>{String(r.name).trim()}</b><small>{note ? note(r) : (nights && nightsNote(r)) || cardNote(r) || [cuisineLabel(r), dollars(r.price_level)].filter(Boolean).join(", ")}</small></span></Link></article>; })}</Roll></section>;
 }
 function RuleTable({title, rows}){
   var list = ruleRows(rows);
@@ -301,6 +302,28 @@ function RuleTable({title, rows}){
     <p className="tr-note">Checked in {CHECKED} with the restaurants, Resy and The Infatuation. Rules can change, so Alfred checks again for your date.</p></section>;
 }
 
+function GuideSection({x}){
+  return (
+    <section className="al-text" style={{paddingTop:16, paddingBottom:20}}>
+      <h2 style={{...wide(24), color: C.s1, marginBottom: 10}}>{x.h}</h2>
+      <p style={{...sf(16), color: C.s3, lineHeight: 1.65}}>{x.p}</p>
+      {x.table && <div style={{overflowX:"auto", border:"1px solid "+C.bd, borderRadius:18, background:C.el, marginTop:18}}>
+        <table style={{width:"100%", minWidth:x.table.some(function(l){ return l.some(function(c){ return c.length > 44; }); }) ? 720 : undefined, borderCollapse:"collapse"}}>
+          <thead><tr>{x.table[0].map(function(c){return <th key={c} style={{...sf(12,600), color:C.s4, textAlign:"left", padding:"12px 16px", borderBottom:"1px solid "+C.bd}}>{c}</th>})}</tr></thead>
+          <tbody>{x.table.slice(1).map(function(r){return <tr key={r[0]}>{r.map(function(c,i){return <td key={i} style={{...sf(14,i?400:600), color:i?C.s3:C.s1, padding:"12px 16px", borderBottom:"1px solid "+C.bd}}>{c}</td>})}</tr>})}</tbody>
+        </table>
+      </div>}
+      {x.links && <ul style={{listStyle:"none", padding:0, margin:"14px 0 0", columns:"260px 2"}}>{x.links.map(function(l){ return <li key={l.href} style={{...sf(14), padding:"5px 0"}}><a href={l.href} target="_blank" rel="noopener noreferrer" style={{color:C.s3}}>{l.label}</a></li>; })}</ul>}
+    </section>
+  );
+}
+/* One car per brand, whole car in the picture, text under it. */
+function CarRoll({title, rows, cfg}){
+  return <section className="vc roll" aria-label={title}><div className="vc-head"><h2>{title}</h2></div>
+    <Roll label={title} one="cars" kind="cars">{onePerBrand(rows).filter(function(r){ return Number(r.price_1_day) >= 250; }).map(function(r){
+      return <article key={r.id}><Link to={"/catalog/exotic-cars/" + slugify(carFullName(r))} draggable="false"><Photo src={smallImage(r.hero_image_url, 900)} full={r.hero_image_url} alt={carFullName(r)}/><span><b>{carFullName(r)}</b><small>{placeNote(r, cfg)}</small></span></Link></article>; })}</Roll></section>;
+}
+
 export default function LongTailPage(){
   var params = useParams();
   var slug = params.slug;
@@ -308,6 +331,7 @@ export default function LongTailPage(){
   var vert = VERTICALS[(cfg && cfg.table) || "restaurants"];
 
   var [rows, setRows] = useState([]);
+  var [extra, setExtra] = useState([]);
   var [loading, setLoading] = useState(true);
   var [trip, setTrip] = useState(function(){ var a = chosen("from", ""), b = chosen("to", ""); return a && b > a ? {from:a, to:b, len:30} : {from:"", to:"", len:30}; });
   /* The dates stay in the address, so the page can be shared or reopened with them. */
@@ -317,16 +341,18 @@ export default function LongTailPage(){
   }
 
   useEffect(function(){
-    if(!cfg){ setLoading(false); return; }
+    if(!cfg || cfg.page){ setRows([]); setLoading(false); return; }
     var alive = true;
     (async function(){
       /* Only this city: quicker, and a table can hold more rows than one answer returns (1,000). */
       var ask = supabase.from(cfg.table || "restaurants").select("*").neq("is_active", false);
       var resp = await (cfg.city ? ask.ilike("city", "%" + cfg.city + "%") : ask);
+      if(cfg.auto === "index"){ var boats = await supabase.from("yachts").select("*").neq("is_active", false).eq("city", cfg.city); if(!alive) return; setExtra((boats.data || []).filter(function(y){ return y.slug; })); }
       if(!alive) return;
       var all = resp.data || [];
       if((cfg.table || "restaurants") === "restaurants") all = all.map(withFacts);
       var filtered = all.filter(cfg.filter);
+      if(cfg.auto){ setRows(filtered); setLoading(false); return; }
       if(cfg.table==="yachts"){ setRows(sortFleet(filtered)); setLoading(false); return; }
       if(cfg.monthly){ setRows(monthlyFleet(filtered)); setLoading(false); return; }
       // Stable sort: highest rating, then most reviews, then name
@@ -359,6 +385,8 @@ export default function LongTailPage(){
 
   var isYachts = cfg.table==="yachts";
   var faqs = isYachts ? fleetFaqs(rows, cfg.city, cfg.yacht).concat(cfg.faqs) : cfg.monthly ? orderFaqs(monthFaqs(rows), cfg.faqs) : cfg.faqs;
+  var plain = cfg.plain ? plainGuide(cfg, rows, extra) : null, t = labels(cfg);
+  if(plain) faqs = plain.faqs;
   var jsonLd = buildJsonLd(slug, {...cfg, faqs: faqs}, vert, rows);
 
   var ask = cfg.monthly ? tripAsk(trip) : cfg.ask || "Hi Alfred, I'd like help with "+cfg.h1+".";
@@ -371,16 +399,17 @@ export default function LongTailPage(){
         {...carGuideMeta(cfg, rows)}
         keywords={cfg.keywords}
         path={"/best/" + slug}
+        lang={cfg.lang}
         jsonLd={jsonLd}
       />
 
       <SiteHeader mode="photo" ask={ask}/>
       <PhotoHero photo={guidePhoto(slug, cfg)} long title={cfg.h1} lead={intro[0]}
-        crumbs={[{label:"Home",href:"/"},{label:vert.crumb.label,href:vert.crumb.href},{label:cfg.city}]}>
+        crumbs={cfg.plain ? [{label:t.home,href:"/"},cfg.city ? {label:cfg.city,href:"/city/"+cfg.city.toLowerCase()} : {label:"Guides"}] : [{label:"Home",href:"/"},{label:vert.crumb.label,href:vert.crumb.href},{label:cfg.city}]}>
         {cfg.cities && <nav className="al-city2" aria-label="Choose your city"><span>Choose your city</span>{["Paris","Miami"].map(function(c){
           return <Link key={c} to={"/best/valentines-day-" + c.toLowerCase()} aria-current={c === cfg.city ? "page" : undefined}>{c}</Link>; })}</nav>}
         {cfg.monthly && <ul className="cm-terms">{cfg.terms.map(function(t){ return <li key={t}>{t}</li>; })}</ul>}
-        {!cfg.monthly && <AskButton ask={ask}/>}
+        {!cfg.monthly && <AskButton ask={ask}>{t.button}</AskButton>}
       </PhotoHero>
       {cfg.monthly && <><div><CarSearch rows={rows} trip={trip} onTrip={pickTrip}/>{loading ? <div style={{minHeight:1200}}/> : rows.length > 0 && <CarResults rows={rows} show={cfg.show} trip={trip} onTrip={pickTrip}/>}</div><CarAfter faqs={faqs} related={cfg.related} ask={ask}/></>}
       {cfg.cards && <>
@@ -389,7 +418,15 @@ export default function LongTailPage(){
         {cfg.rules && <RuleTable title={cfg.rules} rows={rows}/>}
         <CarAfter steps={TABLE_STEPS} more={"More in " + cfg.city} faqs={faqs} related={cfg.related} ask={ask}/>
       </>}
-      {!cfg.monthly && !cfg.cards && <>
+      {plain && <>
+        {intro.length > 1 && <section className="al-text" style={{paddingTop:56, paddingBottom:8}}>{intro.slice(1).map(function(p){ return <p key={p} style={{...sf(18,400), color:C.s3, lineHeight:1.6, margin:"0 0 14px"}}>{p}</p>; })}</section>}
+        {cfg.packages && <PackageRoll blocks={cfg.packages} t={t}/>}
+        {cfg.listTitle && (loading ? <div style={{minHeight:620}}/> : rows.length > 0 && (cfg.table === "cars" ? <CarRoll title={cfg.listTitle} rows={rows} cfg={cfg}/> : <TableRoll title={cfg.listTitle} rows={rows} note={function(r){ return placeNote(r, cfg); }}/>))}
+        {cfg.auto && loading ? <div style={{minHeight:900}}/> : <div style={{paddingTop:intro.length > 1 ? 8 : 40}}>{plain.sections.map(function(x){ return <GuideSection key={x.h} x={x}/>; })}
+          {plain.priced && <p className="al-text" style={{...sf(14), color:C.s5, paddingTop:0, paddingBottom:16}}>{t.changed(monthName(plain.priced, cfg.lang))}</p>}</div>}
+        <CarAfter steps={cfg.steps} more={t.more} faqs={faqs} related={cfg.related} ask={ask} t={t}/>
+      </>}
+      {!cfg.monthly && !cfg.cards && !cfg.plain && <>
       <section className="al-text" style={{paddingTop:56, paddingBottom:32}}>
         {intro.slice(1).map(function(p, i){
           return <p key={i} style={{...sf(18,400), color: C.s3, lineHeight: 1.6, marginBottom: 18}}>{p}</p>;
@@ -405,16 +442,7 @@ export default function LongTailPage(){
         <YachtFleetTable rows={rows} city={cfg.city} extras={cfg.extras}/>
       </div>}
       {(cfg.sections||[]).map(function(x){return x.sizes ? <YachtSizes key={x.h} block={x} rows={rows} city={cfg.city}/> : x.steps ? <PriceSteps key={x.h} block={x}/> : (
-        <section key={x.h} className="al-text" style={{paddingTop:16, paddingBottom:20}}>
-          <h2 style={{...wide(24), color: C.s1, marginBottom: 10}}>{x.h}</h2>
-          <p style={{...sf(16), color: C.s3, lineHeight: 1.65}}>{x.p}</p>
-          {x.table && <div style={{overflowX:"auto", border:"1px solid "+C.bd, borderRadius:18, background:C.el, marginTop:18}}>
-            <table style={{width:"100%", borderCollapse:"collapse"}}>
-              <thead><tr>{x.table[0].map(function(c){return <th key={c} style={{...sf(12,600), color:C.s4, textAlign:"left", padding:"12px 16px", borderBottom:"1px solid "+C.bd}}>{c}</th>})}</tr></thead>
-              <tbody>{x.table.slice(1).map(function(r){return <tr key={r[0]}>{r.map(function(c,i){return <td key={i} style={{...sf(14,i?400:600), color:i?C.s3:C.s1, padding:"12px 16px", borderBottom:"1px solid "+C.bd}}>{c}</td>})}</tr>})}</tbody>
-            </table>
-          </div>}
-        </section>
+        <GuideSection key={x.h} x={x}/>
       )})}
       <Picks blocks={(cfg.picks||[]).filter(function(b){ return !b.early; })}/>
 
