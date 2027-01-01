@@ -764,6 +764,7 @@ var LONGTAIL = {
       { q: "Can I request a Lamborghini or Ferrari in Miami for a day?", a: "Yes. Send the date, preferred model and delivery location. Alfred checks current one-day options and returns the supplier's full terms." }
     ],
     related: [
+      { label: "Lamborghini Aventador SVJ Rental in Miami", href: "/catalog/exotic-cars/lamborghini-aventador-svj" },
       { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" },
       { label: "Rent a Lamborghini in Miami", href: "/best/lamborghini-rental-miami" },
       { label: "Rent a Ferrari in Miami", href: "/best/ferrari-rental-miami" },
@@ -775,14 +776,14 @@ var LONGTAIL = {
   "lamborghini-rental-miami": {
     table: "cars",
     city: "Miami",
+    make: "Lamborghini",
     h1: "Lamborghini Rental in Miami",
-    title: "Lamborghini Rental Miami: Huracán, Urus & More | Alfred",
+    title: "Lamborghini Rental Miami: SVJ, Huracán and Urus | Alfred",
     description: "Compare Lamborghini models listed in Miami and ask Alfred to confirm the exact car, dates, pricing, delivery options and supplier terms.",
     keywords: "lamborghini rental miami, rent a lamborghini miami, lamborghini huracan rental miami, lamborghini urus rental miami, lambo rental miami, lamborghini rental miami beach, exotic car rental miami",
     intro: [
-      "Browse Huracán, Urus, Revuelto and other Lamborghini models currently listed in Alfred's Miami catalog. A listing does not guarantee live availability for your dates.",
-      "Send the dates, preferred model, delivery location, driver age and licence country. Alfred confirms the exact car or an agreed alternative and supplies the price, deposit, mileage and insurance terms.",
-      "Here's the current Lamborghini collection in Miami. Tap any car for specs, pricing and to request it through Alfred."
+      "Rent a Lamborghini in Miami by the day, the week or the month. The list has the Aventador SVJ and Aventador S with their V12, the Huracán in four versions, and the Urus for five people.",
+      "Send Alfred your dates, the car, where you want it and the driver's age. You get the exact car, the full price, the deposit and the insurance terms in writing before you pay."
     ],
     filter: function(r){
       if(!r || r.is_active===false) return false;
@@ -795,6 +796,7 @@ var LONGTAIL = {
       { q: "Do I need a deposit to rent a Lamborghini in Miami?", a: "Deposit and eligibility requirements vary by vehicle and supplier. Alfred confirms the amount, payment method, insurance and licence requirements before booking." }
     ],
     related: [
+      { label: "Lamborghini Aventador SVJ Rental in Miami", href: "/catalog/exotic-cars/lamborghini-aventador-svj" },
       { label: "Yacht Rental Prices in Miami", href: "/best/yacht-rental-miami-prices" },
       { label: "Exotic Car Rental in Miami", href: "/best/exotic-car-rental-miami" },
       { label: "Rent a Ferrari in Miami", href: "/best/ferrari-rental-miami" },
@@ -805,14 +807,14 @@ var LONGTAIL = {
   "ferrari-rental-miami": {
     table: "cars",
     city: "Miami",
+    make: "Ferrari",
     h1: "Ferrari Rental in Miami",
     title: "Ferrari Rental Miami: SF90, Roma, 296 & More | Alfred",
     description: "Compare Ferrari models listed in Miami and ask Alfred to confirm the exact car, dates, pricing, delivery options and supplier terms.",
     keywords: "ferrari rental miami, rent a ferrari miami, ferrari sf90 rental miami, ferrari roma rental miami, ferrari 296 rental, ferrari rental miami beach, exotic car rental miami",
     intro: [
-      "Browse SF90, Roma, 296 GTB, Portofino and other Ferrari models currently listed in Alfred's Miami catalog. A listing does not guarantee live availability for your dates.",
-      "Send the dates, preferred model, delivery location, driver age and licence country. Alfred confirms the exact car or an agreed alternative and supplies the price, deposit, mileage and insurance terms.",
-      "Here's the current Ferrari collection in Miami. Tap any car for specs, pricing and to request it through Alfred."
+      "Rent a Ferrari in Miami by the day, the week or the month. The list goes from the California and the Portofino, two convertibles with four seats, to the SF90 Spider, and includes the Purosangue with four doors.",
+      "Send Alfred your dates, the car, where you want it and the driver's age. You get the exact car, the full price, the deposit and the insurance terms in writing before you pay."
     ],
     filter: function(r){
       if(!r || r.is_active===false) return false;
@@ -835,14 +837,14 @@ var LONGTAIL = {
   "rolls-royce-rental-miami": {
     table: "cars",
     city: "Miami",
+    make: "Rolls-Royce",
     h1: "Rolls-Royce Rental in Miami",
-    title: "Rolls-Royce Rental Miami: Cullinan, Ghost, Spectre | Alfred",
+    title: "Rolls-Royce Rental Miami: Cullinan, Dawn, Ghost | Alfred",
     description: "Compare Rolls-Royce models listed in Miami and ask Alfred to confirm the exact car, dates, pricing, chauffeur or delivery options, and supplier terms.",
     keywords: "rolls royce rental miami, rent a rolls royce miami, rolls royce cullinan rental miami, rolls royce ghost rental, chauffeur rolls royce miami, luxury car rental miami, rolls royce rental miami beach",
     intro: [
-      "Browse Cullinan, Ghost, Spectre, Dawn and other Rolls-Royce models currently listed in Alfred's Miami catalog. A listing does not guarantee live availability for your dates.",
-      "Send the dates, preferred model, delivery location and whether you want self-drive or chauffeur service. Alfred confirms available options and the supplier's full terms.",
-      "Here's the current Rolls-Royce collection in Miami. Tap any car for specs, pricing and to request it through Alfred."
+      "Rent a Rolls-Royce in Miami by the day, the week or the month: the Cullinan SUV, the Dawn convertible or the Ghost. Drive it yourself or ask for a chauffeur.",
+      "Send Alfred your dates, the car and the address. For a wedding, add the schedule and the venues. You get the full price, the deposit and the terms in writing before you pay."
     ],
     filter: function(r){
       if(!r || r.is_active===false) return false;

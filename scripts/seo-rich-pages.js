@@ -741,8 +741,9 @@ function guidePage(slug, data) {
     if (!rows.length) return null;
     links = rows.map(({ slug: s, name }) => [name, `/catalog/exotic-cars/${s}`]);
     listHtml = `<h2>${esc(rows.length)} cars to rent${city ? ` in ${esc(city)}` : ""}</h2>${carTable(rows)}`;
-    const facts = priceFacts(rows, city || "Miami", cfg.h1.replace(/ Rental in .*$/, "").replace(/^Exotic & Luxury Car$/, "Exotic car"));
-    if (facts && faqs.length) faqs[0] = { q: faqs[0].q, a: facts };
+    const priced = priceFacts(rows, city || "Miami", cfg.h1.replace(/ Rental in .*$/, "").replace(/^Exotic & Luxury Car$/, "Exotic car"));
+    if (priced && faqs.length) faqs[0] = { q: faqs[0].q, a: priced };
+    faqs = facts.carGuideFaqs({ ...cfg, faqs }, rows.map((r) => r.c));
   } else if (cfg.table === "yachts") {
     const rows = fleet.sortFleet(pool);
     if (!rows.length) return null;

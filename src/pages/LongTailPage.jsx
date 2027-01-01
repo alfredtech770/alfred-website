@@ -3,7 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import Photo from "../components/Photo";
 import SEOHead from "../components/SEOHead";
-import { withFacts, carGuideMeta } from "../lib/pageFacts.mjs";
+import { withFacts, carGuideMeta, carGuideFaqs } from "../lib/pageFacts.mjs";
 import { YachtPriceBands, YachtFleetTable } from "../components/YachtFleet";
 import { price4, yachtMoney, fleetFaqs, priceSummary, sortFleet, yachtLength, yachtPrices, yachtGuests } from "../lib/yachtFleet.mjs";
 import { CarSearch, CarResults, CarAfter, tripAsk } from "../components/CarMonth";
@@ -384,7 +384,7 @@ export default function LongTailPage(){
   }
 
   var isYachts = cfg.table==="yachts";
-  var faqs = isYachts ? fleetFaqs(rows, cfg.city, cfg.yacht).concat(cfg.faqs) : cfg.monthly ? orderFaqs(monthFaqs(rows), cfg.faqs) : cfg.faqs;
+  var faqs = isYachts ? fleetFaqs(rows, cfg.city, cfg.yacht).concat(cfg.faqs) : cfg.monthly ? orderFaqs(monthFaqs(rows), cfg.faqs) : carGuideFaqs(cfg, rows);
   var plain = cfg.plain ? plainGuide(cfg, rows, extra) : null, t = labels(cfg);
   if(plain) faqs = plain.faqs;
   var jsonLd = buildJsonLd(slug, {...cfg, faqs: faqs}, vert, rows);

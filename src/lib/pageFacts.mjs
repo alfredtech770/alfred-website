@@ -1,3 +1,4 @@
+import { atPeak } from "./carSeason.mjs";
 /* Checked facts for the pages closest to Google's first page.
  * Every line was read in December 2026 on the source named in `src`. Add a fact only with a source; never guess one.
  * `fix` replaces what the database says, `title`/`description` are what a search result shows, `qa` answers what people type,
@@ -192,6 +193,26 @@ export function carGuideMeta(cfg, rows){
   var usd = function(n){ return "$" + Math.round(n).toLocaleString("en-US"); }, lo = priced[0], hi = priced[priced.length - 1];
   return {title:cfg.make + " Rental Miami: from " + usd(lo) + " a Day | Alfred",
     description:"Rent " + (/^[AEIOU]/.test(cfg.make) ? "an " : "a ") + (cfg.make === "Convertible" ? "convertible" : cfg.make) + " in Miami " + (hi > lo ? "from " + usd(lo) + " to " + usd(hi) : "for " + usd(lo)) + " a day. Compare each car, its weekly price and deposit, then ask Alfred on WhatsApp."};
+}
+/* Miami car guides by maker: the questions people search for, answered with the prices on the page. */
+export function carGuideFaqs(cfg, rows){
+  var base = cfg.faqs || [];
+  if(cfg.table !== "cars" || cfg.monthly || cfg.plain || cfg.auto || !cfg.make) return base;
+  var usd = function(n){ return "$" + Math.round(n).toLocaleString("en-US"); }, seen = {};
+  var title = function(c){ var b = String(c.brand || "").trim(), n = String(c.name || "").trim(); return b && n.toLowerCase().indexOf(b.toLowerCase()) !== 0 ? b + " " + n : n; };
+  var cars = rows.filter(function(c){ var k = title(c); if(seen[k] || !Number(c.price_1_day)) return false; seen[k] = true; return true; }).sort(function(a, b){ return a.price_1_day - b.price_1_day; });
+  if(!cars.length) return base;
+  var make = cfg.make === "Convertible" ? "convertible" : cfg.make, a = (/^[AEIOU]/.test(make) ? "an " : "a ") + make, out = [];
+  function range(key, days){
+    var l = cars.filter(function(c){ return Number(c[key]) > 0 && !atPeak(c); }).sort(function(x, y){ return x[key] - y[key]; }), lo = l[0], hi = l[l.length - 1];
+    if(!lo) return "";
+    return "From " + usd(lo[key] * days) + " for the " + title(lo) + ", which is " + usd(lo[key]) + " a day" + (hi !== lo && hi[key] > lo[key] ? ", to " + usd(hi[key] * days) + " for the " + title(hi) : "") + ". ";
+  }
+  var week = range("price_7_day", 7), month = range("price_30_day", 30);
+  if(week) out.push({q:"How much is " + a + " for a week in Miami?", a:week + "The longer you keep the car, the lower the price per day."});
+  if(month) out.push({q:"How much is " + a + " for a month in Miami?", a:month + "No down payment and no lease, only the refundable deposit. Alfred confirms the price for your dates."});
+  if(cars.length > 1) out.push({q:"Which " + (make === "convertible" ? "convertibles" : make + (/s$|z$/i.test(make) ? "" : " cars")) + " can I rent in Miami?", a:cars.slice().reverse().slice(0, 9).map(function(c){ return title(c) + " (" + usd(c.price_1_day) + " a day" + (atPeak(c) ? " in peak season" : "") + ")"; }).join(", ") + ". Alfred checks that the car is free for your dates."});
+  return base.slice(0, 1).concat(out, base.slice(1));
 }
 export function factsFor(r){ return (r && FACTS[r.slug]) || null; }
 export function withFacts(r){ var f = factsFor(r); return f && f.fix ? Object.assign({}, r, f.fix) : r; }
