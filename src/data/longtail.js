@@ -1245,23 +1245,123 @@ var PLACES = [
       { q: "When does Baboum des Prés open?", a: "On 7 January, according to its own site, from Tuesday to Saturday, 7 PM to 2 AM." }
     ],
     fr: "Baboum des Prés, d'abord annoncé sous le nom de Padam des Prés, ouvre le 7 janvier au Musée Maillol, 59 à 61 rue de Grenelle, Paris 7e. Du mardi au samedi, de 19h à 2h. Réservation en ligne ou au +33 1 40 62 72 11.",
-    src: ["Baboum des Prés, official site", "https://www.baboumdespres.com/"], src2: ["First announcement, Access", "https://www.access.sb/fr/le-mag/nouvelles-tables-paris-decembre-2026/"] }
+    src: ["Baboum des Prés, official site", "https://www.baboumdespres.com/"], src2: ["First announcement, Access", "https://www.access.sb/fr/le-mag/nouvelles-tables-paris-decembre-2026/"] },
+  { slug: "ristorante-caruso-reservation", city: "Miami", where: "Hollywood, Florida", name: "Ristorante Caruso", seen: "1 January 2027", photo: "restaurants",
+    lead: "Ristorante Caruso is the new Italian restaurant of Major Food Group, the team behind Carbone. It is inside the Guitar Hotel in Hollywood, Florida, north of Miami.",
+    how: "Book from the restaurant's page on the Hard Rock site. It is open from Wednesday to Sunday, for dinner only.",
+    full: "Ask for the bar and lounge on a Friday or a Saturday. It stays open until 1 AM, later than the dining room. Wednesday and Thursday are the other dates to try.",
+    facts: [["Address", "The Guitar Hotel, 1 Seminole Way, Hollywood, FL 33314"], ["Cooking", "Italian"], ["Dinner", "Wednesday, Thursday and Sunday, 5 PM to 10 PM. Friday and Saturday, 5 PM to 11:30 PM"], ["Bar and lounge", "Until 1 AM on Friday and Saturday"], ["Closed", "Monday and Tuesday"], ["Dress code", "No shorts, open toed shoes or tank tops"]],
+    desc: "Ristorante Caruso, by the Carbone team, at the Guitar Hotel in Hollywood, Florida. Opening days, dress code, how to book and what to do when it is full.",
+    faqs: [
+      { q: "Where is Ristorante Caruso?", a: "In the Oculus at the Guitar Hotel, Seminole Hard Rock, 1 Seminole Way, Hollywood, Florida. It is not in Miami city, so plan the drive." },
+      { q: "What is the dress code at Ristorante Caruso?", a: "Guests are asked to dress for the occasion. Shorts, open toed shoes and tank tops are not allowed." }
+    ],
+    src: ["Ristorante Caruso, official page", "https://casino.hardrock.com/hollywood/dining/fine-dining/ristorante-caruso"] },
+  { slug: "gaia-miami-reservation", city: "Miami", name: "GAIA Miami", seen: "1 January 2027", photo: "restaurants",
+    lead: "GAIA came to South of Fifth in April 2026, after Dubai, Monte Carlo, London and Marbella. It serves Greek and Mediterranean dinners every night.",
+    how: "Book from the restaurant's site, or call +1 786 319 9415. Dinner starts at 5:30 PM.",
+    full: "Friday and Saturday run until midnight, the other nights until 11:30 PM. A table at 5:30 PM or after 9:30 PM is easier to find than one at 8 PM.",
+    facts: [["Address", "801 South Pointe Drive, Miami Beach, FL 33139"], ["Cooking", "Greek and Mediterranean"], ["Sunday to Thursday", "5:30 PM to 11:30 PM"], ["Friday and Saturday", "5:30 PM to midnight"], ["Dress code", "Smart elegant. No shorts or open toed shoes"]],
+    desc: "GAIA Miami, 801 South Pointe Drive, Miami Beach. Opening hours, dress code, how to book a table in South of Fifth and what to do when your night is full.",
+    faqs: [
+      { q: "Is GAIA Miami open for lunch?", a: "Its site lists dinner only, from 5:30 PM every day." },
+      { q: "What is the dress code at GAIA Miami?", a: "Smart elegant. Shorts and open toed shoes are not permitted." }
+    ],
+    src: ["GAIA Miami, official site", "https://gaia-restaurants.com/miami/gaia-miami"] },
+  { slug: "bazaar-meat-miami-reservation", city: "Miami", name: "Bazaar Meat Miami", short: "Bazaar Meat", seen: "1 January 2027", photo: "restaurants",
+    lead: "Bazaar Meat by José Andrés is now open at the Andaz Miami Beach hotel. It is a steakhouse with a Spanish accent, so tapas come before the meat.",
+    how: "Book online from The Bazaar's own site, which links to the booking page for Miami Beach.",
+    full: "Ask for two dates and for the start or the end of the evening. Hotel guests can also ask the front desk of the Andaz.",
+    facts: [["Where", "Andaz Miami Beach Resort and Spa"], ["Chef", "José Andrés"], ["Cooking", "Steakhouse, Spanish tapas"], ["Status", "Open, according to its own site"]],
+    desc: "Bazaar Meat by José Andrés is open at the Andaz Miami Beach. Where it is, what it serves, how to book a table and what to do when your night is full.",
+    faqs: [
+      { q: "Is Bazaar Meat open in Miami?", a: "Yes. The Bazaar's own site says that Bazaar Meat is now open at the Andaz Miami Beach." },
+      { q: "Is Bazaar Meat only for steak?", a: "No. It is a steakhouse, and it also serves Spanish tapas." }
+    ],
+    src: ["The Bazaar by José Andrés, official site", "https://www.thebazaar.com/news-item/bazaar-meat-miami/"] },
+  { slug: "lucky-cat-steak-miami-reservation", city: "Miami", name: "Lucky Cat Steak Miami", short: "Lucky Cat Steak", seen: "1 January 2027", photo: "restaurants",
+    lead: "Gordon Ramsay turned his Miami Beach restaurant into a steakhouse at the end of 2026. Same address on Washington Avenue, new name: Lucky Cat Steak.",
+    how: "Book online from the restaurant's site, or call +1 857 289 0771. It opens for dinner from Tuesday to Saturday.",
+    full: "Try Tuesday or Wednesday first. On a weekend, ask for 6 PM, when the doors open, or for a table after 9:30 PM.",
+    facts: [["Address", "119 Washington Ave, Miami Beach, FL 33139"], ["Cooking", "Steakhouse around a robata grill"], ["Open", "Tuesday to Saturday, 6 PM to 11 PM"], ["Closed", "Sunday and Monday"], ["Private events", "Yes, on request"]],
+    desc: "Lucky Cat Steak by Gordon Ramsay, 119 Washington Ave, Miami Beach. Opening days, how to book and what to do when the night you want is full.",
+    faqs: [
+      { q: "Is Lucky Cat Steak the same as Lucky Cat Miami?", a: "It is the same address with a new idea. The restaurant reopened as a steakhouse at the end of 2026." },
+      { q: "Which days is Lucky Cat Steak open?", a: "Tuesday to Saturday, from 6 PM to 11 PM. It is closed on Sunday and Monday." }
+    ],
+    src: ["Lucky Cat Steak, official site", "https://luckycatsteak.com/"], src2: ["Reopening, Nation's Restaurant News", "https://www.nrn.com/independent-restaurants/gordon-ramsay-is-reopening-lucky-cat-in-miami-beach-this-time-as-a-steakhouse"] },
+  { slug: "la-sponda-miami-reservation", city: "Miami", name: "La Sponda Miami", short: "La Sponda", seen: "1 January 2027", from: "Read in Resy's guide on", photo: "restaurants",
+    lead: "La Sponda sits on Grove Isle, a private island in Coconut Grove. You cannot walk in: the gate only opens for guests with a reservation.",
+    how: "Tables open on Resy 30 days ahead, early in the morning. Seats at the bar can be reserved too, and the full dinner menu is served there.",
+    full: "Ask for the bar. Most people only look for a table, and the menu is the same. Do not drive there without a booking, because the island is gated.",
+    facts: [["Where", "Grove Isle, Coconut Grove, Miami"], ["Cooking", "Italian, with pasta and a grill"], ["Bookings open", "30 days ahead, early in the morning"], ["Without a booking", "Not possible"], ["At the bar", "Full dinner menu, with a reservation"]],
+    desc: "La Sponda on Grove Isle, Coconut Grove: tables open 30 days ahead and nobody can walk in. How to book, why to ask for the bar and what to do when it is full.",
+    faqs: [
+      { q: "Can I walk in at La Sponda?", a: "No. It is on a gated private island, so the restaurant cannot take guests without a reservation." },
+      { q: "How far ahead does La Sponda open its bookings?", a: "30 days ahead, early in the morning, according to Resy." }
+    ],
+    src: ["La Sponda, Resy guide", "https://blog.resy.com/2026/09/la-sponda-miami/"] },
+  { slug: "strakers-nyc-reservation", city: "New York", name: "Straker's NYC", short: "Straker's", seen: "1 January 2027", from: "Read in Resy's interview with the restaurant on", photo: "restaurants",
+    lead: "Straker's is the New York restaurant of London chef Thomas Straker. Its manager told Resy that 30,000 to 35,000 people are on the waiting list. There is a quieter way in: lunch.",
+    how: "Tables open on Resy two weeks ahead, at midnight New York time. The manager says they go within seconds, so be logged in before midnight.",
+    full: "Go for lunch, served Wednesday to Saturday from noon to 3 PM, announced from 4 December 2026. For dinner without a booking, be in line before 5 PM: the team seats the bar first, for about an hour.",
+    facts: [["Address", "59 Grand St, SoHo, New York"], ["Cooking", "Mediterranean, wood fire"], ["Bookings open", "Two weeks ahead, at midnight"], ["Lunch", "Wednesday to Saturday, 12 PM to 3 PM"], ["Without a booking", "Line up before 5 PM"]],
+    desc: "Straker's in SoHo opens its tables two weeks ahead at midnight, and they go in seconds. How the line works, why lunch is easier and how to ask for help.",
+    faqs: [
+      { q: "What time do Straker's NYC reservations open?", a: "At midnight New York time, two weeks ahead, according to the restaurant's manager in an interview with Resy." },
+      { q: "Can I walk in at Straker's?", a: "Yes, with patience. Be there by 5 PM. The team seats the bar for about an hour before the evening's reservations arrive." },
+      { q: "Does Straker's serve lunch?", a: "Yes, from Wednesday to Saturday, noon to 3 PM. Resy announced it from 4 December 2026." }
+    ],
+    src: ["Straker's, Resy interview", "https://blog.resy.com/2026/10/strakers-nyc/"], src2: ["Toughest reservations in New York, The Infatuation", "https://www.theinfatuation.com/new-york/guides/toughest-restaurant-reservations-nyc"] },
+  { slug: "cafe-charmant-nyc-reservation", city: "New York", name: "Cafe Charmant NYC", short: "Cafe Charmant", seen: "1 January 2027", from: "Read in The Infatuation's review on", photo: "restaurants",
+    lead: "Cafe Charmant is the French sister of The Corner Store, on Bleecker Street in the West Village. Its tables open only seven days ahead, which helps if you plan late.",
+    how: "Tables open seven days ahead at 9 AM. You can also call +1 212 308 3408.",
+    full: "Go in person. Reviewers found that walking in was the most realistic way to get a table, with a 30 minute wait at 6 PM. They advise giving your name by 5 PM.",
+    facts: [["Address", "340 Bleecker St, West Village, New York"], ["Cooking", "French"], ["Bookings open", "7 days ahead, 9 AM"], ["Without a booking", "Yes, when there is room"], ["Phone", "+1 212 308 3408"]],
+    desc: "Cafe Charmant, 340 Bleecker Street: tables open seven days ahead at 9 AM. When to arrive without a booking and what to do when your night is full.",
+    faqs: [
+      { q: "What time do Cafe Charmant reservations open?", a: "At 9 AM, seven days ahead, according to The Infatuation." },
+      { q: "Is Cafe Charmant related to The Corner Store?", a: "Yes. It comes from the same team." }
+    ],
+    src: ["Cafe Charmant, The Infatuation", "https://www.theinfatuation.com/new-york/reviews/cafe-charmant"] },
+  { slug: "oresh-nyc-reservation", city: "New York", name: "Or'esh NYC", short: "Or'esh", seen: "1 January 2027", from: "Read in The Infatuation's review on", photo: "restaurants",
+    lead: "Or'esh, in SoHo, was named the best new restaurant in the world by users of the Beli app in December 2026. It takes some timing to get in.",
+    how: "Tables open seven days ahead on DoorDash, the same system as its sister The Corner Store. The phone number is +1 212 292 8999.",
+    full: "A few places are kept for guests without a booking. Be in line outside by 4 PM at the latest.",
+    facts: [["Address", "450 W Broadway, SoHo, New York"], ["Cooking", "Mediterranean, with a charcoal grill"], ["Bookings open", "7 days ahead"], ["Without a booking", "Limited, in line by 4 PM"], ["Phone", "+1 212 292 8999"]],
+    desc: "Or'esh, 450 W Broadway in SoHo: bookings open seven days ahead. When to line up without a reservation and what to do when your night is full.",
+    faqs: [
+      { q: "How do I book Or'esh?", a: "On DoorDash, seven days ahead, according to The Infatuation." },
+      { q: "Can I walk in at Or'esh?", a: "Some places are kept for that. The Infatuation advises being in line by 4 PM at the latest." }
+    ],
+    src: ["Or'esh, The Infatuation", "https://www.theinfatuation.com/new-york/reviews/oresh"], src2: ["Beli list, Time Out New York", "https://www.timeout.com/newyork/news/the-worlds-best-new-restaurant-is-right-here-in-nyc-according-to-beli-121126"] },
+  { slug: "romy-nyc-reservation", city: "New York", name: "Romy NYC", short: "Romy", seen: "1 January 2027", from: "Read in The Infatuation's review on", photo: "restaurants",
+    lead: "Romy is a small steakhouse on Prince Street, and The Infatuation put it on its list of the toughest tables in New York in December 2026.",
+    how: "Tables open two weeks ahead at 9 AM, New York time.",
+    full: "Look at the booking page again around 5 PM on the day. That is how the reviewers got a same day table. There is no bar, so walking in rarely works.",
+    facts: [["Address", "199 Prince St, SoHo, New York"], ["Cooking", "Steakhouse"], ["Bookings open", "Two weeks ahead, 9 AM"], ["Same day", "Check online around 5 PM"], ["Bar", "None"]],
+    desc: "Romy, 199 Prince Street in SoHo: tables open two weeks ahead at 9 AM. The hour when same day tables come back and what to do when your night is full.",
+    faqs: [
+      { q: "What time do Romy reservations open?", a: "At 9 AM, two weeks ahead, according to The Infatuation." },
+      { q: "Can I walk in at Romy?", a: "It is possible but unlikely. The restaurant has no bar. Checking online around 5 PM works better." }
+    ],
+    src: ["Romy, The Infatuation", "https://www.theinfatuation.com/new-york/reviews/romy"] }
 ];
 PLACES.forEach(function(p, i){
   var n = p.short || p.name, same = PLACES.filter(function(x){ return x !== p && x.city === p.city; }), at = same.length ? i % same.length : 0;
   LONGTAIL[p.slug] = {
-    plain: true, page: true, place: true, city: p.city, photo: p.photo,
+    plain: true, page: true, place: true, city: p.city === "New York" ? undefined : p.city, photo: p.photo,
     h1: p.name + " Reservation",
     title: p.title || p.name + " Reservation: How to Get a Table | Alfred",
     description: p.desc,
     keywords: [p.name, p.name + " reservation", p.name + " réservation", p.name + " fully booked", p.name + " " + p.city.toLowerCase()].join(", ").toLowerCase(),
-    ask: "Hi Alfred, I'd like a table at " + p.name + " in " + p.city + ". Date: , times that work: , number of people: ",
+    ask: "Hi Alfred, I'd like a table at " + p.name + " in " + (p.where || p.city) + ". Date: , times that work: , number of people: ",
     intro: [p.lead],
     filter: function(){ return false; },
     sections: [
       { h: "How to book " + n, p: p.how },
       { h: "When " + n + " is fully booked", p: p.full },
-      { h: "Good to know", p: "Read on the restaurant's own site on " + p.seen + ".", table: [["", n]].concat(p.facts) }
+      { h: "Good to know", p: (p.from || "Read on the restaurant's own site on") + " " + p.seen + ".", table: [["", n]].concat(p.facts) }
     ].concat(p.fr ? [{ h: "En français", p: p.fr, lang: "fr" }] : [], [{ h: "Sources", p: "Alfred is an independent concierge, not the restaurant.", links: [p.src, p.src2].filter(Boolean).map(function(l){ return { label: l[0], href: l[1] }; }) }]),
     steps: [
       ["Send your night", "The date, your number of guests and every time that works for you."],
@@ -1270,7 +1370,7 @@ PLACES.forEach(function(p, i){
     ],
     faqs: p.faqs.concat([{ q: "Can Alfred get me a table at " + n + " when it is full?", a: "Sometimes. Alfred asks about cancellations and other times, and suggests similar places in " + p.city + ". Only the restaurant can confirm a table, so it is never guaranteed." }]),
     related: [0, 1, 2].map(function(k){ return same[(at + k) % (same.length || 1)]; }).filter(function(x, k, a){ return x && a.indexOf(x) === k; }).map(function(x){ return { label: x.name + " reservation", href: "/best/" + x.slug }; }).concat(
-      p.city === "New York" ? [{ label: "Restaurants in New York", href: "/city/new-york/restaurants" }] : [{ label: "Last minute tables in " + p.city, href: "/best/last-minute-restaurant-reservations-" + p.city.toLowerCase() }, { label: "Hard to book restaurants in " + p.city, href: "/best/hard-to-book-restaurants-" + p.city.toLowerCase() }])
+      p.city === "New York" ? [{ label: "All restaurants", href: "/catalog/dining" }] : [{ label: "Last minute tables in " + p.city, href: "/best/last-minute-restaurant-reservations-" + p.city.toLowerCase() }, { label: "Hard to book restaurants in " + p.city, href: "/best/hard-to-book-restaurants-" + p.city.toLowerCase() }])
   };
 });
 
@@ -1430,7 +1530,7 @@ LONGTAIL["when-paris-restaurants-open-bookings"] = {
 };
 
 /* Links from the guides people already find. */
-[["last-minute-restaurant-reservations-paris","when-paris-restaurants-open-bookings"],["last-minute-restaurant-reservations-paris","paris-fashion-week-restaurants"],["hard-to-book-restaurants-paris","when-paris-restaurants-open-bookings"],["hard-to-book-restaurants-paris","pink-mamma-paris-reservation"],["hard-to-book-restaurants-paris","septime-paris-reservation"],["best-restaurants-paris","la-petite-maison-paris-reservation"],["best-restaurants-paris","anne-sophie-pic-paris-reservation"],["yacht-rental-miami-prices","miami-boat-show-yacht-rental"],["yacht-rental-miami-prices","miami-music-week-yacht-rental"]].forEach(function(x){
+[["last-minute-restaurant-reservations-paris","when-paris-restaurants-open-bookings"],["last-minute-restaurant-reservations-paris","paris-fashion-week-restaurants"],["hard-to-book-restaurants-paris","when-paris-restaurants-open-bookings"],["hard-to-book-restaurants-paris","pink-mamma-paris-reservation"],["hard-to-book-restaurants-paris","septime-paris-reservation"],["best-restaurants-paris","la-petite-maison-paris-reservation"],["best-restaurants-paris","anne-sophie-pic-paris-reservation"],["hard-to-book-restaurants-miami","la-sponda-miami-reservation"],["hard-to-book-restaurants-miami","gaia-miami-reservation"],["best-restaurants-miami","bazaar-meat-miami-reservation"],["steakhouses-miami","lucky-cat-steak-miami-reservation"],["italian-restaurants-miami","ristorante-caruso-reservation"],["yacht-rental-miami-prices","miami-boat-show-yacht-rental"],["yacht-rental-miami-prices","miami-music-week-yacht-rental"]].forEach(function(x){
   LONGTAIL[x[0]].related.push({ label: LONGTAIL[x[1]].h1, href: "/best/" + x[1] });
 });
 
